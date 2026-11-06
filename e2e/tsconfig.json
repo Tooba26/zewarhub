@@ -1,0 +1,5 @@
+{
+  "extends": "@zewarhub/config/tsconfig.base.json",
+  "compilerOptions": { "lib": ["dom", "ES2023"], "noEmit": true },
+  "include": ["**/*.ts"]
+}
