@@ -1,0 +1,66 @@
+import { RequestMethod, type Type } from '@nestjs/common';
+import { DiscoveryModule, DiscoveryService, MetadataScanner, Reflector } from '@nestjs/core';
+import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants.js';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { IS_PUBLIC_KEY } from '../src/platform/auth/access.decorators.js';
+import { createTestApp } from './helpers.js';
+
+/**
+ * Security gate: every route must declare who may call it. Public routes are also listed here, so
+ * making a route public is a visible, reviewed change.
+ */
+const EXPECTED_PUBLIC_ROUTES = new Set([
+  'HealthController.live',
+  'HealthController.ready',
+  'MetaController.get',
+]);
+
+describe('route access declarations', () => {
+  let app: NestExpressApplication;
+
+  beforeAll(async () => {
+    app = await createTestApp({ imports: [DiscoveryModule] });
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  function allRoutes() {
+    const discovery = app.get(DiscoveryService, { strict: false });
+    const scanner = new MetadataScanner();
+    const reflector = new Reflector();
+    const routes: { name: string; isPublic: boolean }[] = [];
+
+    for (const wrapper of discovery.getControllers()) {
+      const controller = wrapper.metatype as Type | undefined;
+      if (!controller) continue;
+      for (const method of scanner.getAllMethodNames(controller.prototype as object)) {
+        const handler = (controller.prototype as Record<string, unknown>)[method] as () => void;
+        const isRoute =
+          Reflect.getMetadata(PATH_METADATA, handler) !== undefined &&
+          (Reflect.getMetadata(METHOD_METADATA, handler) as RequestMethod | undefined) !==
+            undefined;
+        if (!isRoute) continue;
+        const isPublic =
+          reflector.getAllAndOverride<boolean | undefined>(IS_PUBLIC_KEY, [handler, controller]) ===
+          true;
+        routes.push({ name: `${controller.name}.${method}`, isPublic });
+      }
+    }
+    return routes;
+  }
+
+  it('finds the routes it is checking', () => {
+    expect(allRoutes().length).toBeGreaterThanOrEqual(EXPECTED_PUBLIC_ROUTES.size);
+  });
+
+  it('allows only the reviewed list of public routes', () => {
+    const actual = allRoutes()
+      .filter((route) => route.isPublic)
+      .map((route) => route.name)
+      .sort();
+    expect(actual).toEqual([...EXPECTED_PUBLIC_ROUTES].sort());
+  });
+});

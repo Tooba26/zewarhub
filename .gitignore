@@ -1,0 +1,23 @@
+node_modules/
+dist/
+.next/
+.turbo/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment files hold secrets. Only the example is committed.
+.env
+.env.*
+!.env.example
+
+# Generated code
+apps/api/src/generated/
+
+# Test output
+e2e/test-results/
+e2e/playwright-report/
+
+.DS_Store
+Thumbs.db
+*.log

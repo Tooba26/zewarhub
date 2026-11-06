@@ -1,0 +1,11 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Local-only placeholders, which the API refuses in production"
+regexes = ['''dev_only_[a-z_]+''', '''test_only_[a-z_]+''']
+
+[[allowlists]]
+description = "The Valkey image name looks like an API key to the generic rule"
+regexTarget = "line"
+regexes = ['''valkey/valkey:[0-9]''']
