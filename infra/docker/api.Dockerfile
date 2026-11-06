@@ -17,7 +17,7 @@ RUN pnpm install --offline --frozen-lockfile --filter "@zewarhub/api..."
 RUN pnpm --filter @zewarhub/contracts build
 RUN pnpm --filter @zewarhub/api db:generate
 RUN pnpm --filter @zewarhub/api build
-RUN pnpm --filter @zewarhub/api deploy --offline --prod --legacy /out
+RUN pnpm --filter @zewarhub/api deploy --prefer-offline --prod --legacy /out
 
 # Applies migrations with the owner role, then exits. It needs the Prisma CLI, unlike runtime.
 FROM build AS migrate
