@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import { parseEnv } from './env.js';
+
+const valid = {
+  DATABASE_URL: 'postgresql://zewar_app:secret@localhost:5432/zewarhub',
+  VALKEY_URL: 'redis://localhost:6379',
+};
+
+describe('parseEnv', () => {
+  it('applies defaults', () => {
+    const env = parseEnv(valid);
+    expect(env.API_PORT).toBe(4000);
+    expect(env.NODE_ENV).toBe('development');
+    expect(env.TRUST_PROXY_HOPS).toBe(0);
+  });
+
+  it('coerces numeric values', () => {
+    expect(parseEnv({ ...valid, API_PORT: '4100' }).API_PORT).toBe(4100);
+  });
+
+  it('names the missing variable', () => {
+    expect(() => parseEnv({ VALKEY_URL: valid.VALKEY_URL })).toThrow(/DATABASE_URL/);
+  });
+
+  it('rejects a non-postgres database URL', () => {
+    expect(() => parseEnv({ ...valid, DATABASE_URL: 'mysql://localhost/x' })).toThrow(
+      /DATABASE_URL/,
+    );
+  });
+
+  it('does not reveal values in the error message', () => {
+    const secret = 'mysql://user:hunter2@localhost/x';
+    expect(() => parseEnv({ ...valid, DATABASE_URL: secret })).not.toThrow(/hunter2/);
+  });
+
+  it('refuses development placeholders in production', () => {
+    expect(() =>
+      parseEnv({
+        ...valid,
+        NODE_ENV: 'production',
+        DATABASE_URL: 'postgresql://zewar_app:dev_only_pw@db:5432/zewarhub',
+      }),
+    ).toThrow(/development placeholder/);
+  });
+
+  it('allows development placeholders outside production', () => {
+    expect(() =>
+      parseEnv({
+        ...valid,
+        DATABASE_URL: 'postgresql://zewar_app:dev_only_pw@db:5432/zewarhub',
+      }),
+    ).not.toThrow();
+  });
+});

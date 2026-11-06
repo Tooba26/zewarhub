@@ -1,0 +1,21 @@
+import { Module } from '@nestjs/common';
+import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core';
+import { StandardSchemaValidationPipe } from '@nestjs/common';
+import { SystemModule } from './modules/system/system.module.js';
+import { DenyByDefaultGuard } from './platform/auth/deny-by-default.guard.js';
+import { ConfigModule } from './platform/config/config.module.js';
+import { DatabaseModule } from './platform/database/database.module.js';
+import { ProblemFilter } from './platform/errors/problem.filter.js';
+import { HealthModule } from './platform/health/health.module.js';
+import { LoggingModule } from './platform/logging/logging.module.js';
+import { OutboxModule } from './platform/outbox/outbox.module.js';
+
+@Module({
+  imports: [ConfigModule, LoggingModule, DatabaseModule, OutboxModule, HealthModule, SystemModule],
+  providers: [
+    { provide: APP_FILTER, useClass: ProblemFilter },
+    { provide: APP_GUARD, useClass: DenyByDefaultGuard },
+    { provide: APP_PIPE, useClass: StandardSchemaValidationPipe },
+  ],
+})
+export class AppModule {}
