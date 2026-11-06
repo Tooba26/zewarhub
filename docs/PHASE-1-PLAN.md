@@ -15,13 +15,13 @@ These override anything later in this document that conflicts with them.
 - **A website stays optional for stores.** This was the approved plan's default.
 - **New store and product types: fine jewellery, artificial jewellery and artifacts.** A store selects one or more; each product has exactly one.
 
-| Rule                              | Fine jewellery                                          | Artificial jewellery                                                             | Artifacts                                                      |
-| --------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Key details                       | Metal, purity, weight, gemstones, hallmark, certificate | Base material, plating, stones, size                                             | Material, dimensions, maker, technique                         |
-| Purity and hallmark fields        | Used                                                    | **Not available**                                                                | Not available                                                  |
-| Gold and silver rate pricing      | Optional                                                | Not available                                                                    | Not available                                                  |
-| FBR dealer registration requested | Yes                                                     | No, unless the store also sells fine jewellery                                   | No, unless the store also sells fine jewellery                 |
-| Listing checks                    | Standard                                                | Warns on claims such as "real gold" or "24K" unless clearly described as plating | Warns on "antique" or similar claims, which aren't accepted    |
+| Rule                              | Fine jewellery                                          | Artificial jewellery                                                             | Artifacts                                                   |
+| --------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Key details                       | Metal, purity, weight, gemstones, hallmark, certificate | Base material, plating, stones, size                                             | Material, dimensions, maker, technique                      |
+| Purity and hallmark fields        | Used                                                    | **Not available**                                                                | Not available                                               |
+| Gold and silver rate pricing      | Optional                                                | Not available                                                                    | Not available                                               |
+| FBR dealer registration requested | Yes                                                     | No, unless the store also sells fine jewellery                                   | No, unless the store also sells fine jewellery              |
+| Listing checks                    | Standard                                                | Warns on claims such as "real gold" or "24K" unless clearly described as plating | Warns on "antique" or similar claims, which aren't accepted |
 
 Listing checks are warnings for the seller and signals for reviewers. As with all screening, they never block or penalise automatically.
 
