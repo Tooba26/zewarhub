@@ -7,6 +7,7 @@ import ur from '../messages/ur.json';
 import { directionOf } from '../i18n/routing';
 import { isDesignGalleryEnabled } from './design-gallery';
 import { formatDate, formatMoney, formatNumber } from './format';
+import { monthlySales, orders, summary, topProducts, weeklySales } from './sample-data';
 import { parseTheme } from './theme';
 
 const webRoot = resolve(import.meta.dirname, '..');
@@ -56,6 +57,25 @@ describe('formatting', () => {
   it('shows dates in Pakistan time whatever the server clock uses', () => {
     // 20:00 UTC on 4 November is already 5 November in Pakistan.
     expect(formatDate(new Date('2026-11-04T20:00:00Z'), 'en')).toMatch(/5/);
+  });
+});
+
+describe('sample data', () => {
+  it('adds up the same way on every page of the preview', () => {
+    const weeks = weeklySales.reduce((sum, week) => sum + week.total, 0);
+    const byProduct = topProducts.reduce((sum, product) => sum + product.total, 0);
+    expect(weeks).toBe(summary.sales);
+    expect(byProduct).toBe(summary.sales);
+    expect(monthlySales.at(-1)?.total).toBe(summary.sales);
+  });
+
+  it('leaves pending and cancelled orders out of sales', () => {
+    const everything = orders.reduce((sum, order) => sum + order.total, 0);
+    const excluded = orders
+      .filter((order) => order.status === 'orderPending' || order.status === 'orderCancelled')
+      .reduce((sum, order) => sum + order.total, 0);
+    expect(excluded).toBeGreaterThan(0);
+    expect(summary.sales).toBe(everything - excluded);
   });
 });
 

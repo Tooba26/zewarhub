@@ -1,7 +1,22 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-const PAGES = ['', '/design', '/design/dashboard', '/no-such-page'] as const;
+const PAGES = [
+  '',
+  '/stores',
+  '/how-it-works',
+  '/design',
+  '/design/components',
+  '/design/feedback',
+  '/design/register',
+  '/design/dashboard',
+  '/design/dashboard/products',
+  '/design/dashboard/products/NJ-RNG-0142',
+  '/design/dashboard/orders',
+  '/design/dashboard/reports',
+  '/design/dashboard/application',
+  '/no-such-page',
+] as const;
 const LOCALES = ['en', 'ur'] as const;
 const THEMES = ['light', 'dark'] as const;
 
@@ -59,7 +74,7 @@ test.describe('accessibility', () => {
   });
 
   test('tabs follow the reading direction in both languages', async ({ page }) => {
-    await page.goto('/en/design');
+    await page.goto('/en/design/components');
     await page.getByRole('tab', { name: 'Details' }).focus();
     await page.keyboard.press('ArrowRight');
     await expect(page.getByRole('tab', { name: 'Photos' })).toBeFocused();
@@ -68,14 +83,14 @@ test.describe('accessibility', () => {
       'true',
     );
 
-    await page.goto('/ur/design');
+    await page.goto('/ur/design/components');
     await page.getByRole('tab', { name: 'تفصیل' }).focus();
     await page.keyboard.press('ArrowLeft');
     await expect(page.getByRole('tab', { name: 'تصاویر' })).toBeFocused();
   });
 
   test('dialog traps focus, closes on Escape and returns focus', async ({ page }) => {
-    await page.goto('/en/design');
+    await page.goto('/en/design/components');
     const opener = page.getByRole('button', { name: 'Open dialog' });
     await opener.click();
     const dialog = page.getByRole('dialog', { name: 'Archive this product?' });
@@ -94,14 +109,14 @@ test.describe('accessibility', () => {
   });
 
   test('form errors are tied to their fields', async ({ page }) => {
-    await page.goto('/en/design');
+    await page.goto('/en/design/components');
     const phone = page.getByLabel('Mobile number');
     await expect(phone).toHaveAttribute('aria-invalid', 'true');
     await expect(phone).toHaveAccessibleDescription(/Enter a Pakistani mobile number/);
   });
 
   test('toast appears in a live region', async ({ page }) => {
-    await page.goto('/en/design');
+    await page.goto('/en/design/components');
     await page.getByRole('button', { name: 'Show notice' }).click();
     await expect(page.getByRole('status', { name: 'Notices' })).toContainText(
       'Your changes have been saved.',
@@ -175,7 +190,7 @@ test.describe('languages', () => {
   });
 
   test('figures stay left to right with Western digits inside Urdu', async ({ page }) => {
-    await page.goto('/ur/design');
+    await page.goto('/ur/design/feedback');
     const figure = page.getByText('PK36 SCBL 0000 0011 2345 6702');
     await expect(figure).toBeVisible();
     await expect(figure).toHaveAttribute('dir', 'ltr');
@@ -184,7 +199,7 @@ test.describe('languages', () => {
   });
 
   test('Urdu dates read in the page direction, not forced left to right', async ({ page }) => {
-    await page.goto('/ur/design/dashboard');
+    await page.goto('/ur/design/dashboard/orders');
     const date = page.locator('time').first();
     await expect(date).toContainText('نومبر');
     expect(await date.evaluate((el) => getComputedStyle(el).direction)).toBe('rtl');
@@ -324,5 +339,185 @@ test.describe('motion', () => {
     await page.goto('http://localhost:3000/en');
     await expect(page.locator('[data-reveal]').first()).toHaveCSS('opacity', '1');
     await context.close();
+  });
+});
+
+test.describe('navigation and hover', () => {
+  test('header turns transparent once the page scrolls', async ({ page }) => {
+    await page.goto('/en');
+    const header = page.locator('header');
+    const solidLayer = () =>
+      header.evaluate((element) => getComputedStyle(element, '::before').opacity);
+
+    await expect(header).not.toHaveAttribute('data-scrolled');
+    expect(await solidLayer()).toBe('1');
+
+    await page.evaluate(() => {
+      window.scrollTo({ top: 500, behavior: 'instant' });
+    });
+    await expect(header).toHaveAttribute('data-scrolled');
+    await expect.poll(solidLayer).toBe('0');
+  });
+
+  test('links have no underline', async ({ page }) => {
+    for (const path of ['/en', '/en/design/components', '/en/design/dashboard']) {
+      await page.goto(path);
+      const underlined = await page.evaluate(
+        () =>
+          [...document.querySelectorAll('a')].filter((link) =>
+            getComputedStyle(link).textDecorationLine.includes('underline'),
+          ).length,
+      );
+      expect(underlined, path).toBe(0);
+    }
+  });
+
+  test('hover shows a translucent highlight', async ({ page }) => {
+    await page.goto('/en/how-it-works');
+    const link = page.getByRole('link', { name: 'Store types' }).first();
+    const wash = () => link.evaluate((element) => getComputedStyle(element, '::before'));
+    const opacity = () => link.evaluate((element) => getComputedStyle(element, '::before').opacity);
+    expect(await opacity()).toBe('0');
+    await link.hover();
+    await expect.poll(opacity).toBe('1');
+    const { backgroundColor } = await wash();
+    expect(backgroundColor).toMatch(/\/ 0\.|rgba\(.*, 0\./);
+  });
+
+  test('every dashboard section is one click away and marked as current', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/en/design/dashboard');
+    const nav = page.getByRole('navigation', { name: 'Seller menu' }).first();
+    for (const [name, url] of [
+      ['Products', /\/products$/],
+      ['Orders', /\/orders$/],
+      ['Reports', /\/reports$/],
+      ['Application', /\/application$/],
+      ['Overview', /\/dashboard$/],
+    ] as const) {
+      await nav.getByRole('link', { name }).click();
+      await expect(page).toHaveURL(url);
+      await expect(nav.getByRole('link', { name })).toHaveAttribute('aria-current', 'page');
+    }
+  });
+
+  test('a product opens on its own page, with details in tabs', async ({ page }) => {
+    await page.goto('/en/design/dashboard/products');
+    await page.getByRole('link', { name: /Gold ring/ }).click();
+    await expect(page).toHaveURL(/\/products\/NJ-RNG-0142$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Gold ring' })).toBeVisible();
+    await page.getByRole('tab', { name: 'Pricing' }).click();
+    await expect(page.getByText('Price per tola')).toBeVisible();
+
+    const missing = await page.goto('/en/design/dashboard/products/NOPE');
+    expect(missing?.status()).toBe(404);
+  });
+
+  test('reports switch period and offer a table view', async ({ page }) => {
+    await page.goto('/en/design/dashboard/reports');
+    const bars = page.getByRole('group', { name: 'Sales over time' }).getByRole('img');
+    await expect(bars).toHaveCount(4);
+    await page.getByRole('radio', { name: 'Last 5 months' }).check({ force: true });
+    await expect(bars).toHaveCount(5);
+    await page.getByRole('button', { name: 'Show as table' }).click();
+    await expect(page.getByRole('table')).toBeVisible();
+  });
+
+  test('sample figures agree between pages', async ({ page }) => {
+    await page.goto('/en/design/dashboard');
+    const sales = await page.getByText(/^Rs\s/).first().innerText();
+    await page.goto('/en/design/dashboard/reports');
+    await expect(page.getByText(sales, { exact: true }).first()).toBeVisible();
+  });
+});
+
+test.describe('registration', () => {
+  async function fillAccount(page: Page) {
+    await page.getByLabel('Full name').fill('Ayesha Khan');
+    await page.getByLabel('Email address').fill('ayesha@example.com');
+    await page.getByLabel('Mobile number').fill('0300 1234567');
+    await page.getByLabel('Password').fill('a-long-enough-password');
+  }
+
+  test('moves through each step, checks fields and can go back to edit', async ({ page }) => {
+    await page.goto('/en/design/register');
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Create your account' }),
+    ).toBeVisible();
+
+    // Nothing moves on until this step is valid, and the first problem gets focus.
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(page.getByLabel('Full name')).toBeFocused();
+    await expect(page.getByLabel('Email address')).toHaveAccessibleDescription(/valid email/);
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Create your account' }),
+    ).toBeVisible();
+
+    await fillAccount(page);
+    await page.getByRole('button', { name: 'Continue' }).click();
+    const storeHeading = page.getByRole('heading', { level: 1, name: 'Tell us about your store' });
+    await expect(storeHeading).toBeFocused();
+
+    await page.locator('label', { hasText: 'Handmade art' }).click();
+    await page.getByLabel('Store name').fill('Noor Crafts');
+    await page.getByLabel('City').fill('Lahore');
+    await page.getByRole('button', { name: 'Continue' }).click();
+
+    await page.getByLabel('CNIC number').fill('12345');
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(page.getByLabel('CNIC number')).toHaveAttribute('aria-invalid', 'true');
+    await page.getByLabel('CNIC number').fill('35202-1234567-1');
+    await page.getByRole('button', { name: 'Continue' }).click();
+
+    // Review shows the answers, never the password, and editing is one click.
+    const main = page.getByRole('main');
+    await expect(main).toContainText('Noor Crafts');
+    await expect(main).toContainText('Handmade art');
+    await expect(main).not.toContainText('a-long-enough-password');
+    await page.getByRole('button', { name: 'Edit: Store' }).click();
+    await expect(page.getByLabel('Store name')).toHaveValue('Noor Crafts');
+
+    // Steps already completed can be reached directly from the progress bar.
+    await page.getByRole('button', { name: 'Review' }).click();
+    await page.getByRole('button', { name: 'Submit application' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('end of the preview');
+    await expect(main).toContainText('Nothing was saved or sent');
+  });
+
+  test('steps not reached yet cannot be skipped to', async ({ page }) => {
+    await page.goto('/en/design/register');
+    await expect(page.getByRole('button', { name: 'Review' })).toBeDisabled();
+  });
+
+  test('the form sends nothing to the server', async ({ page }) => {
+    const posts: string[] = [];
+    page.on('request', (request) => {
+      if (request.method() !== 'GET') posts.push(request.url());
+    });
+    await page.goto('/en/design/register');
+    await fillAccount(page);
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await expect(page.getByLabel('Store name')).toBeVisible();
+    expect(posts).toEqual([]);
+  });
+
+  test('every step passes accessibility checks in Urdu', async ({ page }) => {
+    await page.goto('/ur/design/register');
+    const check = async () => {
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(violations.map((v) => v.id)).toEqual([]);
+    };
+    await check();
+    await page.getByRole('button', { name: 'جاری رکھیں' }).click();
+    await check();
+    await page.getByLabel('پورا نام').fill('عائشہ خان');
+    await page.getByLabel('ای میل پتا').fill('ayesha@example.com');
+    await page.getByLabel('موبائل نمبر').fill('0300 1234567');
+    await page.getByLabel('پاس ورڈ').fill('a-long-enough-password');
+    await page.getByRole('button', { name: 'جاری رکھیں' }).click();
+    await expect(page.getByLabel('دکان کا نام')).toBeVisible();
+    await check();
   });
 });
