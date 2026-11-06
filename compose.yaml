@@ -152,6 +152,8 @@ services:
         condition: service_healthy
     environment:
       API_INTERNAL_URL: http://api:4000
+      # Shows sample data for design review. Keep this off on real deployments.
+      DESIGN_GALLERY: 'true'
     ports:
       - '127.0.0.1:${WEB_HOST_PORT:-3000}:3000'
     restart: unless-stopped

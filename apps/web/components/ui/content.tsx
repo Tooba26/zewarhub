@@ -1,0 +1,184 @@
+import { Check, ChevronRight, Diamond } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { cn } from '@/lib/cn';
+
+/** Keeps figures, SKUs and IBANs left to right and readable inside right-to-left text. */
+export function Figure({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <bdi dir="ltr" className={cn('figure', className)}>
+      {children}
+    </bdi>
+  );
+}
+
+export function Case({
+  sheen = false,
+  className,
+  children,
+}: {
+  sheen?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  return <div className={cn('case', sheen && 'case-sheen', 'p-6', className)}>{children}</div>;
+}
+
+export function Ornament({ className }: { className?: string }) {
+  return (
+    <div aria-hidden className={cn('rule-ornament', className)}>
+      <Diamond className="size-3" />
+    </div>
+  );
+}
+
+export function StatTile({
+  label,
+  value,
+  note,
+  tag,
+}: {
+  label: string;
+  value: ReactNode;
+  note?: string;
+  tag?: ReactNode;
+}) {
+  return (
+    <Case className="flex flex-col gap-1">
+      <p className="t-small text-muted">{label}</p>
+      <p className="font-latin text-2xl font-medium tabular-nums sm:text-3xl">{value}</p>
+      {note ? <p className="t-small text-muted">{note}</p> : null}
+      {tag ? <div className="mt-auto pt-2">{tag}</div> : null}
+    </Case>
+  );
+}
+
+export function DataTable({
+  caption,
+  scrollLabel,
+  children,
+}: {
+  caption: string;
+  scrollLabel: string;
+  children: ReactNode;
+}) {
+  return (
+    // Keyboard users must be able to scroll a table that overflows on small screens.
+    <div
+      role="region"
+      aria-label={scrollLabel}
+      tabIndex={0}
+      className="border-rule bg-surface overflow-x-auto rounded-[2px] border"
+    >
+      <table className="font-dense t-small w-full min-w-[34rem] border-collapse">
+        <caption className="text-muted border-rule border-b px-4 py-2 text-start">
+          {caption}
+        </caption>
+        {children}
+      </table>
+    </div>
+  );
+}
+
+export function Th({ numeric = false, children }: { numeric?: boolean; children: ReactNode }) {
+  return (
+    <th
+      scope="col"
+      className={cn(
+        'border-rule bg-sunken border-b px-4 py-2 font-semibold whitespace-nowrap',
+        numeric ? 'text-end' : 'text-start',
+      )}
+    >
+      {children}
+    </th>
+  );
+}
+
+export function Td({ numeric = false, children }: { numeric?: boolean; children: ReactNode }) {
+  return (
+    <td
+      className={cn(
+        'border-rule border-b px-4 py-2.5 whitespace-nowrap',
+        numeric ? 'text-end' : 'text-start',
+      )}
+    >
+      {children}
+    </td>
+  );
+}
+
+export function Breadcrumbs({
+  label,
+  items,
+}: {
+  label: string;
+  items: { label: string; href?: string }[];
+}) {
+  return (
+    <nav aria-label={label}>
+      <ol className="t-small flex flex-wrap items-center gap-1.5">
+        {items.map((item, index) => (
+          <li key={item.label} className="flex items-center gap-1.5">
+            {index > 0 ? (
+              <ChevronRight aria-hidden className="text-muted mirror-rtl size-3.5" />
+            ) : null}
+            {item.href ? (
+              <a href={item.href} className="underline">
+                {item.label}
+              </a>
+            ) : (
+              <span aria-current="page" className="text-muted">
+                {item.label}
+              </span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+export type StepState = 'done' | 'current' | 'upcoming';
+
+export function Stepper({
+  label,
+  steps,
+  stateLabels,
+}: {
+  label: string;
+  steps: { label: string; state: StepState }[];
+  stateLabels: Record<StepState, string>;
+}) {
+  return (
+    <ol aria-label={label} className="flex flex-col gap-3 sm:flex-row sm:gap-0">
+      {steps.map((step, index) => (
+        <li
+          key={step.label}
+          aria-current={step.state === 'current' ? 'step' : undefined}
+          className="flex flex-1 items-center gap-3"
+        >
+          <span
+            className={cn(
+              'flex size-8 shrink-0 items-center justify-center rounded-full border',
+              step.state === 'done' && 'border-accent bg-accent text-on-accent',
+              step.state === 'current' && 'border-accent text-accent border-2',
+              step.state === 'upcoming' && 'border-rule-strong text-muted',
+            )}
+          >
+            {step.state === 'done' ? (
+              <Check aria-hidden className="size-4" />
+            ) : (
+              <Figure className="t-small">{index + 1}</Figure>
+            )}
+          </span>
+          <span className="flex flex-col">
+            <span className="font-medium">{step.label}</span>
+            <span className="t-small text-muted">{stateLabels[step.state]}</span>
+          </span>
+          {index < steps.length - 1 ? (
+            <span aria-hidden className="bg-rule mx-3 hidden h-px flex-1 sm:block" />
+          ) : null}
+        </li>
+      ))}
+    </ol>
+  );
+}

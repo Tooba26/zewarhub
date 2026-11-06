@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
 
 // Local development shares the root `.env` with the API. Next only reads its own folder's file.
 // Containers receive real environment variables and have no such file.
@@ -8,6 +9,8 @@ const rootEnv = resolve(import.meta.dirname, '../../.env');
 if (process.env.NODE_ENV !== 'production' && existsSync(rootEnv)) {
   process.loadEnvFile(rootEnv);
 }
+
+const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
 
 const nextConfig: NextConfig = {
   output: 'standalone',
@@ -30,4 +33,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withNextIntl(nextConfig);

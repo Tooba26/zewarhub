@@ -1,55 +1,490 @@
-/* Foundation styles only. The real visual identity arrives in M1. */
+@import 'tailwindcss';
+
+/* Only the tokens below exist as colours, so a page cannot drift away from the palette. */
+@theme inline {
+  --color-*: initial;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--ink-muted);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-gold: var(--gold);
+  --color-gold-text: var(--gold-text);
+  --color-focus: var(--focus);
+  --color-band: var(--band);
+  --color-on-band: var(--on-band);
+  --color-on-band-muted: var(--on-band-muted);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+
+  --font-display: var(--family-display);
+  --font-sans: var(--family-body);
+  --font-dense: var(--family-dense);
+  --font-latin: var(--font-instrument), system-ui, sans-serif;
+
+  --ease-jewel: cubic-bezier(0.22, 0.61, 0.21, 1);
+}
+
 :root {
-  color-scheme: light dark;
-  --background: #faf7f2;
-  --foreground: #2a1f2d;
-  --muted: #62566a;
+  color-scheme: light;
+  --canvas: #f8f4ec;
+  --surface: #fffdf8;
+  --sunken: #f0eadd;
+  --ink: #241728;
+  --ink-muted: #5e5163;
+  --rule: #ddd3c2;
+  --rule-strong: #877b6d;
+  --accent: #421b4a;
+  --accent-hover: #5a2a63;
+  --on-accent: #fbf6ea;
+  --gold: #b08d3c;
+  --gold-text: #6f520e;
+  --focus: #7a5a12;
+  --band: #2b1530;
+  --on-band: #f8f1e2;
+  --on-band-muted: #d5c9d8;
+  --success: #1f5c3f;
+  --success-soft: #e3efe6;
+  --warning: #6f4400;
+  --warning-soft: #f8ebcf;
+  --danger: #8e1f2f;
+  --danger-soft: #f8e3e3;
+  --info: #244f73;
+  --info-soft: #e3ecf3;
+
+  /* Multiplies horizontal movement, so slides mirror in Urdu. */
+  --dir: 1;
+
+  --family-display: var(--font-cormorant), Georgia, serif;
+  --family-body: var(--font-instrument), system-ui, sans-serif;
+  --family-dense: var(--font-instrument), system-ui, sans-serif;
+  --family-prose: var(--family-body);
+
+  --size-display: clamp(2.75rem, 1.9rem + 4.2vw, 5rem);
+  --size-title: clamp(2rem, 1.6rem + 2vw, 3rem);
+  --size-heading: 1.625rem;
+  --size-lead: 1.1875rem;
+  --size-body: 1rem;
+  --size-small: 0.875rem;
+  --leading-display: 1.04;
+  --leading-title: 1.12;
+  --leading-heading: 1.25;
+  --leading-body: 1.6;
+  --leading-prose: 1.6;
+  --leading-small: 1.5;
+  --tracking-display: -0.015em;
+  --control-leading: 1.4;
+}
+
+/*
+ * Nastaliq stacks diagonally and its tall forms clip in rows sized for Latin text. It gets its own
+ * scale and open line height. Dense interfaces use Naskh, which stays clear at small sizes.
+ * Urdu has no letter case or italics, and letter spacing would break its joins.
+ */
+:root:lang(ur) {
+  --dir: -1;
+  --family-display: var(--font-nastaliq), var(--font-naskh), serif;
+  --family-body: var(--font-naskh), var(--font-instrument), system-ui, sans-serif;
+  --family-dense: var(--font-naskh), var(--font-instrument), system-ui, sans-serif;
+  --family-prose: var(--font-nastaliq), var(--font-naskh), serif;
+
+  --size-display: clamp(2.125rem, 1.6rem + 2.8vw, 3.5rem);
+  --size-title: clamp(1.625rem, 1.35rem + 1.5vw, 2.375rem);
+  --size-heading: 1.375rem;
+  --size-lead: 1.25rem;
+  --size-body: 1.0625rem;
+  --size-small: 0.9375rem;
+  --leading-display: 1.9;
+  --leading-title: 1.9;
+  --leading-heading: 1.9;
+  --leading-body: 1.85;
+  --leading-prose: 2.2;
+  --leading-small: 1.75;
+  --tracking-display: 0;
+  --control-leading: 1.6;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #1d1520;
-    --foreground: #f4efe6;
-    --muted: #b8adc0;
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --canvas: #171019;
+    --surface: #211825;
+    --sunken: #120c14;
+    --ink: #f4eee2;
+    --ink-muted: #bdb2c2;
+    --rule: #3d3242;
+    --rule-strong: #8d8193;
+    --accent: #e2c888;
+    --accent-hover: #efdaa6;
+    --on-accent: #241509;
+    --gold: #cda95a;
+    --gold-text: #ddbd76;
+    --focus: #e2c888;
+    --band: #0f0a11;
+    --on-band: #f4eee2;
+    --on-band-muted: #c9bfce;
+    --success: #93d3ae;
+    --success-soft: #17301f;
+    --warning: #e8c274;
+    --warning-soft: #33270f;
+    --danger: #f2a6ae;
+    --danger-soft: #3a161c;
+    --info: #a0c8e8;
+    --info-soft: #162a3a;
   }
 }
 
-* {
-  box-sizing: border-box;
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #171019;
+  --surface: #211825;
+  --sunken: #120c14;
+  --ink: #f4eee2;
+  --ink-muted: #bdb2c2;
+  --rule: #3d3242;
+  --rule-strong: #8d8193;
+  --accent: #e2c888;
+  --accent-hover: #efdaa6;
+  --on-accent: #241509;
+  --gold: #cda95a;
+  --gold-text: #ddbd76;
+  --focus: #e2c888;
+  --band: #0f0a11;
+  --on-band: #f4eee2;
+  --on-band-muted: #c9bfce;
+  --success: #93d3ae;
+  --success-soft: #17301f;
+  --warning: #e8c274;
+  --warning-soft: #33270f;
+  --danger: #f2a6ae;
+  --danger-soft: #3a161c;
+  --info: #a0c8e8;
+  --info-soft: #162a3a;
 }
 
-body {
-  margin: 0;
-  min-height: 100dvh;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Georgia, 'Times New Roman', serif;
+@layer base {
+  html {
+    scroll-padding-block-start: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-block-size: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--family-body);
+    font-size: var(--size-body);
+    line-height: var(--leading-body);
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+
+  /* Visible on every background, in both themes. */
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background: var(--gold);
+    color: #1b1009;
+  }
 }
 
-main {
-  max-width: 34rem;
-  text-align: center;
+@layer components {
+  .t-display {
+    font-family: var(--family-display);
+    font-size: var(--size-display);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-display);
+    font-weight: 500;
+  }
+
+  .t-title {
+    font-family: var(--family-display);
+    font-size: var(--size-title);
+    line-height: var(--leading-title);
+    letter-spacing: var(--tracking-display);
+    font-weight: 500;
+  }
+
+  .t-heading {
+    font-family: var(--family-display);
+    font-size: var(--size-heading);
+    line-height: var(--leading-heading);
+    font-weight: 500;
+  }
+
+  .t-lead {
+    font-family: var(--family-prose);
+    font-size: var(--size-lead);
+    line-height: var(--leading-prose);
+  }
+
+  .t-small {
+    font-size: var(--size-small);
+    line-height: var(--leading-small);
+  }
+
+  .eyebrow {
+    font-size: var(--size-small);
+    line-height: var(--leading-small);
+    color: var(--gold-text);
+    font-weight: 600;
+  }
+
+  :root:lang(en) .eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  /* Figures, SKUs and IBANs stay left to right in a clear Latin face, even inside Urdu text. */
+  .figure {
+    font-family: var(--font-instrument), system-ui, sans-serif;
+    font-variant-numeric: tabular-nums lining-nums;
+    unicode-bidi: isolate;
+  }
+
+  .control-text {
+    line-height: var(--control-leading);
+  }
+
+  /* A display case: a hairline frame inside the edge, and a sheen that crosses it on hover. */
+  .case {
+    position: relative;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+  }
+
+  .case::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border: 1px solid var(--rule);
+    opacity: 0.7;
+    pointer-events: none;
+  }
+
+  .case-sheen::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: 45%;
+    background: linear-gradient(
+      100deg,
+      transparent,
+      color-mix(in srgb, var(--gold) 16%, transparent),
+      transparent
+    );
+    opacity: 0;
+    transform: translateX(calc(var(--dir) * -110%)) skewX(-12deg);
+    pointer-events: none;
+  }
+
+  .case-sheen {
+    transition: transform 500ms var(--ease-jewel);
+  }
+
+  @media (hover: hover) {
+    .case-sheen:hover {
+      transform: translateY(-3px);
+    }
+
+    .case-sheen:hover::after {
+      opacity: 1;
+      transform: translateX(calc(var(--dir) * 260%)) skewX(-12deg);
+      transition:
+        transform 900ms var(--ease-jewel),
+        opacity 150ms linear;
+    }
+  }
+
+  .rule-ornament {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--gold);
+  }
+
+  .rule-ornament::before,
+  .rule-ornament::after {
+    content: '';
+    flex: 1;
+    block-size: 1px;
+    background: var(--rule);
+  }
+
+  .lattice {
+    background-image:
+      linear-gradient(45deg, var(--rule) 1px, transparent 1px),
+      linear-gradient(-45deg, var(--rule) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: linear-gradient(to bottom, black, transparent 85%);
+    opacity: 0.45;
+  }
+
+  dialog.sheet {
+    margin: auto;
+    max-inline-size: min(32rem, calc(100vw - 2rem));
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 2px;
+    padding: 0;
+  }
+
+  dialog.sheet[open] {
+    animation: sheet-in 260ms var(--ease-jewel);
+  }
+
+  dialog.sheet::backdrop {
+    background: rgb(18 10 20 / 0.55);
+    animation: fade-in 200ms linear;
+  }
+
+  dialog.drawer {
+    margin: 0;
+    margin-inline-end: auto;
+    block-size: 100dvh;
+    max-block-size: 100dvh;
+    inline-size: min(20rem, 85vw);
+    border: 0;
+    border-inline-end: 1px solid var(--rule);
+    background: var(--surface);
+    color: var(--ink);
+    padding: 0;
+  }
+
+  dialog.drawer[open] {
+    animation: drawer-in 280ms var(--ease-jewel);
+  }
+
+  dialog.drawer::backdrop {
+    background: rgb(18 10 20 / 0.55);
+    animation: fade-in 200ms linear;
+  }
+
+  .rise {
+    animation: rise 800ms var(--ease-jewel) both;
+    animation-delay: var(--rise-delay, 0ms);
+  }
+
+  .rosette-turn {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: turn 120s linear infinite;
+  }
+
+  .rosette-turn-reverse {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: turn 180s linear infinite reverse;
+  }
+
+  .press {
+    transition: transform 140ms var(--ease-jewel);
+  }
+
+  .press:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .skeleton {
+    background: var(--sunken);
+    animation: breathe 1.6s ease-in-out infinite;
+  }
+
+  .spinner {
+    animation: turn 900ms linear infinite;
+  }
+
+  .mirror-rtl:dir(rtl) {
+    transform: scaleX(-1);
+  }
 }
 
-h1 {
-  margin: 0 0 0.5rem;
-  font-size: clamp(2rem, 6vw, 3rem);
-  font-weight: 400;
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
 }
 
-p {
-  margin: 0.5rem 0;
-  color: var(--muted);
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-button {
-  margin-top: 1rem;
-  padding: 0.5rem 1rem;
-  font: inherit;
-  cursor: pointer;
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(calc(var(--dir) * -100%));
+  }
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/*
+ * Removes all movement. Scroll reveals are rendered by the server before the browser's preference
+ * can be read, so this rule also holds them still from the very first paint.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  [data-reveal] {
+    transform: none !important;
+  }
+
+  .case-sheen:hover {
+    transform: none;
+  }
+
+  .case-sheen::after {
+    display: none;
+  }
 }
