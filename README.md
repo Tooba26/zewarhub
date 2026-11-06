@@ -1,0 +1,86 @@
+# ZewarHub
+
+A multi-vendor marketplace where verified stores sell fine jewellery, artificial jewellery and artifacts. Launching in Pakistan, in English and Urdu.
+
+Phase 1 covers the seller side and the admin tools behind it. See the [approved plan](docs/PHASE-1-PLAN.md) and [what works today](docs/feature-status.md).
+
+**Current state: M0, foundation.** There are no seller features yet.
+
+## Requirements
+
+- [pnpm](https://pnpm.io) 12: `npm install --global pnpm@12`
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/), running
+
+You don't need to change your system Node.js. pnpm downloads the pinned version (Node 26) for this project and uses it for every `pnpm` command.
+
+## Quick start
+
+Run the whole stack in containers:
+
+```sh
+cp .env.example .env
+pnpm install
+pnpm stack:up
+```
+
+| Service                                   | URL                                  |
+| ----------------------------------------- | ------------------------------------ |
+| Web app                                   | <http://localhost:3000>              |
+| API                                       | <http://localhost:4000/v1/meta>      |
+| API docs                                  | <http://localhost:4000/v1/docs>      |
+| API health                                | <http://localhost:4000/health/ready> |
+| Worker health (inside the container only) | `http://localhost:4001/health/ready` |
+| Mailpit (captured email)                  | <http://localhost:58025>             |
+
+Prove that the background job pipeline works. This sends a job through the database, queue and worker, then waits for the result:
+
+```sh
+pnpm job:ping
+```
+
+Stop everything with `pnpm stack:down`. To also delete the local data, run `docker compose down -v`.
+
+## Developing on your machine
+
+To get hot reload, run only the dependencies in Docker:
+
+```sh
+pnpm infra:up
+pnpm db:deploy
+pnpm dev                                     # API and web
+pnpm --filter @zewarhub/api dev:worker       # worker, in a second terminal
+```
+
+Run `docker compose stop web api worker` first if the full stack is up, as it uses ports 3000 and 4000.
+
+## Commands
+
+| Command                 | Purpose                                                                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm verify`           | Formatting, lint, type checks, unit tests and builds                                                                      |
+| `pnpm test`             | Unit tests                                                                                                                |
+| `pnpm test:integration` | Integration tests in throwaway PostgreSQL and Valkey containers                                                           |
+| `pnpm test:e2e`         | Browser tests against the running Compose stack. First run `pnpm --filter @zewarhub/e2e exec playwright install chromium` |
+| `pnpm db:migrate`       | Create and apply a migration in development                                                                               |
+| `pnpm db:deploy`        | Apply existing migrations                                                                                                 |
+| `pnpm openapi:export`   | Regenerate `docs/api/openapi.json`                                                                                        |
+
+## Repository layout
+
+```text
+apps/api          NestJS API and background worker (one codebase, two entry points)
+apps/web          Next.js frontend
+packages/contracts  Zod schemas, error codes and job definitions shared by API and web
+packages/config   Shared TypeScript and ESLint configuration
+e2e               Playwright browser tests
+infra             Dockerfiles and container setup
+docs              Plan, architecture, deployment, API docs and decision records
+```
+
+## Documentation
+
+- [Architecture](docs/architecture.md)
+- [Deployment, backup and restore](docs/deployment.md)
+- [API](docs/api.md)
+- [Feature status](docs/feature-status.md)
+- [Decision records](docs/adr/)

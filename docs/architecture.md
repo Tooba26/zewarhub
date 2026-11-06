@@ -1,0 +1,80 @@
+# Architecture
+
+This describes what exists today. The target design is in the [plan](PHASE-1-PLAN.md), and decisions are recorded in [ADRs](adr/).
+
+## Processes
+
+| Process | Code                               | Responsibility                       | Scales                |
+| ------- | ---------------------------------- | ------------------------------------ | --------------------- |
+| Web     | `apps/web`                         | Pages and same-origin `/api` routing | Independently         |
+| API     | `apps/api/src/main.ts`             | Versioned REST API                   | Independently         |
+| Worker  | `apps/api/src/worker.ts`           | Outbox relay and queue consumers     | Independently         |
+| Migrate | `apps/api` image, `migrate` target | Applies migrations, then exits       | Runs once per release |
+
+The API and worker build into one image and differ only in their start command.
+
+## Request path
+
+1. The browser calls `/api/v1/...` on the web origin.
+2. `apps/web/proxy.ts` forwards it to `API_INTERNAL_URL`, which is read per request. One web image can therefore target any API, and the browser needs no CORS.
+3. Each API request then passes through:
+   - **Helmet:** security headers.
+   - **Pino:** logging, with secrets redacted and a request ID assigned.
+   - **`DenyByDefaultGuard`:** refuses any route without an access declaration.
+   - **`StandardSchemaValidationPipe`:** validates input against shared Zod schemas.
+   - **`ProblemFilter`:** turns every failure into an RFC 9457 document, and hides internal error text.
+
+`proxy.ts` handles routing only. **All access control lives in the API.**
+
+## Background jobs
+
+```mermaid
+sequenceDiagram
+  participant S as Business service
+  participant DB as PostgreSQL
+  participant R as Outbox relay (worker)
+  participant Q as Valkey / BullMQ
+  participant H as Job handler (worker)
+  S->>DB: Change + outbox row, same transaction
+  R->>DB: Read unpublished (FOR UPDATE SKIP LOCKED)
+  R->>Q: Add job, with event ID as job ID
+  R->>DB: Mark published
+  Q->>H: Deliver (retries with backoff)
+  H->>DB: Effects + processed_events row, same transaction
+```
+
+- **Nothing is lost:** a job exists only if the change committed. If the queue is down, the event stays in the table and retries with backoff.
+- **Delivery is at-least-once:** a crash can publish an event twice, so handlers record their work in `processed_events`. New handlers must follow `SystemPingProcessor`.
+- **Failed jobs:** retried 5 times with exponential backoff, then kept for 14 days for inspection.
+
+To add a job, define its type, queue and payload in `packages/contracts/src/jobs.ts`, write the event with `OutboxService.enqueue(tx, ...)`, and add a processor to `WorkerModule`.
+
+## Database access
+
+There are two roles:
+
+| Role          | Used by         | Rights                                               |
+| ------------- | --------------- | ---------------------------------------------------- |
+| `zewar_owner` | Migrations only | Owns the schema                                      |
+| `zewar_app`   | API and worker  | Read and write data. Not a superuser, no `BYPASSRLS` |
+
+This is what will let row-level security apply to the running app from M2. A test asserts these properties of `zewar_app`.
+
+## Health checks
+
+| Endpoint                               | Meaning            | Depends on         |
+| -------------------------------------- | ------------------ | ------------------ |
+| API `/health/live`                     | Process is running | Nothing            |
+| API `/health/ready`                    | Can serve traffic  | PostgreSQL, Valkey |
+| Worker `/health/live`, `/health/ready` | Same, on port 4001 | Same               |
+| Web `/healthz`                         | Process is running | Nothing            |
+
+Liveness deliberately ignores dependencies, as restarting the app can't fix a database outage. Public responses report only up or down; the cause goes to the logs.
+
+## Access rule
+
+Every API route must use `@Public()` or, from M2, `@RequirePermission()`. Otherwise it returns 401. `test/route-access.int.spec.ts` also compares all public routes against a reviewed list, so making a route public is always a visible change.
+
+## Errors
+
+Every error is `application/problem+json` as defined by `problemDetailsSchema` in `packages/contracts`. Clients should use the stable `code` field, not the message. Throw `AppException` for a deliberate error message to users; any other message is withheld.
