@@ -9,8 +9,8 @@ import {
 import { cn } from '@/lib/cn';
 
 const controlClasses =
-  'control-text w-full min-h-11 rounded-[2px] border border-rule-strong bg-surface px-3 py-2 text-ink ' +
-  'aria-invalid:border-danger aria-invalid:border-2 disabled:cursor-not-allowed disabled:opacity-55';
+  'control-text w-full min-h-11 rounded-lg border border-rule-strong bg-surface px-3 py-2 text-ink ' +
+  'hover:border-gold focus:border-gold aria-invalid:border-danger aria-invalid:border-2 disabled:cursor-not-allowed disabled:opacity-55';
 
 type FieldProps = {
   label: string;

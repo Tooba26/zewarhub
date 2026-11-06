@@ -1,5 +1,5 @@
-// Lives inside a route group on purpose. At the [locale] level it would start the response before
-// the catch-all route could report "not found", and unknown pages would return HTTP 200.
+// Sits only on pages that wait for data and can never be missing. A loading screen above a page
+// that can report "not found" starts the response early, and that page then returns HTTP 200.
 import { useTranslations } from 'next-intl';
 import { LoadingRows, Skeleton } from '@/components/ui/feedback';
 
@@ -7,7 +7,7 @@ import { LoadingRows, Skeleton } from '@/components/ui/feedback';
 export default function Loading() {
   const t = useTranslations('errors');
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-16">
+    <div className="flex flex-col gap-6">
       <Skeleton className="h-12 w-2/3" />
       <LoadingRows label={t('loading')} />
     </div>

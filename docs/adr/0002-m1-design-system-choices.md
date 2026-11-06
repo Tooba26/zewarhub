@@ -11,6 +11,10 @@ Status: accepted, 2026-11-07. The visual direction still needs the owner's appro
 - **The theme is a cookie read on the server,** so the correct theme arrives in the first paint with no inline script.
 - **`lucide-react`** supplies icons, added beyond the plan's list. Imports are per icon.
 
+- **Modular pages,** after the owner's review of the first version: the single gallery page became separate pages, registration became a multi-step form, and the dashboard gained its own sections.
+- **Illustrations stand in for photos.** Drawn SVG jewellery fills product images until real photos arrive in M7. They are decorative and never carry meaning.
+- **Reports use simple CSS and HTML bars** in the preview. Recharts arrives with real data in M8.
+
 ## Deferred
 
 - **Lighthouse budgets** move to M10, when real public pages exist. The plan listed them under motion, but M1's public page has no images or data to measure meaningfully.

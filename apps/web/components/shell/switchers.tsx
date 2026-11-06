@@ -20,7 +20,7 @@ export function LanguageSwitcher() {
       lang={target}
       hrefLang={target}
       aria-label={`${t('language')}: ${target === 'ur' ? 'اردو' : 'English'}`}
-      className="control-text hover:bg-sunken inline-flex min-h-11 items-center rounded-[2px] px-3 no-underline"
+      className="hl control-text inline-flex min-h-11 items-center px-3"
     >
       {target === 'ur' ? 'اردو' : 'English'}
     </Link>
@@ -60,7 +60,7 @@ export function ThemeSwitcher({ initial }: { initial: Theme }) {
             key={option}
             title={labels[option]}
             className={cn(
-              'relative flex size-11 cursor-pointer items-center justify-center rounded-[2px]',
+              'hl flex size-11 cursor-pointer items-center justify-center',
               theme === option ? 'bg-sunken text-ink' : 'text-muted hover:text-ink',
             )}
           >
@@ -77,7 +77,7 @@ export function ThemeSwitcher({ initial }: { initial: Theme }) {
             <Icon aria-hidden className="size-4.5" />
             <span
               aria-hidden
-              className="peer-focus-visible:outline-focus pointer-events-none absolute inset-0 rounded-[2px] peer-focus-visible:outline-2"
+              className="peer-focus-visible:outline-focus pointer-events-none absolute inset-0 rounded-lg peer-focus-visible:outline-2"
             />
           </label>
         );

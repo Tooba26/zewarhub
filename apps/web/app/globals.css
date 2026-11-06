@@ -16,6 +16,7 @@
   --color-gold: var(--gold);
   --color-gold-text: var(--gold-text);
   --color-focus: var(--focus);
+  --color-chart: var(--chart);
   --color-band: var(--band);
   --color-on-band: var(--on-band);
   --color-on-band-muted: var(--on-band-muted);
@@ -51,6 +52,12 @@
   --gold: #b08d3c;
   --gold-text: #6f520e;
   --focus: #7a5a12;
+  --chart: #6b3a78;
+  --highlight: rgb(176 141 60 / 0.2);
+  --btn2-bg: #421b4a;
+  --btn2-ink: #fbf6ea;
+  --btn2-edge: #6b3a78;
+  --glass: rgb(248 244 236 / 0.58);
   --band: #2b1530;
   --on-band: #f8f1e2;
   --on-band-muted: #d5c9d8;
@@ -131,6 +138,12 @@
     --gold: #cda95a;
     --gold-text: #ddbd76;
     --focus: #e2c888;
+    --chart: #a98438;
+    --highlight: rgb(226 200 136 / 0.16);
+    --btn2-bg: rgb(226 200 136 / 0.1);
+    --btn2-ink: #f4eee2;
+    --btn2-edge: rgb(226 200 136 / 0.5);
+    --glass: rgb(23 16 25 / 0.58);
     --band: #0f0a11;
     --on-band: #f4eee2;
     --on-band-muted: #c9bfce;
@@ -160,6 +173,12 @@
   --gold: #cda95a;
   --gold-text: #ddbd76;
   --focus: #e2c888;
+  --chart: #a98438;
+  --highlight: rgb(226 200 136 / 0.16);
+  --btn2-bg: rgb(226 200 136 / 0.1);
+  --btn2-ink: #f4eee2;
+  --btn2-edge: rgb(226 200 136 / 0.5);
+  --glass: rgb(23 16 25 / 0.58);
   --band: #0f0a11;
   --on-band: #f4eee2;
   --on-band-muted: #c9bfce;
@@ -190,8 +209,9 @@
     line-height: var(--leading-body);
   }
 
+  /* Links are shown by colour and a translucent highlight, never an underline. */
   a {
-    text-underline-offset: 0.2em;
+    text-decoration: none;
   }
 
   /* Visible on every background, in both themes. */
@@ -272,7 +292,7 @@
     overflow: hidden;
     background: var(--surface);
     border: 1px solid var(--rule);
-    border-radius: 2px;
+    border-radius: 12px;
   }
 
   .case::before {
@@ -280,6 +300,7 @@
     position: absolute;
     inset: 6px;
     border: 1px solid var(--rule);
+    border-radius: 8px;
     opacity: 0.7;
     pointer-events: none;
   }
@@ -308,6 +329,7 @@
   @media (hover: hover) {
     .case-sheen:hover {
       transform: translateY(-3px);
+      border-color: var(--gold);
     }
 
     .case-sheen:hover::after {
@@ -317,6 +339,218 @@
         transform 900ms var(--ease-jewel),
         opacity 150ms linear;
     }
+  }
+
+  /* A translucent gold wash that fades in behind any link, tab or menu item. */
+  .hl {
+    position: relative;
+    isolation: isolate;
+    border-radius: 8px;
+  }
+
+  .hl::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--highlight);
+    opacity: 0;
+    transform: scale(0.94);
+    transition:
+      opacity 180ms linear,
+      transform 260ms var(--ease-jewel);
+  }
+
+  .hl:hover::before,
+  .hl:focus-visible::before,
+  .hl[aria-current='page']::before,
+  .hl[aria-current='step']::before,
+  .hl[aria-selected='true']::before {
+    opacity: 1;
+    transform: none;
+  }
+
+  .link {
+    color: var(--gold-text);
+    font-weight: 500;
+  }
+
+  .btn {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: transform 240ms var(--ease-jewel);
+  }
+
+  /* The hover wash. */
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgb(255 255 255 / 0.2);
+    opacity: 0;
+    transition: opacity 180ms linear;
+  }
+
+  /* The light that crosses the button. */
+  .btn::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: 40%;
+    z-index: -1;
+    background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.45), transparent);
+    opacity: 0;
+    transform: translateX(calc(var(--dir) * -130%)) skewX(-16deg);
+  }
+
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  .btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  @media (hover: hover) {
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .btn:hover:not(:disabled)::before {
+      opacity: 1;
+    }
+
+    .btn:hover:not(:disabled)::after {
+      opacity: 1;
+      transform: translateX(calc(var(--dir) * 330%)) skewX(-16deg);
+      transition:
+        transform 800ms var(--ease-jewel),
+        opacity 120ms linear;
+    }
+  }
+
+  .btn-primary {
+    color: #241509;
+    background: linear-gradient(135deg, #ecd490, #cfa64f 55%, #bb9440);
+    border-color: #a67e2e;
+    box-shadow:
+      inset 0 1px rgb(255 255 255 / 0.5),
+      0 2px 10px rgb(120 86 20 / 0.28);
+  }
+
+  .btn-secondary {
+    color: var(--btn2-ink);
+    background: var(--btn2-bg);
+    border-color: var(--btn2-edge);
+  }
+
+  /* See-through, for use over the dark hero and other rich backgrounds. */
+  .btn-glass {
+    color: inherit;
+    background: rgb(255 255 255 / 0.08);
+    border-color: color-mix(in srgb, var(--gold) 60%, transparent);
+    backdrop-filter: blur(8px);
+  }
+
+  .btn-ghost {
+    color: var(--ink);
+    background: transparent;
+  }
+
+  .btn-ghost::before {
+    background: var(--highlight);
+  }
+
+  .btn-danger {
+    color: #fff;
+    background: #8e1f2f;
+    border-color: #6f1824;
+  }
+
+  /*
+   * Solid at the top of the page. Once scrolled, the solid layer fades away and the page shows
+   * through a soft blur. The tint stays strong enough to keep the header text at AA contrast, even
+   * when the darkest section of the page passes underneath.
+   */
+  .site-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 40;
+    isolation: isolate;
+    background: var(--glass);
+    backdrop-filter: blur(16px) saturate(1.4);
+  }
+
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--canvas);
+    border-block-end: 1px solid var(--rule);
+    transition: opacity 280ms linear;
+  }
+
+  .site-header[data-scrolled]::before {
+    opacity: 0;
+  }
+
+  .hero {
+    position: relative;
+    overflow: hidden;
+    color: #f8f1e2;
+    background:
+      radial-gradient(60rem 34rem at 78% 40%, rgb(207 166 79 / 0.3), transparent 65%),
+      radial-gradient(40rem 30rem at 8% 100%, rgb(176 42 74 / 0.22), transparent 70%),
+      linear-gradient(160deg, #2f1636, #1b0d20);
+  }
+
+  :root:lang(ur) .hero {
+    background:
+      radial-gradient(60rem 34rem at 22% 40%, rgb(207 166 79 / 0.3), transparent 65%),
+      radial-gradient(40rem 30rem at 92% 100%, rgb(176 42 74 / 0.22), transparent 70%),
+      linear-gradient(200deg, #2f1636, #1b0d20);
+  }
+
+  .foil-text {
+    color: #e6cb85;
+  }
+
+  .lattice-gold {
+    background-image:
+      linear-gradient(45deg, #cfa64f 1px, transparent 1px),
+      linear-gradient(-45deg, #cfa64f 1px, transparent 1px);
+    background-size: 34px 34px;
+    mask-image: radial-gradient(ellipse at center, black, transparent 72%);
+    opacity: 0.09;
+  }
+
+  /* The dark velvet a piece sits on, in its case. */
+  .velvet {
+    background:
+      radial-gradient(circle at 50% 42%, rgb(207 166 79 / 0.26), transparent 66%),
+      linear-gradient(160deg, #38203f, #1e1023);
+  }
+
+  .data-row:hover {
+    background: var(--highlight);
+  }
+
+  .bar-grow {
+    transform-origin: bottom;
+    animation: bar-grow 700ms var(--ease-jewel) both;
   }
 
   .rule-ornament {
@@ -334,22 +568,13 @@
     background: var(--rule);
   }
 
-  .lattice {
-    background-image:
-      linear-gradient(45deg, var(--rule) 1px, transparent 1px),
-      linear-gradient(-45deg, var(--rule) 1px, transparent 1px);
-    background-size: 28px 28px;
-    mask-image: linear-gradient(to bottom, black, transparent 85%);
-    opacity: 0.45;
-  }
-
   dialog.sheet {
     margin: auto;
     max-inline-size: min(32rem, calc(100vw - 2rem));
     border: 1px solid var(--rule);
     background: var(--surface);
     color: var(--ink);
-    border-radius: 2px;
+    border-radius: 14px;
     padding: 0;
   }
 
@@ -401,14 +626,6 @@
     animation: turn 180s linear infinite reverse;
   }
 
-  .press {
-    transition: transform 140ms var(--ease-jewel);
-  }
-
-  .press:active:not(:disabled) {
-    transform: scale(0.98);
-  }
-
   .skeleton {
     background: var(--sunken);
     animation: breathe 1.6s ease-in-out infinite;
@@ -420,6 +637,12 @@
 
   .mirror-rtl:dir(rtl) {
     transform: scaleX(-1);
+  }
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleY(0);
   }
 }
 
@@ -478,6 +701,15 @@
 
   [data-reveal] {
     transform: none !important;
+  }
+
+  .btn:hover,
+  .btn:active {
+    transform: none !important;
+  }
+
+  .btn::after {
+    display: none;
   }
 
   .case-sheen:hover {

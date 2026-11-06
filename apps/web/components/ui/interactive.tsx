@@ -68,7 +68,7 @@ export function Tabs({
               setActive(index);
             }}
             className={cn(
-              'control-text -mb-px min-h-11 border-b-2 px-4 py-1.5 whitespace-nowrap',
+              'hl control-text -mb-px min-h-11 border-b-2 px-4 py-1.5 whitespace-nowrap',
               index === active
                 ? 'border-gold text-ink font-semibold'
                 : 'text-muted hover:text-ink border-transparent',
@@ -141,7 +141,7 @@ export function Dialog({
               type="button"
               aria-label={closeLabel}
               onClick={close}
-              className="hover:bg-sunken flex size-11 shrink-0 items-center justify-center rounded-[2px]"
+              className="hover:bg-sunken flex size-11 shrink-0 items-center justify-center rounded-lg"
             >
               <X aria-hidden className="size-5" />
             </button>
@@ -224,7 +224,7 @@ export function ToastProvider({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 12 }}
               transition={{ duration: 0.25 }}
-              className="bg-band text-on-band pointer-events-auto flex items-center gap-3 rounded-[2px] py-2 ps-4 pe-2"
+              className="bg-band text-on-band pointer-events-auto flex items-center gap-3 rounded-lg py-2 ps-4 pe-2"
             >
               <CircleCheck aria-hidden className="size-5 shrink-0" />
               <span>{toast.message}</span>

@@ -37,7 +37,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        't-small inline-flex items-center gap-1.5 rounded-[2px] px-2 py-0.5 font-medium',
+        't-small inline-flex items-center gap-1.5 rounded-lg px-2 py-0.5 font-medium',
         toneClasses[tone],
       )}
     >
@@ -93,7 +93,7 @@ export function Alert({
 }) {
   const Icon = alertIcons[tone];
   return (
-    <div className={cn('flex gap-3 rounded-[2px] p-4', toneClasses[tone])}>
+    <div className={cn('flex gap-3 rounded-lg p-4', toneClasses[tone])}>
       <Icon aria-hidden className="mt-1 size-5 shrink-0" />
       <div>
         <p className="font-semibold">{title}</p>
@@ -112,7 +112,7 @@ export function SampleTag({ children }: { children: ReactNode }) {
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden className={cn('skeleton rounded-[2px]', className)} />;
+  return <div aria-hidden className={cn('skeleton rounded-lg', className)} />;
 }
 
 export function LoadingRows({ label, rows = 3 }: { label: string; rows?: number }) {
@@ -137,7 +137,7 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="border-rule flex flex-col items-center gap-3 rounded-[2px] border border-dashed p-8 text-center">
+    <div className="border-rule flex flex-col items-center gap-3 rounded-lg border border-dashed p-8 text-center">
       <Icon aria-hidden className="text-gold-text size-8" />
       <p className="t-heading">{title}</p>
       <p className="text-muted max-w-sm">{body}</p>
@@ -158,7 +158,7 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className="bg-danger-soft text-danger flex flex-col items-center gap-3 rounded-[2px] p-8 text-center"
+      className="bg-danger-soft text-danger flex flex-col items-center gap-3 rounded-lg p-8 text-center"
     >
       <CircleAlert aria-hidden className="size-8" />
       <p className="t-heading">{title}</p>

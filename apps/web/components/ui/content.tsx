@@ -1,5 +1,6 @@
 import { Check, ChevronRight, Diamond } from 'lucide-react';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
+import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
 
 /** Keeps figures, SKUs and IBANs left to right and readable inside right-to-left text. */
@@ -20,7 +21,11 @@ export function Case({
   className?: string;
   children: ReactNode;
 }) {
-  return <div className={cn('case', sheen && 'case-sheen', 'p-6', className)}>{children}</div>;
+  // Default padding only when the caller sets none, because two padding classes would conflict.
+  const padded = /(^|\s)p-\d/.test(className ?? '');
+  return (
+    <div className={cn('case', sheen && 'case-sheen', !padded && 'p-6', className)}>{children}</div>
+  );
 }
 
 export function Ornament({ className }: { className?: string }) {
@@ -67,7 +72,7 @@ export function DataTable({
       role="region"
       aria-label={scrollLabel}
       tabIndex={0}
-      className="border-rule bg-surface overflow-x-auto rounded-[2px] border"
+      className="border-rule bg-surface overflow-x-auto rounded-lg border"
     >
       <table className="font-dense t-small w-full min-w-[34rem] border-collapse">
         <caption className="text-muted border-rule border-b px-4 py-2 text-start">
@@ -111,7 +116,7 @@ export function Breadcrumbs({
   items,
 }: {
   label: string;
-  items: { label: string; href?: string }[];
+  items: { label: string; href?: ComponentProps<typeof Link>['href'] }[];
 }) {
   return (
     <nav aria-label={label}>
@@ -122,9 +127,9 @@ export function Breadcrumbs({
               <ChevronRight aria-hidden className="text-muted mirror-rtl size-3.5" />
             ) : null}
             {item.href ? (
-              <a href={item.href} className="underline">
+              <Link href={item.href} className="hl link px-1.5 py-0.5">
                 {item.label}
-              </a>
+              </Link>
             ) : (
               <span aria-current="page" className="text-muted">
                 {item.label}
