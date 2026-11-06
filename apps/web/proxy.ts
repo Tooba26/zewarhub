@@ -1,0 +1,38 @@
+import { NextResponse, type NextRequest } from 'next/server';
+import { buildCsp } from './lib/csp';
+import { apiTargetFor } from './lib/api-proxy';
+
+/**
+ * Runs per request, so `API_INTERNAL_URL` is read at runtime. `next.config` rewrites are fixed at
+ * build time, which would tie this image to one API address and stop independent deployment.
+ *
+ * This is routing only and not a security boundary. The API enforces all access control.
+ */
+export function proxy(request: NextRequest) {
+  const apiTarget = apiTargetFor(request.nextUrl, process.env['API_INTERNAL_URL']);
+  if (apiTarget) return NextResponse.rewrite(apiTarget);
+
+  const nonce = crypto.randomUUID().replaceAll('-', '');
+  const csp = buildCsp(nonce, process.env.NODE_ENV === 'development');
+
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set('x-nonce', nonce);
+  requestHeaders.set('content-security-policy', csp);
+
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  response.headers.set('content-security-policy', csp);
+  return response;
+}
+
+export const config = {
+  matcher: [
+    {
+      source: '/((?!_next/static|_next/image|favicon.ico|healthz).*)',
+      // Prefetches do not render a new document, so they need no nonce.
+      missing: [
+        { type: 'header', key: 'next-router-prefetch' },
+        { type: 'header', key: 'purpose', value: 'prefetch' },
+      ],
+    },
+  ],
+};
