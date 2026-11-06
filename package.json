@@ -1,0 +1,40 @@
+{
+  "name": "zewarhub",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.18.0",
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "26.13.0",
+      "onFail": "download"
+    }
+  },
+  "scripts": {
+    "dev": "turbo run dev --parallel --filter=@zewarhub/api --filter=@zewarhub/web",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:integration": "turbo run test:integration",
+    "test:e2e": "pnpm --filter @zewarhub/e2e test:e2e",
+    "verify": "pnpm format:check && turbo run lint typecheck test build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "stack:up": "docker compose up -d --build --wait --wait-timeout 300 postgres valkey seaweedfs mailpit api worker web",
+    "stack:down": "docker compose down",
+    "infra:up": "docker compose up -d --wait postgres valkey seaweedfs mailpit && docker compose run --rm seaweedfs-init",
+    "infra:down": "docker compose down",
+    "db:migrate": "pnpm --filter @zewarhub/api db:migrate",
+    "db:deploy": "pnpm --filter @zewarhub/api db:deploy",
+    "job:ping": "pnpm --filter @zewarhub/api job:ping",
+    "openapi:export": "pnpm --filter @zewarhub/api openapi:export"
+  },
+  "devDependencies": {
+    "@zewarhub/config": "workspace:*",
+    "prettier": "3.9.10",
+    "turbo": "2.11.10",
+    "typescript": "6.0.3"
+  }
+}
