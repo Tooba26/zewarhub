@@ -1,8 +1,10 @@
 import { hash, verify } from '@node-rs/argon2';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
-import { APIError, createAuthMiddleware } from 'better-auth/api';
-import { openAPI, twoFactor } from 'better-auth/plugins';
+import { APIError, createAuthMiddleware, getSessionFromCtx } from 'better-auth/api';
+import { openAPI, phoneNumber, twoFactor } from 'better-auth/plugins';
+import type { BreachedPasswordChecker } from './breached-passwords.js';
+import { PAKISTAN_MOBILE, type SmsSender } from './sms.js';
 import type { Redis } from 'ioredis';
 import type { PrismaClient } from '../../generated/prisma/client.js';
 import type { AuditService } from '../audit/audit.service.js';
@@ -42,6 +44,8 @@ const AUDITED = new Map([
   ['/two-factor/verify-backup-code', 'auth.two_factor_backup_code_used'],
   ['/two-factor/disable', 'auth.two_factor_disabled'],
   ['/revoke-sessions', 'auth.sessions_revoked'],
+  ['/revoke-other-sessions', 'auth.other_sessions_revoked'],
+  ['/phone-number/verify', 'auth.phone_verified'],
 ]);
 
 export interface AuthDependencies {
@@ -50,7 +54,16 @@ export interface AuthDependencies {
   valkey: Redis;
   audit: AuditService;
   outbox: OutboxService;
+  sms: SmsSender;
+  breachedPasswords: BreachedPasswordChecker;
 }
+
+/** Where a new password arrives, by endpoint. */
+const NEW_PASSWORD_FIELD = new Map([
+  ['/sign-up/email', 'password'],
+  ['/reset-password', 'newPassword'],
+  ['/change-password', 'newPassword'],
+]);
 
 /** Links in emails open web pages, which then call the API. The token is passed along. */
 function webLink(env: Env, page: string, token: string): string {
@@ -59,7 +72,15 @@ function webLink(env: Env, page: string, token: string): string {
   return url.toString();
 }
 
-export function createAuth({ env, prisma, valkey, audit, outbox }: AuthDependencies) {
+export function createAuth({
+  env,
+  prisma,
+  valkey,
+  audit,
+  outbox,
+  sms,
+  breachedPasswords,
+}: AuthDependencies) {
   const auth = betterAuth({
     appName: 'ZewarHub',
     secret: env.BETTER_AUTH_SECRET,
@@ -134,6 +155,9 @@ export function createAuth({ env, prisma, valkey, audit, outbox }: AuthDependenc
         '/request-password-reset': { window: 15 * 60, max: 3 },
         '/send-verification-email': { window: 15 * 60, max: 3 },
         '/reset-password': { window: 15 * 60, max: 5 },
+        // Each code costs money to send, so this is the tightest limit.
+        '/phone-number/send-otp': { window: 15 * 60, max: 3 },
+        '/phone-number/verify': { window: 15 * 60, max: 10 },
       },
     },
 
@@ -146,8 +170,42 @@ export function createAuth({ env, prisma, valkey, audit, outbox }: AuthDependenc
       database: { generateId: false },
     },
 
+    // Phone numbers are verified on an existing account only. They are never a way to sign in.
+    disabledPaths: [
+      '/sign-in/phone-number',
+      '/phone-number/request-password-reset',
+      '/phone-number/reset-password',
+    ],
+
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
+        const passwordField = NEW_PASSWORD_FIELD.get(ctx.path);
+        if (passwordField) {
+          const candidate = (ctx.body as Record<string, unknown> | undefined)?.[passwordField];
+          if (typeof candidate === 'string' && (await breachedPasswords.isBreached(candidate))) {
+            throw new APIError('BAD_REQUEST', {
+              code: 'PASSWORD_COMPROMISED',
+              message: 'This password has appeared in a data breach. Choose a different one.',
+            });
+          }
+        }
+        if (ctx.path === '/phone-number/send-otp' || ctx.path === '/phone-number/verify') {
+          if (!sms.available) {
+            throw new APIError('SERVICE_UNAVAILABLE', {
+              message: 'Phone verification is not available yet.',
+            });
+          }
+          // Only a signed-in user may add a number. Without this, anyone could make the platform
+          // send texts to any number, or use a code to sign in.
+          const session = await getSessionFromCtx(ctx);
+          if (!session) throw new APIError('UNAUTHORIZED');
+          const update = (ctx.body as { updatePhoneNumber?: unknown } | undefined)
+            ?.updatePhoneNumber;
+          if (ctx.path === '/phone-number/verify' && update !== true) {
+            throw new APIError('BAD_REQUEST', { message: 'updatePhoneNumber must be true' });
+          }
+          return;
+        }
         if (ctx.path === '/sign-up/email') {
           const locale = (ctx.body as { locale?: unknown } | undefined)?.locale;
           if (locale !== undefined && (typeof locale !== 'string' || !LOCALES.has(locale))) {
@@ -194,6 +252,22 @@ export function createAuth({ env, prisma, valkey, audit, outbox }: AuthDependenc
 
     plugins: [
       twoFactor({ issuer: 'ZewarHub', allowPasswordless: false }),
+      phoneNumber({
+        otpLength: 6,
+        expiresIn: 5 * 60,
+        allowedAttempts: 3,
+        phoneNumberValidator: (value) => PAKISTAN_MOBILE.test(value),
+        sendOTP: async ({ phoneNumber: to, code }, ctx) => {
+          const session = ctx ? await getSessionFromCtx(ctx) : null;
+          const urdu = (session?.user as { locale?: unknown } | undefined)?.locale === 'ur';
+          await sms.send(
+            to,
+            urdu
+              ? `زیور ہب: آپ کا تصدیقی کوڈ ${code} ہے۔ یہ 5 منٹ میں ختم ہو جائے گا۔`
+              : `ZewarHub: your verification code is ${code}. It expires in 5 minutes.`,
+          );
+        },
+      }),
       openAPI({ disableDefaultReference: true }),
     ],
   });

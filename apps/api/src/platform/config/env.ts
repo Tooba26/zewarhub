@@ -33,11 +33,29 @@ const envSchema = z
     /** Any SMTP server: Mailpit locally, a mail provider in production. */
     SMTP_URL: z.url().refine((value) => /^smtps?:\/\//.test(value), 'must be smtp:// or smtps://'),
     EMAIL_FROM: z.string().min(3).default('ZewarHub <no-reply@zewarhub.local>'),
+    /** Where text messages go. `dev-mailbox` shows them in Mailpit and is refused in production. */
+    SMS_PROVIDER: z.enum(['dev-mailbox', 'none']).default('dev-mailbox'),
+    /** `hibp` checks the Have I Been Pwned range API. Production requires it. */
+    PASSWORD_BREACH_CHECK: z.enum(['hibp', 'local', 'off']).default('local'),
     /** Off only in tests that need many sign-ins. Never off in production. */
     AUTH_RATE_LIMIT: z.enum(['on', 'off']).default('on'),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;
+    if (env.SMS_PROVIDER === 'dev-mailbox') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['SMS_PROVIDER'],
+        message: 'dev-mailbox is for development only',
+      });
+    }
+    if (env.PASSWORD_BREACH_CHECK !== 'hibp') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['PASSWORD_BREACH_CHECK'],
+        message: 'must be hibp in production',
+      });
+    }
     if (env.AUTH_RATE_LIMIT === 'off') {
       ctx.addIssue({
         code: 'custom',

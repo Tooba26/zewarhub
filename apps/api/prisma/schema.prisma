@@ -46,17 +46,20 @@ enum PlatformRole {
 }
 
 model User {
-  id               String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  name             String
-  email            String       @unique
-  emailVerified    Boolean      @default(false) @map("email_verified")
-  image            String?
-  twoFactorEnabled Boolean      @default(false) @map("two_factor_enabled")
-  platformRole     PlatformRole @default(NONE) @map("platform_role")
+  id                  String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  name                String
+  email               String       @unique
+  emailVerified       Boolean      @default(false) @map("email_verified")
+  image               String?
+  twoFactorEnabled    Boolean      @default(false) @map("two_factor_enabled")
+  platformRole        PlatformRole @default(NONE) @map("platform_role")
+  /// Pakistani mobile in international form, set only after an SMS code is verified.
+  phoneNumber         String?      @unique @map("phone_number")
+  phoneNumberVerified Boolean      @default(false) @map("phone_number_verified")
   /// Language for emails and the interface: `en` or `ur`.
-  locale           String       @default("en")
-  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt        DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  locale              String       @default("en")
+  createdAt           DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   sessions    Session[]
   accounts    Account[]

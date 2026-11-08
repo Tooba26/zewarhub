@@ -25,6 +25,8 @@ export class MeController {
       name: principal.name,
       platformRole: principal.platformRole,
       twoFactorEnabled: principal.twoFactorEnabled,
+      phoneNumber: principal.phoneNumber,
+      phoneNumberVerified: principal.phoneNumberVerified,
     };
   }
 }

@@ -74,8 +74,28 @@ describe('parseEnv', () => {
         NODE_ENV: 'production',
         DATABASE_URL: 'postgresql://app:real@db:5432/zewarhub',
         BETTER_AUTH_SECRET: 'a_real_secret_that_is_long_enough_for_production',
+        SMS_PROVIDER: 'none',
+        PASSWORD_BREACH_CHECK: 'hibp',
         AUTH_RATE_LIMIT: 'off',
       }),
     ).toThrow(/AUTH_RATE_LIMIT/);
+  });
+
+  it('refuses the development SMS mailbox and weak password checks in production', () => {
+    const production = {
+      ...valid,
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgresql://app:real@db:5432/zewarhub',
+      BETTER_AUTH_SECRET: 'a_real_secret_that_is_long_enough_for_production',
+    };
+    expect(() => parseEnv({ ...production, PASSWORD_BREACH_CHECK: 'hibp' })).toThrow(
+      /SMS_PROVIDER/,
+    );
+    expect(() => parseEnv({ ...production, SMS_PROVIDER: 'none' })).toThrow(
+      /PASSWORD_BREACH_CHECK/,
+    );
+    expect(() =>
+      parseEnv({ ...production, SMS_PROVIDER: 'none', PASSWORD_BREACH_CHECK: 'hibp' }),
+    ).not.toThrow();
   });
 });

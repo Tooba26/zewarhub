@@ -6,7 +6,7 @@ import { PrismaService } from '../../platform/database/prisma.service.js';
 import { renderAuthEmail, type AuthEmailKind } from './auth-email.js';
 import type { RenderedEmail } from './email-layout.js';
 import { renderInvitationEmail } from './invitation-email.js';
-import { MailerService } from './mailer.service.js';
+import { MailerService } from '../../platform/mail/mailer.service.js';
 
 const HANDLER = 'notifications.email.v1';
 const AUTH_KINDS = new Set<string>(['auth.verify-email', 'auth.reset-password']);

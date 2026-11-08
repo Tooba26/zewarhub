@@ -1,8 +1,6 @@
-export interface RenderedEmail {
-  subject: string;
-  text: string;
-  html: string;
-}
+import type { RenderedEmail } from '../../platform/mail/mailer.service.js';
+
+export type { RenderedEmail };
 
 /** Values from users reach HTML only through this. */
 export function escapeHtml(value: string): string {

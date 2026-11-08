@@ -10,5 +10,7 @@ export const meSchema = z.object({
   name: z.string(),
   platformRole: platformRoleSchema,
   twoFactorEnabled: z.boolean(),
+  phoneNumber: z.string().nullable(),
+  phoneNumberVerified: z.boolean(),
 });
 export type Me = z.infer<typeof meSchema>;

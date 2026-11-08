@@ -6,6 +6,7 @@ const CODE_MAP: Record<string, ErrorCode> = {
   INVALID_PASSWORD: 'INVALID_CREDENTIALS',
   EMAIL_NOT_VERIFIED: 'EMAIL_NOT_VERIFIED',
   ACCOUNT_TEMPORARILY_LOCKED: 'ACCOUNT_LOCKED',
+  PASSWORD_COMPROMISED: 'PASSWORD_COMPROMISED',
 };
 
 const STATUS_MAP: Record<number, { code: ErrorCode; title: string }> = {
@@ -16,6 +17,7 @@ const STATUS_MAP: Record<number, { code: ErrorCode; title: string }> = {
   413: { code: 'PAYLOAD_TOO_LARGE', title: 'Payload too large' },
   422: { code: 'VALIDATION_FAILED', title: 'Validation failed' },
   429: { code: 'RATE_LIMITED', title: 'Too many requests' },
+  503: { code: 'DEPENDENCY_UNAVAILABLE', title: 'Service unavailable' },
 };
 
 /** Converts Better Auth's error bodies into the same problem documents every other route sends. */
@@ -31,7 +33,7 @@ export function toAuthProblem(
   };
   const mapped = typeof source.code === 'string' ? CODE_MAP[source.code] : undefined;
   const byStatus = STATUS_MAP[status];
-  const isServerError = status >= 500;
+  const isServerError = status >= 500 && status !== 503;
   return {
     type: 'about:blank',
     title: isServerError ? 'Internal server error' : (byStatus?.title ?? 'Request failed'),

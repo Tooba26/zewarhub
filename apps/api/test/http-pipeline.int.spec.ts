@@ -140,7 +140,14 @@ describe('HTTP pipeline', () => {
 
 describe('HTTP pipeline in production mode', () => {
   it('does not expose API docs', async () => {
-    const app = await createTestApp({}, { NODE_ENV: 'production' });
+    const app = await createTestApp(
+      {},
+      {
+        NODE_ENV: 'production',
+        SMS_PROVIDER: 'none',
+        PASSWORD_BREACH_CHECK: 'hibp',
+      },
+    );
     try {
       await request(app.getHttpServer()).get('/v1/docs-json').expect(404);
       await request(app.getHttpServer()).get('/v1/docs').expect(404);

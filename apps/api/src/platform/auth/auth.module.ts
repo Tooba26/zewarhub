@@ -10,6 +10,14 @@ import { createAuth, type Auth } from './auth.js';
 import { AuthController } from './auth.controller.js';
 import { AUTH } from './auth.tokens.js';
 import { TenantDb } from '../tenancy/tenant-db.js';
+import { MailerService } from '../mail/mailer.service.js';
+import {
+  DisabledChecker,
+  HibpChecker,
+  LocalListChecker,
+  type BreachedPasswordChecker,
+} from './breached-passwords.js';
+import { DevMailboxSms, UnavailableSms, type SmsSender } from './sms.js';
 
 const AUTH_VALKEY = Symbol('AUTH_VALKEY');
 
@@ -46,16 +54,28 @@ class AuthValkeyCloser implements OnModuleDestroy {
       },
     },
     AuthValkeyCloser,
+    MailerService,
     {
       provide: AUTH,
-      inject: [APP_ENV, PrismaService, AUTH_VALKEY, AuditService, OutboxService],
+      inject: [APP_ENV, PrismaService, AUTH_VALKEY, AuditService, OutboxService, MailerService],
       useFactory: (
         env: Env,
         prisma: PrismaService,
         valkey: Redis,
         audit: AuditService,
         outbox: OutboxService,
-      ): Auth => createAuth({ env, prisma, valkey, audit, outbox }),
+        mailer: MailerService,
+      ): Auth => {
+        const sms: SmsSender =
+          env.SMS_PROVIDER === 'dev-mailbox' ? new DevMailboxSms(mailer) : new UnavailableSms();
+        const breachedPasswords: BreachedPasswordChecker =
+          env.PASSWORD_BREACH_CHECK === 'hibp'
+            ? new HibpChecker()
+            : env.PASSWORD_BREACH_CHECK === 'local'
+              ? new LocalListChecker()
+              : new DisabledChecker();
+        return createAuth({ env, prisma, valkey, audit, outbox, sms, breachedPasswords });
+      },
     },
   ],
   exports: [AUTH, AuditService, TenantDb],

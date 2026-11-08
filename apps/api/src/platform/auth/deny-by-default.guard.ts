@@ -60,6 +60,8 @@ export class DenyByDefaultGuard implements CanActivate {
       platformRole?: unknown;
       twoFactorEnabled?: unknown;
       locale?: unknown;
+      phoneNumber?: unknown;
+      phoneNumberVerified?: unknown;
     };
     const role = typeof user.platformRole === 'string' ? user.platformRole : 'NONE';
     return {
@@ -70,6 +72,8 @@ export class DenyByDefaultGuard implements CanActivate {
       locale: user.locale === 'ur' ? 'ur' : 'en',
       platformRole: (role in PLATFORM_RANK ? role : 'NONE') as PlatformRole,
       twoFactorEnabled: user.twoFactorEnabled === true,
+      phoneNumber: typeof user.phoneNumber === 'string' ? user.phoneNumber : null,
+      phoneNumberVerified: user.phoneNumberVerified === true,
       authenticatedAt: result.session.createdAt,
     };
   }

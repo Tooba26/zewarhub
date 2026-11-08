@@ -1,8 +1,13 @@
 import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import { createTransport, type Transporter } from 'nodemailer';
-import { InjectEnv } from '../../platform/config/config.module.js';
-import type { Env } from '../../platform/config/env.js';
-import type { RenderedEmail } from './auth-email.js';
+import { InjectEnv } from '../config/config.module.js';
+import type { Env } from '../config/env.js';
+
+export interface RenderedEmail {
+  subject: string;
+  text: string;
+  html: string;
+}
 
 /**
  * Sends through any SMTP server, so the platform is not tied to one email provider. Locally this

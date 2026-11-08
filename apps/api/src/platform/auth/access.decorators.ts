@@ -35,6 +35,8 @@ export interface Principal {
   locale: 'en' | 'ur';
   platformRole: PlatformRole;
   twoFactorEnabled: boolean;
+  phoneNumber: string | null;
+  phoneNumberVerified: boolean;
   /** When the user last proved who they are, for step-up checks on sensitive actions. */
   authenticatedAt: Date;
 }
