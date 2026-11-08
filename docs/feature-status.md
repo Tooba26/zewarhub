@@ -50,16 +50,16 @@ What works today, updated at the end of each milestone.
 
 ## Later milestones
 
-| Milestone | Feature area                                                        | Status                 |
-| --------- | ------------------------------------------------------------------- | ---------------------- |
-| M1        | Design system, English and Urdu shell, design preview pages         | Approved 2026-11-08    |
-| M2        | Accounts, 2FA, roles, row-level security, audit                     | Built, awaiting review |
-| M3        | Uploads and private documents                                       | Pending                |
-| M4        | Store application and admin review                                  | Pending                |
-| M5        | Screening, risk scoring, reports, suspensions, appeals              | Pending                |
-| M6        | Catalog for all three product types                                 | Pending                |
-| M7        | Media pipeline, AI disclosure, CSV import                           | Pending                |
-| M8        | Order model, analytics, exports                                     | Pending                |
-| M9        | AI assistant and content suggestions                                | Pending                |
-| M10       | Public store and product pages, trust score, enquiries, metal rates | Pending                |
-| M11       | Hardening, restore drill, release rehearsal                         | Pending                |
+| Milestone | Feature area                                                        | Status              |
+| --------- | ------------------------------------------------------------------- | ------------------- |
+| M1        | Design system, English and Urdu shell, design preview pages         | Approved 2026-11-08 |
+| M2        | Accounts, 2FA, roles, row-level security, audit                     | Approved 2026-11-08 |
+| M3        | Uploads and private documents                                       | Pending             |
+| M4        | Store application and admin review                                  | Pending             |
+| M5        | Screening, risk scoring, reports, suspensions, appeals              | Pending             |
+| M6        | Catalog for all three product types                                 | Pending             |
+| M7        | Media pipeline, AI disclosure, CSV import                           | Pending             |
+| M8        | Order model, analytics, exports                                     | Pending             |
+| M9        | AI assistant and content suggestions                                | Pending             |
+| M10       | Public store and product pages, trust score, enquiries, metal rates | Pending             |
+| M11       | Hardening, restore drill, release rehearsal                         | Pending             |
