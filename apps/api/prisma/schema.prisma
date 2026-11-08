@@ -58,9 +58,10 @@ model User {
   createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt        DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  sessions   Session[]
-  accounts   Account[]
-  twoFactors TwoFactor[]
+  sessions    Session[]
+  accounts    Account[]
+  twoFactors  TwoFactor[]
+  memberships StoreMembership[]
 
   @@map("users")
 }
@@ -148,4 +149,82 @@ model AuditLog {
   @@index([actorUserId, occurredAt])
   @@index([action, occurredAt])
   @@map("audit_logs")
+}
+
+// ---- Stores and access ------------------------------------------------------------------------
+// Row-level security on these tables is defined in SQL migrations, because Prisma cannot express it.
+
+enum StoreType {
+  FINE_JEWELLERY
+  ARTIFICIAL_JEWELLERY
+  HANDMADE_ART
+}
+
+enum StoreStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  MORE_INFO_REQUIRED
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum StoreRole {
+  OWNER
+  MANAGER
+  CATALOG_STAFF
+  ANALYST
+}
+
+model Store {
+  id          String      @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  name        String
+  storeType   StoreType   @map("store_type")
+  status      StoreStatus @default(DRAFT)
+  countryCode String      @default("PK") @map("country_code") @db.Char(2)
+  currency    String      @default("PKR") @db.Char(3)
+  timezone    String      @default("Asia/Karachi")
+  createdBy   String      @map("created_by") @db.Uuid
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  memberships StoreMembership[]
+  invitations StaffInvitation[]
+
+  @@map("stores")
+}
+
+model StoreMembership {
+  id        String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  storeId   String    @map("store_id") @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  role      StoreRole
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([storeId, userId])
+  @@index([userId])
+  @@map("store_memberships")
+}
+
+/// Only a hash of the token is stored, so a database leak cannot be used to join a store.
+model StaffInvitation {
+  id         String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  storeId    String    @map("store_id") @db.Uuid
+  email      String
+  role       StoreRole
+  tokenHash  String    @unique @map("token_hash")
+  invitedBy  String    @map("invited_by") @db.Uuid
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(6)
+  acceptedAt DateTime? @map("accepted_at") @db.Timestamptz(6)
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId])
+  @@map("staff_invitations")
 }

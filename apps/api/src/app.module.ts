@@ -1,7 +1,9 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { StandardSchemaValidationPipe } from '@nestjs/common';
+import { AdminModule } from './modules/admin/admin.module.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
+import { StoresModule } from './modules/stores/stores.module.js';
 import { SystemModule } from './modules/system/system.module.js';
 import { AuthModule } from './platform/auth/auth.module.js';
 import { DenyByDefaultGuard } from './platform/auth/deny-by-default.guard.js';
@@ -22,6 +24,8 @@ import { OutboxModule } from './platform/outbox/outbox.module.js';
     HealthModule,
     SystemModule,
     IdentityModule,
+    StoresModule,
+    AdminModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: ProblemFilter },

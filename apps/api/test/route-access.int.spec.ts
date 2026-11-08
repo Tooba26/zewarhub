@@ -3,7 +3,12 @@ import { DiscoveryModule, DiscoveryService, MetadataScanner, Reflector } from '@
 import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants.js';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { IS_PUBLIC_KEY } from '../src/platform/auth/access.decorators.js';
+import {
+  IS_AUTHENTICATED_KEY,
+  IS_PUBLIC_KEY,
+  PERMISSION_KEY,
+  PLATFORM_ROLE_KEY,
+} from '../src/platform/auth/access.decorators.js';
 import { createTestApp } from './helpers.js';
 
 /**
@@ -33,7 +38,7 @@ describe('route access declarations', () => {
     const discovery = app.get(DiscoveryService, { strict: false });
     const scanner = new MetadataScanner();
     const reflector = new Reflector();
-    const routes: { name: string; isPublic: boolean }[] = [];
+    const routes: { name: string; isPublic: boolean; declared: boolean }[] = [];
 
     for (const wrapper of discovery.getControllers()) {
       const controller = wrapper.metatype as Type | undefined;
@@ -48,7 +53,15 @@ describe('route access declarations', () => {
         const isPublic =
           reflector.getAllAndOverride<boolean | undefined>(IS_PUBLIC_KEY, [handler, controller]) ===
           true;
-        routes.push({ name: `${controller.name}.${method}`, isPublic });
+        const declared = [
+          IS_PUBLIC_KEY,
+          IS_AUTHENTICATED_KEY,
+          PERMISSION_KEY,
+          PLATFORM_ROLE_KEY,
+        ].some(
+          (key) => reflector.getAllAndOverride<unknown>(key, [handler, controller]) !== undefined,
+        );
+        routes.push({ name: `${controller.name}.${method}`, isPublic, declared });
       }
     }
     return routes;
@@ -64,5 +77,12 @@ describe('route access declarations', () => {
       .map((route) => route.name)
       .sort();
     expect(actual).toEqual([...EXPECTED_PUBLIC_ROUTES].sort());
+  });
+
+  it('gives every route an explicit access declaration', () => {
+    const undeclared = allRoutes()
+      .filter((route) => !route.declared)
+      .map((route) => route.name);
+    expect(undeclared).toEqual([]);
   });
 });

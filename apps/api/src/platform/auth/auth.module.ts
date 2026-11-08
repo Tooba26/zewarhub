@@ -9,6 +9,7 @@ import { parseValkeyUrl } from '../queue/connection.js';
 import { createAuth, type Auth } from './auth.js';
 import { AuthController } from './auth.controller.js';
 import { AUTH } from './auth.tokens.js';
+import { TenantDb } from '../tenancy/tenant-db.js';
 
 const AUTH_VALKEY = Symbol('AUTH_VALKEY');
 
@@ -25,6 +26,7 @@ class AuthValkeyCloser implements OnModuleDestroy {
   controllers: [AuthController],
   providers: [
     AuditService,
+    TenantDb,
     {
       provide: AUTH_VALKEY,
       inject: [APP_ENV],
@@ -56,6 +58,6 @@ class AuthValkeyCloser implements OnModuleDestroy {
       ): Auth => createAuth({ env, prisma, valkey, audit, outbox }),
     },
   ],
-  exports: [AUTH, AuditService],
+  exports: [AUTH, AuditService, TenantDb],
 })
 export class AuthModule {}

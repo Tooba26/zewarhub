@@ -22,11 +22,22 @@ export const authEmailPayloadSchema = z.object({
 });
 export type AuthEmailPayload = z.infer<typeof authEmailPayloadSchema>;
 
+export const staffInvitationPayloadSchema = z.object({
+  to: z.email(),
+  storeName: z.string().max(100),
+  inviterName: z.string().max(200),
+  role: z.string(),
+  locale: z.enum(['en', 'ur']),
+  url: z.url(),
+});
+export type StaffInvitationPayload = z.infer<typeof staffInvitationPayloadSchema>;
+
 /** Every outbox event type, its target queue and its payload schema. */
 export const OUTBOX_EVENTS = {
   'system.ping': { queue: 'system', payload: systemPingPayloadSchema },
   'auth.verify-email': { queue: 'notifications', payload: authEmailPayloadSchema },
   'auth.reset-password': { queue: 'notifications', payload: authEmailPayloadSchema },
+  'store.staff-invitation': { queue: 'notifications', payload: staffInvitationPayloadSchema },
 } as const satisfies Record<string, { queue: QueueName; payload: z.ZodType }>;
 
 export type OutboxEventType = keyof typeof OUTBOX_EVENTS;
