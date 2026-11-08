@@ -212,3 +212,17 @@ test.describe('seller accounts', () => {
     }
   });
 });
+
+test.describe('forms before the page script loads', () => {
+  test('cannot leak a password into the address bar', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto('http://localhost:3000/en/sign-in');
+    const form = page.locator('form');
+    await expect(form).toHaveAttribute('method', 'post');
+    // Without the script, the fields stay disabled, so nothing can be typed or sent.
+    await expect(page.getByLabel('Password')).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Sign in' })).toBeDisabled();
+    await context.close();
+  });
+});

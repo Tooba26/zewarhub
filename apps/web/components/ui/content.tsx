@@ -1,4 +1,4 @@
-import { Check, ChevronRight, Diamond } from 'lucide-react';
+import { Check, ChevronRight, Diamond, type LucideIcon } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
@@ -12,19 +12,33 @@ export function Figure({ children, className }: { children: ReactNode; className
   );
 }
 
+export type Gem = 'gold' | 'ruby' | 'emerald' | 'sapphire' | 'amethyst';
+
 export function Case({
   sheen = false,
+  gem,
   className,
   children,
 }: {
   sheen?: boolean;
+  gem?: Gem | undefined;
   className?: string;
   children: ReactNode;
 }) {
   // Default padding only when the caller sets none, because two padding classes would conflict.
   const padded = /(^|\s)p-\d/.test(className ?? '');
   return (
-    <div className={cn('case', sheen && 'case-sheen', !padded && 'p-6', className)}>{children}</div>
+    <div
+      className={cn(
+        'case',
+        gem && `gem-${gem}`,
+        sheen && 'case-sheen',
+        !padded && 'p-6',
+        className,
+      )}
+    >
+      {children}
+    </div>
   );
 }
 
@@ -36,21 +50,36 @@ export function Ornament({ className }: { className?: string }) {
   );
 }
 
+export function GemChip({ icon: Icon, className }: { icon: LucideIcon; className?: string }) {
+  return (
+    <span aria-hidden className={cn('gem-chip', className)}>
+      <Icon className="size-5" />
+    </span>
+  );
+}
+
 export function StatTile({
   label,
   value,
   note,
   tag,
+  icon,
+  gem = 'gold',
 }: {
   label: string;
   value: ReactNode;
-  note?: string;
+  note?: string | undefined;
   tag?: ReactNode;
+  icon?: LucideIcon | undefined;
+  gem?: Gem;
 }) {
   return (
-    <Case className="flex flex-col gap-1">
-      <p className="t-small text-muted">{label}</p>
-      <p className="font-latin text-2xl font-medium tabular-nums sm:text-3xl">{value}</p>
+    <Case sheen gem={gem} className="flex flex-col gap-1">
+      <div className="flex items-start justify-between gap-3">
+        <p className="t-small text-muted">{label}</p>
+        {icon ? <GemChip icon={icon} /> : null}
+      </div>
+      <p className="font-latin text-2xl font-semibold tabular-nums sm:text-3xl">{value}</p>
       {note ? <p className="t-small text-muted">{note}</p> : null}
       {tag ? <div className="mt-auto pt-2">{tag}</div> : null}
     </Case>

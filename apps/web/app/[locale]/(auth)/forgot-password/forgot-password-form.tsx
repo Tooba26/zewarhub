@@ -1,5 +1,6 @@
 'use client';
 
+import { ClientForm } from '@/components/ui/client-form';
 import { MailCheck } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type SyntheticEvent } from 'react';
@@ -45,12 +46,7 @@ export function ForgotPasswordForm() {
         <p className="text-muted mt-1">{t('forgotLead')}</p>
       </div>
       <FormError code={error} />
-      <form
-        onSubmit={(event) => {
-          void submit(event);
-        }}
-        className="flex flex-col gap-5"
-      >
+      <ClientForm onSubmit={submit} className="flex flex-col gap-5">
         <TextField
           label={t('email')}
           type="email"
@@ -66,7 +62,7 @@ export function ForgotPasswordForm() {
         <Button type="submit" loading={pending} className="self-end">
           {t('sendResetLink')}
         </Button>
-      </form>
+      </ClientForm>
       <Link href="/sign-in" className="hl link self-start px-2 py-1">
         {t('backToSignIn')}
       </Link>

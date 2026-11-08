@@ -1,5 +1,6 @@
 'use client';
 
+import { ClientForm } from '@/components/ui/client-form';
 import type { Invitation, Member } from '@zewarhub/contracts';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type SyntheticEvent } from 'react';
@@ -110,17 +111,12 @@ export function TeamManager({
 
       {canManage ? (
         <div className="grid gap-5 xl:grid-cols-2">
-          <Case className="flex flex-col gap-4">
+          <Case gem="amethyst" className="flex flex-col gap-4">
             <h2 className="t-heading">{t('inviteTitle')}</h2>
             <p className="text-muted">{t('inviteBody')}</p>
             {sentTo ? <Alert tone="success" title={t('inviteSent', { email: sentTo })} /> : null}
             <FormError code={invite.error} />
-            <form
-              onSubmit={(event) => {
-                void sendInvite(event);
-              }}
-              className="flex flex-col gap-4"
-            >
+            <ClientForm onSubmit={sendInvite} className="flex flex-col gap-4">
               <TextField
                 label={t('memberEmail')}
                 type="email"
@@ -146,10 +142,10 @@ export function TeamManager({
               <Button type="submit" loading={invite.pending} className="self-end">
                 {t('sendInvite')}
               </Button>
-            </form>
+            </ClientForm>
           </Case>
 
-          <Case className="flex flex-col gap-4">
+          <Case gem="sapphire" className="flex flex-col gap-4">
             <h2 className="t-heading">{t('pendingTitle')}</h2>
             {invitations.length === 0 ? (
               <p className="text-muted">{t('pendingEmpty')}</p>

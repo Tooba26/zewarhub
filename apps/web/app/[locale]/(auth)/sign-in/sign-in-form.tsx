@@ -1,5 +1,6 @@
 'use client';
 
+import { ClientForm } from '@/components/ui/client-form';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useState, type SyntheticEvent } from 'react';
@@ -72,12 +73,7 @@ export function SignInForm() {
           </Button>
         )
       ) : null}
-      <form
-        onSubmit={(event) => {
-          void submit(event);
-        }}
-        className="flex flex-col gap-5"
-      >
+      <ClientForm onSubmit={submit} className="flex flex-col gap-5">
         <TextField
           label={t('email')}
           type="email"
@@ -110,7 +106,7 @@ export function SignInForm() {
             {t('signInAction')}
           </Button>
         </div>
-      </form>
+      </ClientForm>
       <p className="text-muted">
         {t('noAccount')}{' '}
         <Link href="/sign-up" className="hl link px-1">

@@ -19,7 +19,9 @@
     "openMenu": "فہرست کھولیں",
     "closeMenu": "فہرست بند کریں",
     "close": "بند کریں",
-    "sample": "نمونہ"
+    "sample": "نمونہ",
+    "collapseMenu": "فہرست سمیٹیں",
+    "expandMenu": "فہرست پھیلائیں"
   },
   "public": {
     "navStores": "دکانوں کی اقسام",

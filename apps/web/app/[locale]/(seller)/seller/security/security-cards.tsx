@@ -1,22 +1,44 @@
 'use client';
 
-import { CircleCheck, Copy, ShieldCheck } from 'lucide-react';
+import { ClientForm } from '@/components/ui/client-form';
+import {
+  CircleCheck,
+  Copy,
+  KeyRound,
+  MonitorSmartphone,
+  ShieldCheck,
+  Smartphone,
+  type LucideIcon,
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactNode, type SyntheticEvent } from 'react';
 import { renderSVG } from 'uqr';
 import { FormError } from '@/components/auth/form-error';
 import { useApiAction } from '@/components/auth/use-api-action';
 import { Button } from '@/components/ui/button';
-import { Case } from '@/components/ui/content';
+import { Case, GemChip, type Gem } from '@/components/ui/content';
 import { Alert, Badge } from '@/components/ui/feedback';
 import { TextField } from '@/components/ui/field';
 import { apiRequest } from '@/lib/api-client';
 import { MIN_PASSWORD_LENGTH } from '@/lib/auth-rules';
 
-function Card({ title, children }: { title: string; children: ReactNode }) {
+function Card({
+  title,
+  gem,
+  icon,
+  children,
+}: {
+  title: string;
+  gem: Gem;
+  icon: LucideIcon;
+  children: ReactNode;
+}) {
   return (
-    <Case className="flex flex-col gap-4">
-      <h2 className="t-heading">{title}</h2>
+    <Case gem={gem} className="flex flex-col gap-4">
+      <div className="flex items-center gap-3">
+        <GemChip icon={icon} />
+        <h2 className="t-heading">{title}</h2>
+      </div>
       {children}
     </Case>
   );
@@ -73,7 +95,7 @@ export function TwoFactorCard({ enabled, email }: { enabled: boolean; email: str
   const status = enabled || stage.name === 'done';
 
   return (
-    <Card title={t('twoFactorTitle')}>
+    <Card title={t('twoFactorTitle')} gem="sapphire" icon={ShieldCheck}>
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone={status ? 'success' : 'warning'} icon={status ? ShieldCheck : undefined}>
           {status ? t('twoFactorOnBadge') : t('twoFactorOffBadge')}
@@ -95,12 +117,7 @@ export function TwoFactorCard({ enabled, email }: { enabled: boolean; email: str
       ) : null}
 
       {stage.name === 'password' ? (
-        <form
-          onSubmit={(event) => {
-            void submitPassword(event);
-          }}
-          className="flex flex-col gap-4"
-        >
+        <ClientForm onSubmit={submitPassword} className="flex flex-col gap-4">
           <TextField
             label={t('confirmPassword')}
             type="password"
@@ -129,7 +146,7 @@ export function TwoFactorCard({ enabled, email }: { enabled: boolean; email: str
               {stage.purpose === 'disable' ? t('twoFactorDisable') : t('continue')}
             </Button>
           </div>
-        </form>
+        </ClientForm>
       ) : null}
 
       {stage.name === 'scan' ? (
@@ -175,12 +192,7 @@ export function TwoFactorCard({ enabled, email }: { enabled: boolean; email: str
               {t('copyCodes')}
             </Button>
           </div>
-          <form
-            onSubmit={(event) => {
-              void submitCode(event);
-            }}
-            className="flex flex-col gap-4"
-          >
+          <ClientForm onSubmit={submitCode} className="flex flex-col gap-4">
             <TextField
               label={t('authenticatorCode')}
               dir="ltr"
@@ -196,7 +208,7 @@ export function TwoFactorCard({ enabled, email }: { enabled: boolean; email: str
             <Button type="submit" loading={pending} className="self-end">
               {t('turnOn')}
             </Button>
-          </form>
+          </ClientForm>
         </div>
       ) : null}
 
@@ -232,16 +244,10 @@ export function ChangePasswordCard() {
   }
 
   return (
-    <Card title={t('passwordTitle')}>
+    <Card title={t('passwordTitle')} gem="amethyst" icon={KeyRound}>
       <FormError code={error} />
       {done ? <Alert tone="success" title={t('passwordChanged')} /> : null}
-      <form
-        onSubmit={(event) => {
-          void submit(event);
-        }}
-        noValidate
-        className="flex flex-col gap-4"
-      >
+      <ClientForm onSubmit={submit} noValidate className="flex flex-col gap-4">
         <TextField
           label={t('currentPassword')}
           type="password"
@@ -270,7 +276,7 @@ export function ChangePasswordCard() {
         <Button type="submit" variant="secondary" loading={pending} className="self-end">
           {t('changePassword')}
         </Button>
-      </form>
+      </ClientForm>
     </Card>
   );
 }
@@ -286,7 +292,7 @@ export function SessionsCard() {
   }
 
   return (
-    <Card title={t('sessionsTitle')}>
+    <Card title={t('sessionsTitle')} gem="emerald" icon={MonitorSmartphone}>
       <p className="text-muted">{t('sessionsBody')}</p>
       <FormError code={error} />
       {done ? (
@@ -358,7 +364,7 @@ export function PhoneCard({
   const current = done ? sentTo : verified ? phoneNumber : null;
 
   return (
-    <Card title={t('phoneTitle')}>
+    <Card title={t('phoneTitle')} gem="ruby" icon={Smartphone}>
       <p className="text-muted">{t('phoneBody')}</p>
       {current ? (
         <p className="flex flex-wrap items-center gap-2">
@@ -372,12 +378,7 @@ export function PhoneCard({
       ) : null}
       <FormError code={error === 'BAD_REQUEST' ? 'VALIDATION_FAILED' : error} />
       {done ? null : sentTo ? (
-        <form
-          onSubmit={(event) => {
-            void verify(event);
-          }}
-          className="flex flex-col gap-4"
-        >
+        <ClientForm onSubmit={verify} className="flex flex-col gap-4">
           <p>{t('phoneCodeSent', { number: sentTo })}</p>
           <TextField
             label={t('phoneCode')}
@@ -394,14 +395,9 @@ export function PhoneCard({
           <Button type="submit" loading={pending} className="self-end">
             {t('phoneVerify')}
           </Button>
-        </form>
+        </ClientForm>
       ) : (
-        <form
-          onSubmit={(event) => {
-            void sendCode(event);
-          }}
-          className="flex flex-col gap-4"
-        >
+        <ClientForm onSubmit={sendCode} className="flex flex-col gap-4">
           <TextField
             label={current ? t('phoneChange') : t('phoneNumber')}
             type="tel"
@@ -418,7 +414,7 @@ export function PhoneCard({
           <Button type="submit" variant="secondary" loading={pending} className="self-end">
             {t('phoneSend')}
           </Button>
-        </form>
+        </ClientForm>
       )}
     </Card>
   );

@@ -1,10 +1,10 @@
 import type { StoreSummary } from '@zewarhub/contracts';
-import { ArrowRight, ShieldAlert, ShieldCheck, Users } from 'lucide-react';
+import { ArrowRight, ShieldAlert, ShieldCheck, Store, Users } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { JewelArt } from '@/components/brand/brand';
 import { LinkButton } from '@/components/ui/button';
-import { Case } from '@/components/ui/content';
+import { Case, GemChip } from '@/components/ui/content';
 import { Alert, StatusBadge } from '@/components/ui/feedback';
 import { serverApi } from '@/lib/server-api';
 import { getCurrentUser } from '@/lib/session';
@@ -14,6 +14,12 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('seller');
   return { title: t('navOverview') };
 }
+
+const GEM = {
+  FINE_JEWELLERY: 'gold',
+  ARTIFICIAL_JEWELLERY: 'ruby',
+  HANDMADE_ART: 'emerald',
+} as const;
 
 const ART = {
   FINE_JEWELLERY: 'choker',
@@ -58,7 +64,7 @@ export default async function SellerHomePage() {
           <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {stores.map((store) => (
               <li key={store.id}>
-                <Case className="flex h-full flex-col p-0">
+                <Case sheen gem={GEM[store.storeType]} className="flex h-full flex-col p-0">
                   <div className="velvet flex justify-center p-4">
                     <JewelArt kind={ART[store.storeType]} className="max-w-24" />
                   </div>
@@ -89,17 +95,18 @@ export default async function SellerHomePage() {
       ) : null}
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Case className="flex flex-col items-start gap-3">
+        <Case gem="amethyst" className="flex flex-col items-start gap-3">
+          <GemChip icon={Store} />
           <h2 className="t-heading">{stores.length > 0 ? t('startAnother') : t('startTitle')}</h2>
           <p className="text-muted">{t('startBody')}</p>
           <StartStoreForm />
         </Case>
-        <Case className="flex flex-col items-start gap-3">
-          {user.twoFactorEnabled ? (
-            <ShieldCheck aria-hidden className="text-success size-7" />
-          ) : (
-            <ShieldAlert aria-hidden className="text-warning size-7" />
-          )}
+        <Case
+          sheen
+          gem={user.twoFactorEnabled ? 'emerald' : 'sapphire'}
+          className="flex flex-col items-start gap-3"
+        >
+          <GemChip icon={user.twoFactorEnabled ? ShieldCheck : ShieldAlert} />
           <h2 className="t-heading">{t('securityTitle')}</h2>
           <p className="text-muted">{user.twoFactorEnabled ? t('securityOn') : t('securityOff')}</p>
           <LinkButton href="/seller/security" variant="secondary" size="sm">

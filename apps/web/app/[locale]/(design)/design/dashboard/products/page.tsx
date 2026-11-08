@@ -27,7 +27,7 @@ export default async function ProductsPage() {
               href={`/design/dashboard/products/${product.sku}`}
               className="block h-full rounded-xl"
             >
-              <Case sheen className="flex h-full flex-col p-0">
+              <Case sheen gem="gold" className="flex h-full flex-col p-0">
                 <div className="velvet flex justify-center p-5">
                   <JewelArt kind={product.art} className="max-w-32" />
                 </div>

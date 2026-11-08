@@ -11,9 +11,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const stores = [
-  { art: 'choker', title: 'fineTitle', body: 'fineBody' },
-  { art: 'jhumka', title: 'artificialTitle', body: 'artificialBody' },
-  { art: 'necklace', title: 'artifactsTitle', body: 'artifactsBody' },
+  { art: 'choker', gem: 'gold', title: 'fineTitle', body: 'fineBody' },
+  { art: 'jhumka', gem: 'ruby', title: 'artificialTitle', body: 'artificialBody' },
+  { art: 'necklace', gem: 'emerald', title: 'artifactsTitle', body: 'artifactsBody' },
 ] as const;
 
 export default function StoresPage() {
@@ -23,9 +23,9 @@ export default function StoresPage() {
       <p className="eyebrow">{t('storesEyebrow')}</p>
       <h1 className="t-title mt-2 max-w-2xl">{t('storesTitle')}</h1>
       <div className="mt-10 flex flex-col gap-6">
-        {stores.map(({ art, title, body }, index) => (
+        {stores.map(({ art, gem, title, body }, index) => (
           <Reveal key={title} index={index}>
-            <Case sheen className="grid p-0 sm:grid-cols-[14rem_1fr]">
+            <Case sheen gem={gem} className="grid p-0 sm:grid-cols-[14rem_1fr]">
               <div className="velvet flex justify-center p-6">
                 <JewelArt kind={art} className="max-w-36" />
               </div>

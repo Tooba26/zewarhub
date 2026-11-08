@@ -1,5 +1,6 @@
 'use client';
 
+import { ClientForm } from '@/components/ui/client-form';
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useState, type SyntheticEvent } from 'react';
@@ -54,13 +55,7 @@ export function ResetPasswordForm() {
       ) : (
         <FormError code={error} />
       )}
-      <form
-        onSubmit={(event) => {
-          void submit(event);
-        }}
-        noValidate
-        className="flex flex-col gap-5"
-      >
+      <ClientForm onSubmit={submit} noValidate className="flex flex-col gap-5">
         <TextField
           label={t('newPassword')}
           type="password"
@@ -79,7 +74,7 @@ export function ResetPasswordForm() {
         <Button type="submit" loading={pending} className="self-end">
           {t('resetAction')}
         </Button>
-      </form>
+      </ClientForm>
     </>
   );
 }

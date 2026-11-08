@@ -51,6 +51,8 @@ test.describe('stores and teams', () => {
     await expect(analyst).toHaveURL(/\/en\/sign-in\?next=/);
     await signIn(analyst, analystEmail);
     await expect(analyst).toHaveURL(/\/en\/invitation\?token=/);
+    // Wait for the page's script, so the button is live before it is pressed.
+    await analyst.waitForLoadState('networkidle');
     await analyst.getByRole('button', { name: 'Accept invitation' }).click();
     await expect(analyst).toHaveURL(/\/team$/);
     await expect(analyst.getByText('Your role does not include seeing the team.')).toBeVisible();
@@ -104,6 +106,7 @@ test.describe('stores and teams', () => {
     await signIn(stranger, strangerEmail);
     await expect(stranger).toHaveURL(/\/en\/seller$/);
     await stranger.goto(invitation);
+    await stranger.waitForLoadState('networkidle');
     await stranger.getByRole('button', { name: 'Accept invitation' }).click();
     await expect(
       stranger.getByText('This invitation was sent to a different email address'),

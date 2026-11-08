@@ -19,7 +19,9 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "close": "Close",
-    "sample": "Sample"
+    "sample": "Sample",
+    "collapseMenu": "Collapse menu",
+    "expandMenu": "Expand menu"
   },
   "public": {
     "navStores": "Store types",
