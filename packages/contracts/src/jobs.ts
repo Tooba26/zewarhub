@@ -32,12 +32,19 @@ export const staffInvitationPayloadSchema = z.object({
 });
 export type StaffInvitationPayload = z.infer<typeof staffInvitationPayloadSchema>;
 
+export const fileUploadedPayloadSchema = z.object({
+  fileId: z.uuid(),
+  storeId: z.uuid(),
+});
+export type FileUploadedPayload = z.infer<typeof fileUploadedPayloadSchema>;
+
 /** Every outbox event type, its target queue and its payload schema. */
 export const OUTBOX_EVENTS = {
   'system.ping': { queue: 'system', payload: systemPingPayloadSchema },
   'auth.verify-email': { queue: 'notifications', payload: authEmailPayloadSchema },
   'auth.reset-password': { queue: 'notifications', payload: authEmailPayloadSchema },
   'store.staff-invitation': { queue: 'notifications', payload: staffInvitationPayloadSchema },
+  'file.uploaded': { queue: 'media', payload: fileUploadedPayloadSchema },
 } as const satisfies Record<string, { queue: QueueName; payload: z.ZodType }>;
 
 export type OutboxEventType = keyof typeof OUTBOX_EVENTS;

@@ -9,7 +9,6 @@ import { parseValkeyUrl } from '../queue/connection.js';
 import { createAuth, type Auth } from './auth.js';
 import { AuthController } from './auth.controller.js';
 import { AUTH } from './auth.tokens.js';
-import { TenantDb } from '../tenancy/tenant-db.js';
 import { MailerService } from '../mail/mailer.service.js';
 import {
   DisabledChecker,
@@ -33,8 +32,6 @@ class AuthValkeyCloser implements OnModuleDestroy {
 @Module({
   controllers: [AuthController],
   providers: [
-    AuditService,
-    TenantDb,
     {
       provide: AUTH_VALKEY,
       inject: [APP_ENV],
@@ -78,6 +75,6 @@ class AuthValkeyCloser implements OnModuleDestroy {
       },
     },
   ],
-  exports: [AUTH, AuditService, TenantDb],
+  exports: [AUTH],
 })
 export class AuthModule {}

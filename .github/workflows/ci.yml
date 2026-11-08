@@ -32,13 +32,23 @@ jobs:
           git diff --exit-code docs/api/openapi.json
 
   integration:
-    name: Integration tests (real PostgreSQL and Valkey)
+    name: Integration tests (real PostgreSQL, Valkey, SeaweedFS and Mailpit)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - run: npm install --global pnpm@${{ env.PNPM_VERSION }}
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:integration
+
+  clamav:
+    name: Malware scanning against real ClamAV
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm install --global pnpm@${{ env.PNPM_VERSION }}
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @zewarhub/contracts build
+      - run: pnpm --filter @zewarhub/api test:clamav
 
   e2e:
     name: End-to-end tests (full Compose stack)

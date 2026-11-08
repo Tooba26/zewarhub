@@ -29,6 +29,15 @@ export default defineConfig({
           fileParallelism: false,
         },
       },
+      {
+        plugins: [decorators],
+        test: {
+          name: 'clamav',
+          include: ['test/**/*.clamav.spec.ts'],
+          testTimeout: 120_000,
+          hookTimeout: 600_000,
+        },
+      },
     ],
   },
 });
