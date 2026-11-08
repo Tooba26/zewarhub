@@ -63,6 +63,7 @@ Run `docker compose stop web api worker` first if the full stack is up, as it us
 | `pnpm test`                                                | Unit tests                                                                                                                |
 | `pnpm test:integration`                                    | Integration tests in throwaway PostgreSQL and Valkey containers                                                           |
 | `pnpm test:e2e`                                            | Browser tests against the running Compose stack. First run `pnpm --filter @zewarhub/e2e exec playwright install chromium` |
+| `pnpm --filter @zewarhub/api test:clamav`                  | Malware scanning against a real ClamAV container. Needs about 1 GB of free memory                                         |
 | `pnpm stack:up:e2e`                                        | The stack for browser tests, with sign-in rate limits off. The API integration tests cover the limits                     |
 | `pnpm --filter @zewarhub/api platform-role <email> <ROLE>` | Give a user a platform role: `REVIEWER`, `ADMIN` or `NONE`                                                                |
 | `pnpm db:migrate`                                          | Create and apply a migration in development                                                                               |
