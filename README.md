@@ -84,3 +84,7 @@ docs              Plan, architecture, deployment, API docs and decision records
 - [API](docs/api.md)
 - [Feature status](docs/feature-status.md)
 - [Decision records](docs/adr/)
+
+## Design system
+
+See [docs/design-system.md](docs/design-system.md). With the stack running, open <http://localhost:3000/en/design> or <http://localhost:3000/ur/design>.

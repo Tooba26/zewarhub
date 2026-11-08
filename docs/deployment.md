@@ -82,3 +82,7 @@ Then point a staging copy of the app at the database and confirm `/health/ready`
 **Valkey** holds queues and rate limits, which can be rebuilt. Unpublished work is safe in `outbox_events`, but jobs already published and not yet finished can be lost if Valkey loses data, so keep persistence on. M11 adds a replay procedure.
 
 **Object storage** (used from M3) needs versioning on and, for the private bucket, cross-region replication where available.
+
+## Design gallery
+
+`DESIGN_GALLERY=true` opens `/design`, which shows sample figures. Compose sets it for local review. Leave it unset on real deployments, where those pages return 404.
