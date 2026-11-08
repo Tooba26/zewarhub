@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { parseKeyRing, parseSecretKey } from '../crypto/keys.js';
 
 /** Marks example values in `.env.example`. Production refuses to start with any of them. */
 export const DEV_SECRET_MARKER = 'dev_only';
@@ -54,6 +55,25 @@ const envSchema = z
     CLAMD_PORT: z.coerce.number().int().min(1).max(65535).default(3310),
     /** How long a document download link works. */
     DOCUMENT_LINK_SECONDS: z.coerce.number().int().min(1).max(300).default(60),
+    /**
+     * Encrypts CNIC, NTN and similar fields: `version:base64` pairs of 32-byte keys. The highest
+     * version encrypts; older ones only decrypt. See docs/deployment.md for rotation.
+     */
+    FIELD_ENCRYPTION_KEYS: z.string().superRefine((value, ctx) => {
+      try {
+        parseKeyRing(value);
+      } catch (error) {
+        ctx.addIssue({ code: 'custom', message: (error as Error).message });
+      }
+    }),
+    /** Keys the blind indexes that match duplicates without decrypting. Base64, 32 bytes or more. */
+    BLIND_INDEX_KEY: z.string().superRefine((value, ctx) => {
+      try {
+        parseSecretKey(value);
+      } catch (error) {
+        ctx.addIssue({ code: 'custom', message: (error as Error).message });
+      }
+    }),
     /** Off only in tests that need many sign-ins. Never off in production. */
     AUTH_RATE_LIMIT: z.enum(['on', 'off']).default('on'),
   })
@@ -94,6 +114,19 @@ const envSchema = z
         message: 'must be on in production',
       });
     }
+    // Keys are base64, so the placeholder marker is looked for in the decoded bytes.
+    const decoded = [
+      ...[...safeRing(env.FIELD_ENCRYPTION_KEYS).values()],
+      Buffer.from(env.BLIND_INDEX_KEY, 'base64'),
+    ];
+    if (decoded.some((key) => key.toString('latin1').includes(DEV_SECRET_MARKER))) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['FIELD_ENCRYPTION_KEYS'],
+        message:
+          'an encryption key is a development placeholder, which is not allowed in production',
+      });
+    }
     for (const key of ['DATABASE_URL', 'VALKEY_URL', 'BETTER_AUTH_SECRET'] as const) {
       if (env[key].includes(DEV_SECRET_MARKER)) {
         ctx.addIssue({
@@ -104,6 +137,14 @@ const envSchema = z
       }
     }
   });
+
+function safeRing(source: string): Map<number, Buffer> {
+  try {
+    return parseKeyRing(source);
+  } catch {
+    return new Map();
+  }
+}
 
 export type Env = z.infer<typeof envSchema>;
 

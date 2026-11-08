@@ -13,7 +13,11 @@ const valid = {
   S3_BUCKET_PRIVATE: 'private',
   S3_BUCKET_QUARANTINE: 'quarantine',
   S3_BUCKET_PUBLIC: 'public',
+  FIELD_ENCRYPTION_KEYS: '1:' + Buffer.alloc(32, 1).toString('base64'),
+  BLIND_INDEX_KEY: Buffer.alloc(32, 2).toString('base64'),
 };
+
+const devKey = Buffer.from('dev_only_field_key_32_bytes_long').toString('base64');
 
 describe('parseEnv', () => {
   it('applies defaults', () => {
@@ -112,5 +116,31 @@ describe('parseEnv', () => {
     expect(() =>
       parseEnv({ ...production, SMS_PROVIDER: 'none', PASSWORD_BREACH_CHECK: 'hibp' }),
     ).toThrow(/MALWARE_SCANNER/);
+  });
+
+  it('checks the encryption key ring', () => {
+    expect(() => parseEnv({ ...valid, FIELD_ENCRYPTION_KEYS: '1:c2hvcnQ=' })).toThrow(
+      /FIELD_ENCRYPTION_KEYS/,
+    );
+    expect(() => parseEnv({ ...valid, FIELD_ENCRYPTION_KEYS: 'not-a-ring' })).toThrow(
+      /FIELD_ENCRYPTION_KEYS/,
+    );
+    expect(() => parseEnv({ ...valid, BLIND_INDEX_KEY: 'c2hvcnQ=' })).toThrow(/BLIND_INDEX_KEY/);
+  });
+
+  it('refuses placeholder encryption keys in production', () => {
+    const production = {
+      ...valid,
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgresql://app:real@db:5432/zewarhub',
+      BETTER_AUTH_SECRET: 'a_real_secret_that_is_long_enough_for_production',
+      SMS_PROVIDER: 'none',
+      PASSWORD_BREACH_CHECK: 'hibp',
+      MALWARE_SCANNER: 'clamd',
+    };
+    expect(() => parseEnv(production)).not.toThrow();
+    expect(() => parseEnv({ ...production, FIELD_ENCRYPTION_KEYS: '1:' + devKey })).toThrow(
+      /FIELD_ENCRYPTION_KEYS/,
+    );
   });
 });

@@ -33,6 +33,9 @@ export const PERMISSIONS = [
   // Verification documents identify the owner, so only owners see or add them.
   'documents.read',
   'documents.manage',
+  // The application holds identity and tax details, so it is owner-only too.
+  'application.read',
+  'application.manage',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

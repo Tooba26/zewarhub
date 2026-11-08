@@ -15,6 +15,8 @@ export function useTestEnv(overrides: Record<string, string> = {}) {
     VALKEY_URL: inject('valkeyUrl'),
     OUTBOX_POLL_INTERVAL_MS: '50',
     BETTER_AUTH_SECRET: 'test_only_auth_secret_0123456789abcdefghij',
+    FIELD_ENCRYPTION_KEYS: `1:${Buffer.alloc(32, 7).toString('base64')}`,
+    BLIND_INDEX_KEY: Buffer.alloc(32, 9).toString('base64'),
     WEB_ORIGIN: 'http://localhost:3000',
     SMTP_URL: inject('smtpUrl'),
     S3_ENDPOINT: inject('s3Endpoint'),

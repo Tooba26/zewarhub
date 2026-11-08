@@ -17,6 +17,9 @@ x-server-env: &server-env
   DATABASE_URL: postgresql://zewar_app:${ZEWAR_APP_DB_PASSWORD:-dev_only_app_password}@postgres:5432/${POSTGRES_DB:-zewarhub}
   VALKEY_URL: redis://valkey:6379
   BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-dev_only_auth_secret_change_me_0123456789abcdef}
+  # Base64 of 'dev_only_…' placeholders, refused in production.
+  FIELD_ENCRYPTION_KEYS: ${FIELD_ENCRYPTION_KEYS:-1:ZGV2X29ubHlfZmllbGRfa2V5XzMyX2J5dGVzX2xvbmc=}
+  BLIND_INDEX_KEY: ${BLIND_INDEX_KEY:-ZGV2X29ubHlfYmxpbmRfaW5kZXhfa2V5XzMyYnl0ZXM=}
   WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
   SMTP_URL: smtp://mailpit:1025
   S3_ENDPOINT: http://seaweedfs:8333
