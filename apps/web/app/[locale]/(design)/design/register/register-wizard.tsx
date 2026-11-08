@@ -1,5 +1,6 @@
 'use client';
 
+import { ClientForm } from '@/components/ui/client-form';
 import { ArrowLeft, ArrowRight, Check, CircleCheck, Pencil } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type ReactNode, type SyntheticEvent } from 'react';
@@ -196,7 +197,7 @@ export function RegisterWizard() {
               ))}
             </ol>
 
-            <form ref={form} noValidate onSubmit={submit} className="flex flex-col gap-5">
+            <ClientForm ref={form} noValidate onSubmit={submit} className="flex flex-col gap-5">
               <h1 ref={heading} tabIndex={-1} className="t-title">
                 {t(STEP_TITLES[step] ?? 'stepAccountTitle')}
               </h1>
@@ -351,7 +352,7 @@ export function RegisterWizard() {
                   <ArrowRight aria-hidden className="mirror-rtl size-4" />
                 </Button>
               </div>
-            </form>
+            </ClientForm>
           </>
         )}
       </div>

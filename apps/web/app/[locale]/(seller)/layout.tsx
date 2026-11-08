@@ -5,6 +5,7 @@ import { SignOutButton } from '@/components/auth/sign-out-button';
 import { DashboardShell, type NavItem } from '@/components/shell/dashboard-shell';
 import { redirect } from '@/i18n/navigation';
 import { getCurrentUser } from '@/lib/session';
+import { isSidebarCollapsed, SIDEBAR_COOKIE } from '@/lib/sidebar';
 import { parseTheme, THEME_COOKIE } from '@/lib/theme';
 
 /**
@@ -33,6 +34,7 @@ export default async function SellerLayout({ children }: { children: ReactNode }
   return (
     <DashboardShell
       theme={parseTheme(jar.get(THEME_COOKIE)?.value)}
+      initialCollapsed={isSidebarCollapsed(jar.get(SIDEBAR_COOKIE)?.value)}
       title={user.name}
       navLabel={t('nav')}
       items={items}

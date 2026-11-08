@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { cookies } from 'next/headers';
 import type { ReactNode } from 'react';
 import { DashboardShell, type NavItem } from '@/components/shell/dashboard-shell';
+import { isSidebarCollapsed, SIDEBAR_COOKIE } from '@/lib/sidebar';
 import { parseTheme, THEME_COOKIE } from '@/lib/theme';
 
 const BASE = '/design/dashboard';
@@ -30,6 +31,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   return (
     <DashboardShell
       theme={parseTheme(jar.get(THEME_COOKIE)?.value)}
+      initialCollapsed={isSidebarCollapsed(jar.get(SIDEBAR_COOKIE)?.value)}
       title={t('storeName')}
       navLabel={t('nav')}
       items={items}

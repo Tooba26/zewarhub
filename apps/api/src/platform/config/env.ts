@@ -37,11 +37,42 @@ const envSchema = z
     SMS_PROVIDER: z.enum(['dev-mailbox', 'none']).default('dev-mailbox'),
     /** `hibp` checks the Have I Been Pwned range API. Production requires it. */
     PASSWORD_BREACH_CHECK: z.enum(['hibp', 'local', 'off']).default('local'),
+    /** S3-compatible storage. Any provider works: SeaweedFS locally. */
+    S3_ENDPOINT: z.url(),
+    /** The address browsers use for uploads and downloads, if different from the API's. */
+    S3_PUBLIC_ENDPOINT: z.url().optional(),
+    S3_REGION: z.string().min(1).default('us-east-1'),
+    S3_ACCESS_KEY_ID: z.string().min(1),
+    S3_SECRET_ACCESS_KEY: z.string().min(1),
+    S3_FORCE_PATH_STYLE: z.enum(['true', 'false']).default('true'),
+    S3_BUCKET_PRIVATE: z.string().min(3),
+    S3_BUCKET_QUARANTINE: z.string().min(3),
+    S3_BUCKET_PUBLIC: z.string().min(3),
+    /** `clamd` scans with ClamAV. `eicar-only` recognises only the EICAR test file: development only. */
+    MALWARE_SCANNER: z.enum(['clamd', 'eicar-only']).default('eicar-only'),
+    CLAMD_HOST: z.string().default('localhost'),
+    CLAMD_PORT: z.coerce.number().int().min(1).max(65535).default(3310),
+    /** How long a document download link works. */
+    DOCUMENT_LINK_SECONDS: z.coerce.number().int().min(1).max(300).default(60),
     /** Off only in tests that need many sign-ins. Never off in production. */
     AUTH_RATE_LIMIT: z.enum(['on', 'off']).default('on'),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;
+    if (env.MALWARE_SCANNER !== 'clamd') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['MALWARE_SCANNER'],
+        message: 'must be clamd in production',
+      });
+    }
+    if (env.S3_SECRET_ACCESS_KEY.includes(DEV_SECRET_MARKER)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['S3_SECRET_ACCESS_KEY'],
+        message: 'contains a development placeholder, which is not allowed in production',
+      });
+    }
     if (env.SMS_PROVIDER === 'dev-mailbox') {
       ctx.addIssue({
         code: 'custom',

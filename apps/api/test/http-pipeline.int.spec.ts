@@ -146,6 +146,7 @@ describe('HTTP pipeline in production mode', () => {
         NODE_ENV: 'production',
         SMS_PROVIDER: 'none',
         PASSWORD_BREACH_CHECK: 'hibp',
+        MALWARE_SCANNER: 'clamd',
       },
     );
     try {

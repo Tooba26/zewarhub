@@ -2,7 +2,6 @@ import { roleAllows, type Invitation, type Member, type StoreSummary } from '@ze
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { Breadcrumbs } from '@/components/ui/content';
 import { serverApi, ServerApiError } from '@/lib/server-api';
 import { getCurrentUser } from '@/lib/session';
 import { TeamManager } from './team-manager';
@@ -44,10 +43,6 @@ export default async function TeamPage({ params }: Props) {
 
   return (
     <>
-      <Breadcrumbs
-        label={t('breadcrumb')}
-        items={[{ label: t('navOverview'), href: '/seller' }, { label: data.store.name }]}
-      />
       <div>
         <h1 className="t-title">{t('teamTitle', { store: data.store.name })}</h1>
         <p className="text-muted">{t('teamLead')}</p>

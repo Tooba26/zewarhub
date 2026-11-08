@@ -10,9 +10,9 @@ import { Link } from '@/i18n/navigation';
 const delay = (ms: number) => ({ '--rise-delay': `${String(ms)}ms` }) as CSSProperties;
 
 const stores = [
-  { art: 'choker', title: 'fineTitle', body: 'fineShort' },
-  { art: 'jhumka', title: 'artificialTitle', body: 'artificialShort' },
-  { art: 'necklace', title: 'artifactsTitle', body: 'artifactsShort' },
+  { art: 'choker', gem: 'gold', title: 'fineTitle', body: 'fineShort' },
+  { art: 'jhumka', gem: 'ruby', title: 'artificialTitle', body: 'artificialShort' },
+  { art: 'necklace', gem: 'emerald', title: 'artifactsTitle', body: 'artifactsShort' },
 ] as const;
 
 export default function HomePage() {
@@ -53,10 +53,10 @@ export default function HomePage() {
           <h2 className="t-title mt-2 max-w-2xl">{t('storesTitle')}</h2>
         </Reveal>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {stores.map(({ art, title, body }, index) => (
+          {stores.map(({ art, gem, title, body }, index) => (
             <Reveal key={title} index={index} className="h-full">
               <Link href="/stores" className="block h-full rounded-xl">
-                <Case sheen className="flex h-full flex-col p-0">
+                <Case sheen gem={gem} className="flex h-full flex-col p-0">
                   <div className="velvet flex justify-center p-6">
                     <JewelArt kind={art} className="max-w-40" />
                   </div>

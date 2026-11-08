@@ -1,6 +1,8 @@
 'use client';
 
+import { Gem, ShoppingBag, Wallet } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import { CountUp } from '@/components/motion/effects';
 import { useState } from 'react';
 import { Case, DataTable, Figure, StatTile, Td, Th } from '@/components/ui/content';
 import { cn } from '@/lib/cn';
@@ -143,16 +145,26 @@ export function ReportsView() {
       <div className="grid gap-4 sm:grid-cols-3">
         <StatTile
           label={t('statRevenue')}
-          value={<Figure>{formatMoney(rangeTotal, locale)}</Figure>}
+          icon={Wallet}
+          gem="gold"
+          value={
+            <Figure>
+              <CountUp key={rangeTotal} value={rangeTotal} format="money" />
+            </Figure>
+          }
           note={range === 'weeks' ? t('range30') : t('range5')}
         />
         <StatTile
           label={t('statAverage')}
+          icon={Gem}
+          gem="amethyst"
           value={<Figure>{formatMoney(summary.average, locale)}</Figure>}
           note={t('statPeriodNote')}
         />
         <StatTile
           label={t('statOrders')}
+          icon={ShoppingBag}
+          gem="sapphire"
           value={<Figure>{formatNumber(summary.orders, locale)}</Figure>}
           note={t('statPeriodNote')}
         />
@@ -181,7 +193,7 @@ export function ReportsView() {
               </tbody>
             </DataTable>
           ) : (
-            <Case className="p-5">
+            <Case gem="amethyst" className="p-5">
               <div className="relative">
                 <ColumnChart key={range} data={series} label={t('salesOverTime')} />
               </div>
@@ -191,7 +203,7 @@ export function ReportsView() {
 
         <section className="min-w-0">
           <h2 className="t-heading mb-3">{t('topProducts')}</h2>
-          <Case className="p-5">
+          <Case gem="emerald" className="p-5">
             <ul className="relative flex flex-col gap-3">
               {topProducts.map((entry) => (
                 <li key={entry.name}>

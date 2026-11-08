@@ -194,6 +194,7 @@ model Store {
 
   memberships StoreMembership[]
   invitations StaffInvitation[]
+  files       StoredFile[]
 
   @@map("stores")
 }
@@ -230,4 +231,58 @@ model StaffInvitation {
 
   @@index([storeId])
   @@map("staff_invitations")
+}
+
+// ---- Files ------------------------------------------------------------------------------------
+
+enum FilePurpose {
+  VERIFICATION_DOCUMENT
+}
+
+enum FileStatus {
+  AWAITING_UPLOAD
+  SCANNING
+  CLEAN
+  REJECTED
+}
+
+/// A file a store uploaded. It is only readable once the worker has checked it and moved it out of
+/// quarantine into private storage.
+model StoredFile {
+  id           String      @id @db.Uuid
+  storeId      String      @map("store_id") @db.Uuid
+  uploadedBy   String      @map("uploaded_by") @db.Uuid
+  purpose      FilePurpose
+  fileName     String      @map("file_name")
+  declaredType String      @map("declared_type")
+  detectedType String?     @map("detected_type")
+  sizeBytes    Int         @map("size_bytes")
+  sha256       String?
+  status       FileStatus  @default(AWAITING_UPLOAD)
+  rejectReason String?     @map("reject_reason")
+  storageKey   String?     @map("storage_key")
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  scannedAt    DateTime?   @map("scanned_at") @db.Timestamptz(6)
+  /// Removed by the store. The record stays for the audit trail; the stored bytes are deleted.
+  deletedAt    DateTime?   @map("deleted_at") @db.Timestamptz(6)
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId, createdAt])
+  @@map("stored_files")
+}
+
+/// Every time anyone receives a link to a private document. Append-only for the application.
+model DocumentAccessLog {
+  id         String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  fileId     String   @map("file_id") @db.Uuid
+  storeId    String   @map("store_id") @db.Uuid
+  accessedBy String   @map("accessed_by") @db.Uuid
+  reason     String
+  ipAddress  String?  @map("ip_address")
+  occurredAt DateTime @default(now()) @map("occurred_at") @db.Timestamptz(6)
+
+  @@index([fileId, occurredAt])
+  @@index([storeId, occurredAt])
+  @@map("document_access_logs")
 }

@@ -30,6 +30,9 @@ export const PERMISSIONS = [
   'catalog.write',
   'inventory.write',
   'analytics.read',
+  // Verification documents identify the owner, so only owners see or add them.
+  'documents.read',
+  'documents.manage',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

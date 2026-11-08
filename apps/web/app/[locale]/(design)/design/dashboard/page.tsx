@@ -1,4 +1,5 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Gem, ShoppingBag, TriangleAlert, Wallet } from 'lucide-react';
+import { CountUp } from '@/components/motion/effects';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { JewelArt } from '@/components/brand/brand';
@@ -26,22 +27,46 @@ export default async function OverviewPage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile
           label={t('statRevenue')}
-          value={<Figure>{formatMoney(summary.sales, locale)}</Figure>}
+          icon={Wallet}
+          gem="gold"
+          value={
+            <Figure>
+              <CountUp value={summary.sales} format="money" />
+            </Figure>
+          }
           note={t('statPeriodNote')}
         />
         <StatTile
           label={t('statOrders')}
-          value={<Figure>{formatNumber(summary.orders, locale)}</Figure>}
+          icon={ShoppingBag}
+          gem="sapphire"
+          value={
+            <Figure>
+              <CountUp value={summary.orders} format="number" />
+            </Figure>
+          }
           note={t('statPeriodNote')}
         />
         <StatTile
           label={t('statAverage')}
-          value={<Figure>{formatMoney(summary.average, locale)}</Figure>}
+          icon={Gem}
+          gem="amethyst"
+          value={
+            <Figure>
+              <CountUp value={summary.average} format="money" />
+            </Figure>
+          }
           note={t('statPeriodNote')}
         />
         <StatTile
           label={t('statLowStock')}
-          value={<Figure>{formatNumber(summary.lowStock.length, locale)}</Figure>}
+          icon={TriangleAlert}
+          gem="ruby"
+          value={
+            <Figure>
+              <CountUp value={summary.lowStock.length} format="number" />
+            </Figure>
+          }
           note={t('statLowStockNote')}
         />
       </div>
@@ -58,7 +83,7 @@ export default async function OverviewPage() {
               <ArrowRight aria-hidden className="mirror-rtl size-4" />
             </Link>
           </div>
-          <Case className="p-3">
+          <Case gem="sapphire" className="p-3">
             <ul className="relative flex flex-col">
               {orders.slice(0, 4).map((order) => (
                 <li
@@ -97,7 +122,7 @@ export default async function OverviewPage() {
                 href={`/design/dashboard/products/${product.sku}`}
                 className="block rounded-xl"
               >
-                <Case sheen className="flex h-full flex-col p-0">
+                <Case sheen gem="ruby" className="flex h-full flex-col p-0">
                   <div className="velvet flex justify-center p-3">
                     <JewelArt kind={product.art} className="max-w-24" />
                   </div>

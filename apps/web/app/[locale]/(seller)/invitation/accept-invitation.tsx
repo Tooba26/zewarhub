@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useApiAction } from '@/components/auth/use-api-action';
 import { Button, LinkButton } from '@/components/ui/button';
+import { useHydrated } from '@/components/ui/client-form';
 import { Case } from '@/components/ui/content';
 import { Alert } from '@/components/ui/feedback';
 import { useRouter } from '@/i18n/navigation';
@@ -15,6 +16,7 @@ export function AcceptInvitation() {
   const router = useRouter();
   const token = useSearchParams().get('token');
   const { pending, error, run } = useApiAction();
+  const hydrated = useHydrated();
 
   async function accept() {
     if (!token) return;
@@ -45,6 +47,7 @@ export function AcceptInvitation() {
           {error ? <Alert tone="danger" title={t('invitationError')} /> : null}
           <Button
             loading={pending}
+            disabled={!hydrated}
             onClick={() => {
               void accept();
             }}

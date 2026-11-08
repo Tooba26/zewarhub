@@ -1,0 +1,9 @@
+{
+  "identities": [
+    {
+      "name": "zewarhub-app",
+      "credentials": [{ "accessKey": "dev_only_access_key", "secretKey": "dev_only_secret_key" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

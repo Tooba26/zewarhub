@@ -427,6 +427,8 @@ test.describe('navigation and hover', () => {
   });
 
   test('sample figures agree between pages', async ({ page }) => {
+    // Figures count up when they appear. Reduced motion shows the final value at once.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/en/design/dashboard');
     const sales = await page.getByText(/^Rs\s/).first().innerText();
     await page.goto('/en/design/dashboard/reports');
@@ -522,5 +524,65 @@ test.describe('registration', () => {
     await page.getByRole('button', { name: 'جاری رکھیں' }).click();
     await expect(page.getByLabel('دکان کا نام')).toBeVisible();
     await check();
+  });
+});
+
+test.describe('collapsible sidebar', () => {
+  test('folds to icons, keeps names available, and remembers the choice', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/en/design/dashboard');
+    const aside = page.locator('aside');
+    const wide = (await aside.boundingBox())?.width ?? 0;
+    expect(wide).toBeGreaterThan(200);
+
+    const toggle = page.getByRole('button', { name: 'Collapse menu' });
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await toggle.click();
+    await expect.poll(async () => (await aside.boundingBox())?.width ?? 0).toBeLessThan(100);
+    await expect(page.getByRole('button', { name: 'Expand menu' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+
+    // Icons only, but every link keeps its accessible name, and the name appears on hover.
+    const products = aside.getByRole('link', { name: 'Products' });
+    await expect(products).toBeVisible();
+    await products.hover();
+    await expect(products.locator('.rail-tip')).toHaveCSS('opacity', '1');
+
+    await page.reload();
+    await expect.poll(async () => (await aside.boundingBox())?.width ?? 0).toBeLessThan(100);
+    await page.getByRole('button', { name: 'Expand menu' }).click();
+    await expect.poll(async () => (await aside.boundingBox())?.width ?? 0).toBeGreaterThan(200);
+  });
+
+  test('collapses toward the reading side in Urdu', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/ur/design/dashboard');
+    await page.getByRole('button', { name: 'فہرست سمیٹیں' }).click();
+    const aside = page.locator('aside');
+    await expect.poll(async () => (await aside.boundingBox())?.width ?? 0).toBeLessThan(100);
+    const box = await aside.boundingBox();
+    expect(Math.round((box?.x ?? 0) + (box?.width ?? 0))).toBe(1280);
+  });
+});
+
+test.describe('cards', () => {
+  test('each card keeps its own gem colour', async ({ page }) => {
+    await page.goto('/en/how-it-works');
+    const gems = await page
+      .locator('.case')
+      .evaluateAll((cards) =>
+        cards.map((card) => getComputedStyle(card).getPropertyValue('--gem').trim()),
+      );
+    expect(new Set(gems).size).toBeGreaterThanOrEqual(3);
+  });
+});
+
+test.describe('count-up figures', () => {
+  test('settle on the real value', async ({ page }) => {
+    await page.goto('/en/design/dashboard');
+    const sales = page.getByText(/^Rs\s/).first();
+    await expect(sales).toHaveText('Rs 3,312,000', { timeout: 5000 });
   });
 });

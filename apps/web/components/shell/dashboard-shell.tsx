@@ -2,6 +2,7 @@
 
 import {
   BarChart3,
+  ChevronsLeft,
   ClipboardCheck,
   LayoutDashboard,
   Menu,
@@ -12,10 +13,11 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useRef, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { Hallmark } from '@/components/brand/brand';
 import { Link, usePathname } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
+import { SIDEBAR_COOKIE } from '@/lib/sidebar';
 import type { Theme } from '@/lib/theme';
 import { ScrollHeader } from './scroll-header';
 import { LanguageSwitcher, ThemeSwitcher } from './switchers';
@@ -37,13 +39,22 @@ export interface NavItem {
   icon: NavIcon;
 }
 
+const ONE_YEAR = 60 * 60 * 24 * 365;
+
+function rememberSidebar(collapsed: boolean) {
+  const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = `${SIDEBAR_COOKIE}=${collapsed ? 'collapsed' : 'expanded'}; Path=/; Max-Age=${String(ONE_YEAR)}; SameSite=Lax${secure}`;
+}
+
 function NavList({
   items,
   home,
+  collapsed = false,
   onNavigate,
 }: {
   items: NavItem[];
   home: string;
+  collapsed?: boolean;
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
@@ -60,12 +71,19 @@ function NavList({
               {...(onNavigate ? { onClick: onNavigate } : {})}
               aria-current={active ? 'page' : undefined}
               className={cn(
-                'hl flex min-h-11 items-center gap-3 px-3 py-1',
+                'hl nav-item group relative flex min-h-11 items-center gap-3 py-1',
+                collapsed ? 'justify-center px-0' : 'px-3',
                 active ? 'text-ink font-semibold' : 'text-muted hover:text-ink',
               )}
             >
-              <Icon aria-hidden className="size-4.5 shrink-0" />
-              {label}
+              <Icon aria-hidden className="size-5 shrink-0" />
+              {/* Collapsed, the name stays available to screen readers and appears as a tip. */}
+              <span className={collapsed ? 'sr-only' : undefined}>{label}</span>
+              {collapsed ? (
+                <span aria-hidden className="rail-tip">
+                  {label}
+                </span>
+              ) : null}
             </Link>
           </li>
         );
@@ -81,6 +99,7 @@ export function DashboardShell({
   items,
   home,
   actions,
+  initialCollapsed = false,
   children,
 }: {
   theme: Theme;
@@ -89,23 +108,73 @@ export function DashboardShell({
   items: NavItem[];
   home: string;
   actions?: ReactNode;
+  initialCollapsed?: boolean;
   children: ReactNode;
 }) {
   const common = useTranslations('common');
   const brand = useTranslations('brand');
   const drawer = useRef<HTMLDialogElement>(null);
+  const navId = useId();
+  const [collapsed, setCollapsed] = useState(initialCollapsed);
   const close = () => drawer.current?.close();
+
+  function toggle() {
+    setCollapsed((current) => {
+      rememberSidebar(!current);
+      return !current;
+    });
+  }
 
   return (
     <div className="flex min-h-dvh flex-1">
-      <aside className="border-rule bg-surface sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-e lg:flex">
-        <Link href="/" className="border-rule flex min-h-16 items-center gap-2.5 border-b px-4">
+      <aside
+        data-collapsed={collapsed ? '' : undefined}
+        className={cn(
+          'border-rule bg-surface sticky top-0 z-30 hidden h-dvh shrink-0 flex-col border-e transition-[width] duration-300 lg:flex',
+          collapsed ? 'w-[4.75rem]' : 'w-64',
+        )}
+      >
+        <Link
+          href="/"
+          className={cn(
+            'border-rule flex min-h-16 items-center gap-2.5 border-b',
+            collapsed ? 'justify-center px-0' : 'px-4',
+          )}
+        >
           <Hallmark />
-          <span className="t-heading">{brand('name')}</span>
+          <span className={collapsed ? 'sr-only' : 't-heading'}>{brand('name')}</span>
         </Link>
-        <nav aria-label={navLabel}>
-          <NavList items={items} home={home} />
+        <nav id={navId} aria-label={navLabel} className="flex-1">
+          <NavList items={items} home={home} collapsed={collapsed} />
         </nav>
+        <div className="border-rule border-t p-3">
+          <button
+            type="button"
+            onClick={toggle}
+            aria-controls={navId}
+            aria-expanded={!collapsed}
+            className={cn(
+              'hl group relative flex min-h-11 w-full items-center gap-3 py-1 text-muted hover:text-ink',
+              collapsed ? 'justify-center px-0' : 'px-3',
+            )}
+          >
+            <ChevronsLeft
+              aria-hidden
+              className={cn(
+                'size-5 shrink-0 transition-transform duration-300',
+                collapsed ? 'rotate-180 rtl:rotate-0' : 'rtl:rotate-180',
+              )}
+            />
+            <span className={collapsed ? 'sr-only' : undefined}>
+              {collapsed ? common('expandMenu') : common('collapseMenu')}
+            </span>
+            {collapsed ? (
+              <span aria-hidden className="rail-tip">
+                {common('expandMenu')}
+              </span>
+            ) : null}
+          </button>
+        </div>
       </aside>
 
       <dialog ref={drawer} className="drawer" aria-label={navLabel}>
@@ -125,7 +194,7 @@ export function DashboardShell({
         </nav>
       </dialog>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="aurora flex min-w-0 flex-1 flex-col overflow-x-clip">
         <ScrollHeader>
           <div className="flex min-h-16 items-center justify-between gap-2 px-2 sm:px-6">
             <div className="flex min-w-0 items-center gap-1">

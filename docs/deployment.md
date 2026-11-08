@@ -40,6 +40,25 @@ docker build -f infra/docker/web.Dockerfile -t zewarhub-web .
 | `PASSWORD_BREACH_CHECK`  | API          | Must be `hibp`. Needs outbound HTTPS to `api.pwnedpasswords.com`. Only a 5-character hash prefix is sent        |
 | `AUTH_RATE_LIMIT`        | API          | Leave unset. Production refuses `off`                                                                           |
 
+| `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | API, worker | Any S3-compatible provider. Use a key limited to the three buckets |
+| `S3_PUBLIC_ENDPOINT` | API | The storage address browsers use, if different from `S3_ENDPOINT` |
+| `S3_BUCKET_PRIVATE`, `S3_BUCKET_QUARANTINE`, `S3_BUCKET_PUBLIC` | API, worker | See "Storage" below |
+| `MALWARE_SCANNER` | Worker | Must be `clamd`. Production refuses `eicar-only` |
+| `CLAMD_HOST`, `CLAMD_PORT` | Worker | The ClamAV daemon |
+| `DOCUMENT_LINK_SECONDS` | API | How long a document download link works. Default 60 |
+| `STORAGE_PUBLIC_ORIGIN` | Web | The storage origin, allowed in the page's connection policy for uploads |
+
+### Storage
+
+- **Private and quarantine buckets** must block all public access. Turn on server-side encryption.
+- **Quarantine** needs CORS for `POST` from `WEB_ORIGIN` only. Add a lifecycle rule to delete objects older than one day, as a backstop for abandoned uploads.
+- **The public bucket** is used from M7, for product images.
+- **The storage key** should be allowed only these three buckets.
+
+### Malware scanning
+
+Run ClamAV's daemon next to the worker, with 2 GB of memory. Signature updates (`freshclam`) must stay on in production. The image starts them unless `CLAMAV_NO_FRESHCLAMD` is set, which is only for tests. If the daemon is down, uploads wait as "checking" and are never passed. Alert on files that stay in that state for more than 15 minutes.
+
 ### The auth secret
 
 `BETTER_AUTH_SECRET` signs sessions and encrypts every two-factor secret.

@@ -7,6 +7,12 @@ const valid = {
   BETTER_AUTH_SECRET: 'test_only_secret_that_is_long_enough_123',
   WEB_ORIGIN: 'http://localhost:3000',
   SMTP_URL: 'smtp://localhost:1025',
+  S3_ENDPOINT: 'http://localhost:8333',
+  S3_ACCESS_KEY_ID: 'key',
+  S3_SECRET_ACCESS_KEY: 'secret',
+  S3_BUCKET_PRIVATE: 'private',
+  S3_BUCKET_QUARANTINE: 'quarantine',
+  S3_BUCKET_PUBLIC: 'public',
 };
 
 describe('parseEnv', () => {
@@ -76,6 +82,7 @@ describe('parseEnv', () => {
         BETTER_AUTH_SECRET: 'a_real_secret_that_is_long_enough_for_production',
         SMS_PROVIDER: 'none',
         PASSWORD_BREACH_CHECK: 'hibp',
+        MALWARE_SCANNER: 'clamd',
         AUTH_RATE_LIMIT: 'off',
       }),
     ).toThrow(/AUTH_RATE_LIMIT/);
@@ -91,11 +98,19 @@ describe('parseEnv', () => {
     expect(() => parseEnv({ ...production, PASSWORD_BREACH_CHECK: 'hibp' })).toThrow(
       /SMS_PROVIDER/,
     );
-    expect(() => parseEnv({ ...production, SMS_PROVIDER: 'none' })).toThrow(
-      /PASSWORD_BREACH_CHECK/,
-    );
+    expect(() =>
+      parseEnv({ ...production, SMS_PROVIDER: 'none', MALWARE_SCANNER: 'clamd' }),
+    ).toThrow(/PASSWORD_BREACH_CHECK/);
+    expect(() =>
+      parseEnv({
+        ...production,
+        SMS_PROVIDER: 'none',
+        PASSWORD_BREACH_CHECK: 'hibp',
+        MALWARE_SCANNER: 'clamd',
+      }),
+    ).not.toThrow();
     expect(() =>
       parseEnv({ ...production, SMS_PROVIDER: 'none', PASSWORD_BREACH_CHECK: 'hibp' }),
-    ).not.toThrow();
+    ).toThrow(/MALWARE_SCANNER/);
   });
 });

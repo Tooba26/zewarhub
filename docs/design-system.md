@@ -27,6 +27,20 @@ All of it uses sample data, and registration saves and sends nothing. The real f
 - **Meaning:** never rely on colour alone. Badges and alerts also have an icon and text.
 - **Loading screens:** a `loading.tsx` must never sit above a page that can report "not found". It starts the response early, so that page returns HTTP 200 instead of 404. Browser tests check this.
 
+## Gem tones and cards
+
+Cards take a gem tone: `gold`, `ruby`, `emerald`, `sapphire` or `amethyst`, through the `gem` prop on `Case` and `StatTile`. The tone colours a soft corner wash, the edge, the shadow and the icon chip. Text always stays in ink colours, so contrast does not depend on the tone.
+
+Interactive cards (`sheen`) lift on hover, glow where the pointer is, and catch a passing sheen. Dashboard figures count up the first time they appear. All of this stops under reduced motion.
+
+## Side menu
+
+The dashboard side menu folds to an icon rail. Names stay available to screen readers and appear as tips on hover or keyboard focus. The choice is kept in a cookie and read on the server, so the menu never jumps on load. The width animation is the one exception to the transform-and-opacity rule, and reduced motion removes it.
+
+## Forms
+
+Use `ClientForm` for every form handled by JavaScript. It posts rather than gets, and keeps its fields disabled until the page's script has loaded, so a fast click can never put a password into the address bar.
+
 ## Urdu type
 
 | Use                            | Font               | Why                                          |

@@ -17,7 +17,11 @@ export function proxy(request: NextRequest) {
   if (apiTarget) return NextResponse.rewrite(apiTarget);
 
   const nonce = crypto.randomUUID().replaceAll('-', '');
-  const csp = buildCsp(nonce, process.env.NODE_ENV === 'development');
+  const csp = buildCsp(
+    nonce,
+    process.env.NODE_ENV === 'development',
+    process.env['STORAGE_PUBLIC_ORIGIN'],
+  );
 
   // Next reads the nonce from this request header while rendering.
   const requestHeaders = new Headers(request.headers);

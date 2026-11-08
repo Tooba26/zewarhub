@@ -1,5 +1,6 @@
 'use client';
 
+import { ClientForm } from '@/components/ui/client-form';
 import type { StoreType } from '@zewarhub/contracts';
 import { useTranslations } from 'next-intl';
 import { useState, type SyntheticEvent } from 'react';
@@ -29,10 +30,8 @@ export function StartStoreForm() {
   }
 
   return (
-    <form
-      onSubmit={(event) => {
-        void submit(event);
-      }}
+    <ClientForm
+      onSubmit={submit}
       onChange={(event) => {
         const target = event.target;
         if (!(target instanceof HTMLInputElement)) return;
@@ -65,6 +64,6 @@ export function StartStoreForm() {
       <Button type="submit" loading={pending} className="self-end">
         {t('startAction')}
       </Button>
-    </form>
+    </ClientForm>
   );
 }

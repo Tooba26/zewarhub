@@ -12,6 +12,12 @@ process.env['VALKEY_URL'] ??= 'redis://localhost:6379';
 process.env['BETTER_AUTH_SECRET'] ??= 'openapi_export_placeholder_secret_0123456789';
 process.env['WEB_ORIGIN'] ??= 'http://localhost:3000';
 process.env['SMTP_URL'] ??= 'smtp://localhost:1025';
+process.env['S3_ENDPOINT'] ??= 'http://localhost:8333';
+process.env['S3_ACCESS_KEY_ID'] ??= 'openapi';
+process.env['S3_SECRET_ACCESS_KEY'] ??= 'openapi';
+process.env['S3_BUCKET_PRIVATE'] ??= 'private';
+process.env['S3_BUCKET_QUARANTINE'] ??= 'quarantine';
+process.env['S3_BUCKET_PUBLIC'] ??= 'public';
 
 const app = await NestFactory.create(AppModule, { logger: false });
 app.enableVersioning({ type: VersioningType.URI });

@@ -286,22 +286,70 @@
     line-height: var(--control-leading);
   }
 
-  /* A display case: a hairline frame inside the edge, and a sheen that crosses it on hover. */
-  .case {
-    position: relative;
-    overflow: hidden;
-    background: var(--surface);
-    border: 1px solid var(--rule);
-    border-radius: 12px;
+  /*
+   * Gem tones blend into cards, chips and backgrounds. Each is a colour of a stone the stores sell,
+   * so the interface feels like the trade it serves. Text always stays in ink colours.
+   */
+  /* The default for every case and chip; a gem class on an element or its parent overrides it. */
+  :root {
+    --gem: #cfa64f;
   }
 
+  .gem-gold {
+    --gem: #cfa64f;
+  }
+
+  .gem-ruby {
+    --gem: #c0395b;
+  }
+
+  .gem-emerald {
+    --gem: #1f9a73;
+  }
+
+  .gem-sapphire {
+    --gem: #3567a8;
+  }
+
+  .gem-amethyst {
+    --gem: #8152b8;
+  }
+
+  /*
+   * A display case: a soft wash of its gem colour from one corner, a tinted edge, and a coloured
+   * shadow. Interactive cases lift, glow where the pointer is, and catch a passing sheen.
+   */
+  .case {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background:
+      radial-gradient(
+        120% 90% at 100% 0%,
+        color-mix(in srgb, var(--gem) 16%, transparent),
+        transparent 62%
+      ),
+      linear-gradient(165deg, var(--surface), color-mix(in srgb, var(--surface) 90%, var(--gem)));
+    border: 1px solid color-mix(in srgb, var(--gem) 28%, var(--rule));
+    border-radius: 18px;
+    box-shadow:
+      0 1px 2px rgb(36 23 40 / 0.05),
+      0 14px 30px -18px color-mix(in srgb, var(--gem) 55%, transparent);
+  }
+
+  /* The spotlight that follows the pointer. Position comes from --mx and --my, set by a script. */
   .case::before {
     content: '';
     position: absolute;
-    inset: 6px;
-    border: 1px solid var(--rule);
-    border-radius: 8px;
-    opacity: 0.7;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(
+      360px circle at var(--mx, 50%) var(--my, 0%),
+      color-mix(in srgb, var(--gem) 24%, transparent),
+      transparent 65%
+    );
+    opacity: 0;
+    transition: opacity 300ms linear;
     pointer-events: none;
   }
 
@@ -314,7 +362,7 @@
     background: linear-gradient(
       100deg,
       transparent,
-      color-mix(in srgb, var(--gold) 16%, transparent),
+      color-mix(in srgb, #fff 22%, transparent),
       transparent
     );
     opacity: 0;
@@ -323,13 +371,17 @@
   }
 
   .case-sheen {
-    transition: transform 500ms var(--ease-jewel);
+    transition: transform 450ms var(--ease-jewel);
   }
 
   @media (hover: hover) {
     .case-sheen:hover {
-      transform: translateY(-3px);
-      border-color: var(--gold);
+      transform: translateY(-5px);
+    }
+
+    .case-sheen:hover::before,
+    .case-sheen:focus-within::before {
+      opacity: 1;
     }
 
     .case-sheen:hover::after {
@@ -339,6 +391,150 @@
         transform 900ms var(--ease-jewel),
         opacity 150ms linear;
     }
+
+    .case-sheen:hover .gem-chip {
+      transform: rotate(calc(var(--dir) * -8deg)) scale(1.08);
+    }
+  }
+
+  /* A cut-stone chip for an icon: the gem colour, lit from one side, with a glow beneath. */
+  .gem-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    flex-shrink: 0;
+    border-radius: 14px;
+    color: #fff;
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--gem) 70%, #fff),
+      var(--gem) 55%,
+      color-mix(in srgb, var(--gem) 70%, #000)
+    );
+    box-shadow:
+      inset 0 1px rgb(255 255 255 / 0.35),
+      0 8px 18px -8px var(--gem);
+    transition: transform 450ms var(--ease-jewel);
+  }
+
+  /* A small red cross for removing something: a soft disc that fills with red on hover. */
+  .remove-x {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: 999px;
+    color: var(--danger);
+    background: color-mix(in srgb, var(--danger) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
+    cursor: pointer;
+    isolation: isolate;
+    transition: transform 200ms var(--ease-jewel);
+  }
+
+  .remove-x::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    background: #b42339;
+    opacity: 0;
+    transition: opacity 150ms linear;
+  }
+
+  .remove-x:hover:not(:disabled),
+  .remove-x:focus-visible {
+    color: #fff;
+    transform: scale(1.08);
+  }
+
+  .remove-x:hover:not(:disabled)::before,
+  .remove-x:focus-visible::before {
+    opacity: 1;
+  }
+
+  .remove-x:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Slow coloured light behind dashboards, so a working screen still feels alive. */
+  .aurora {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .aurora::before,
+  .aurora::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inline-size: 42rem;
+    block-size: 42rem;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.16;
+    pointer-events: none;
+    animation: drift 26s ease-in-out infinite alternate;
+  }
+
+  .aurora::before {
+    inset-block-start: -14rem;
+    inset-inline-end: -10rem;
+    background: radial-gradient(circle, #cfa64f, transparent 65%);
+  }
+
+  .aurora::after {
+    inset-block-start: 30%;
+    inset-inline-start: -16rem;
+    background: radial-gradient(circle, #8152b8, transparent 65%);
+    animation-duration: 34s;
+    animation-direction: alternate-reverse;
+  }
+
+  :root[data-theme='dark'] .aurora::before,
+  :root[data-theme='dark'] .aurora::after {
+    opacity: 0.22;
+  }
+
+  /* The current page in a side menu: a gold bar on the reading side and a warm wash. */
+  .nav-item[aria-current='page'] {
+    background: linear-gradient(
+      calc(var(--dir) * 90deg),
+      color-mix(in srgb, var(--gold) 26%, transparent),
+      transparent
+    );
+    box-shadow: inset calc(var(--dir) * 3px) 0 0 var(--gold);
+  }
+
+  /* Names of icon-only menu items, shown beside the icon on hover or keyboard focus. */
+  .rail-tip {
+    position: absolute;
+    inset-inline-start: calc(100% + 0.75rem);
+    inset-block-start: 50%;
+    z-index: 60;
+    padding: 0.25rem 0.625rem;
+    border-radius: 8px;
+    white-space: nowrap;
+    background: var(--band);
+    color: var(--on-band);
+    font-size: var(--size-small);
+    opacity: 0;
+    transform: translate(calc(var(--dir) * -4px), -50%);
+    transition:
+      opacity 150ms linear,
+      transform 200ms var(--ease-jewel);
+    pointer-events: none;
+  }
+
+  .group:hover > .rail-tip,
+  .group:focus-visible > .rail-tip {
+    opacity: 1;
+    transform: translate(0, -50%);
   }
 
   /* A translucent gold wash that fades in behind any link, tab or menu item. */
@@ -646,6 +842,12 @@
   }
 }
 
+@keyframes drift {
+  to {
+    transform: translate(calc(var(--dir) * -6rem), 5rem) scale(1.15);
+  }
+}
+
 @keyframes rise {
   from {
     opacity: 0;
@@ -718,5 +920,9 @@
 
   .case-sheen::after {
     display: none;
+  }
+
+  .case-sheen:hover .gem-chip {
+    transform: none;
   }
 }

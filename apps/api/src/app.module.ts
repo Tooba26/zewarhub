@@ -2,10 +2,12 @@ import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { StandardSchemaValidationPipe } from '@nestjs/common';
 import { AdminModule } from './modules/admin/admin.module.js';
+import { DocumentsModule } from './modules/documents/documents.module.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
 import { StoresModule } from './modules/stores/stores.module.js';
 import { SystemModule } from './modules/system/system.module.js';
 import { AuthModule } from './platform/auth/auth.module.js';
+import { TenancyModule } from './platform/tenancy/tenancy.module.js';
 import { DenyByDefaultGuard } from './platform/auth/deny-by-default.guard.js';
 import { ConfigModule } from './platform/config/config.module.js';
 import { DatabaseModule } from './platform/database/database.module.js';
@@ -20,11 +22,13 @@ import { OutboxModule } from './platform/outbox/outbox.module.js';
     LoggingModule,
     DatabaseModule,
     OutboxModule,
+    TenancyModule,
     AuthModule,
     HealthModule,
     SystemModule,
     IdentityModule,
     StoresModule,
+    DocumentsModule,
     AdminModule,
   ],
   providers: [

@@ -3,6 +3,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { cookies } from 'next/headers';
 import type { ReactNode } from 'react';
+import { CardSpotlight } from '@/components/motion/effects';
 import { MotionProvider } from '@/components/motion/motion';
 import { directionOf } from '@/i18n/routing';
 import { fontVariables } from '@/lib/fonts';
@@ -53,6 +54,7 @@ export default async function LocaleLayout({ children }: { children: ReactNode }
         </a>
         <NextIntlClientProvider>
           <MotionProvider>{children}</MotionProvider>
+          <CardSpotlight />
         </NextIntlClientProvider>
       </body>
     </html>

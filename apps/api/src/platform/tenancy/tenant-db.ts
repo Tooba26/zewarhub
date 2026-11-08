@@ -6,7 +6,8 @@ import { PrismaService } from '../database/prisma.service.js';
 export type TenantTx = Prisma.TransactionClient;
 
 export interface TenantScope {
-  userId: string;
+  /** Omitted for background jobs, which act for the store rather than for a person. */
+  userId?: string | undefined;
   storeId?: string | undefined;
 }
 
@@ -25,7 +26,7 @@ export class TenantDb {
 
   run<T>(scope: TenantScope, work: (tx: TenantTx) => Promise<T>): Promise<T> {
     return this.prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT set_config('app.user_id', ${scope.userId}, true),
+      await tx.$queryRaw`SELECT set_config('app.user_id', ${scope.userId ?? ''}, true),
                                 set_config('app.store_id', ${scope.storeId ?? ''}, true)`;
       return work(tx);
     });

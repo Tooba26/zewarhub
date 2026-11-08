@@ -1,5 +1,6 @@
 'use client';
 
+import { ClientForm } from '@/components/ui/client-form';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useState, type SyntheticEvent } from 'react';
@@ -39,12 +40,7 @@ export function TwoFactorForm() {
       ) : (
         <FormError code={error} />
       )}
-      <form
-        onSubmit={(event) => {
-          void submit(event);
-        }}
-        className="flex flex-col gap-5"
-      >
+      <ClientForm onSubmit={submit} className="flex flex-col gap-5">
         <TextField
           label={useBackup ? t('backupCode') : t('authenticatorCode')}
           name="code"
@@ -80,7 +76,7 @@ export function TwoFactorForm() {
             {t('verifyAction')}
           </Button>
         </div>
-      </form>
+      </ClientForm>
       <Link href="/sign-in" className="hl link self-start px-2 py-1">
         {t('backToSignIn')}
       </Link>

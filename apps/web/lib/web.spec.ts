@@ -75,3 +75,15 @@ describe('fetchApiStatus', () => {
     await expect(fetchApiStatus(undefined)).resolves.toEqual({ state: 'unavailable' });
   });
 });
+
+describe('content security policy for uploads', () => {
+  it('allows connections to the storage origin only, never a path or any other site', () => {
+    const csp = buildCsp('abc', false, 'http://localhost:58333/some/path');
+    const connect = /connect-src ([^;]+)/.exec(csp)?.[1] ?? '';
+    expect(connect.split(' ')).toEqual(["'self'", 'http://localhost:58333']);
+  });
+
+  it('allows nothing extra when no storage origin is configured', () => {
+    expect(/connect-src ([^;]+)/.exec(buildCsp('abc', false))?.[1]).toBe("'self'");
+  });
+});
