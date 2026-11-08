@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, Post, Query, Req } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, Query, Req } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   createUploadSchema,
@@ -70,6 +70,18 @@ export class DocumentsController {
     @Param('fileId', { schema: uuidParam }) fileId: string,
   ): Promise<FileSummary> {
     return this.documents.get(principal, access, fileId);
+  }
+
+  @RequirePermission('documents.manage')
+  @Delete(':fileId')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Remove a document. Its stored copy is deleted.' })
+  async remove(
+    @CurrentPrincipal() principal: Principal,
+    @CurrentStore() access: StoreAccess,
+    @Param('fileId', { schema: uuidParam }) fileId: string,
+  ): Promise<void> {
+    await this.documents.remove(principal, access, fileId);
   }
 
   @RequirePermission('documents.read')

@@ -526,6 +526,9 @@
     "checkingNote": "Every file is checked for malware before anyone can open it.",
     "download": "Download",
     "downloadName": "Download {name}",
-    "sizeKb": "{size} KB"
+    "sizeKb": "{size} KB",
+    "removeName": "Remove {name}",
+    "removeConfirm": "Remove this document? Its stored copy is deleted.",
+    "removeKeep": "Keep"
   }
 }

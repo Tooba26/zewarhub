@@ -51,6 +51,26 @@ test.describe('verification documents', () => {
     expect(violations.map((v) => v.id)).toEqual([]);
   });
 
+  test('a document can be removed with the small red cross, after confirming', async ({ page }) => {
+    await ownerWithStore(page, 'docs-remove');
+    await choose(page, 'old-bill.pdf', 'application/pdf', PDF);
+    const card = page.getByRole('listitem').filter({ hasText: 'old-bill.pdf' });
+    await expect(card.getByText('Ready', { exact: true })).toBeVisible({ timeout: 30_000 });
+
+    const cross = card.getByRole('button', { name: 'Remove old-bill.pdf' });
+    await expect(cross).toBeVisible();
+    await cross.click();
+    // Nothing is removed until the person confirms; "Keep" backs out.
+    await card.getByRole('button', { name: 'Keep' }).click();
+    await expect(card).toBeVisible();
+
+    await cross.click();
+    await card.getByRole('button', { name: 'Remove', exact: true }).click();
+    await expect(page.getByRole('listitem').filter({ hasText: 'old-bill.pdf' })).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByText('old-bill.pdf')).toHaveCount(0);
+  });
+
   test('the EICAR test file is rejected as malware and cannot be downloaded', async ({ page }) => {
     await ownerWithStore(page, 'docs-eicar');
     await choose(page, 'invoice.pdf', 'application/pdf', EICAR);

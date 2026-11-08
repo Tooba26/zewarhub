@@ -202,6 +202,35 @@ describe('private documents', () => {
     expect(anonymous.status).toBe(403);
   });
 
+  it('removes a document: it leaves the list, its link stops, and storage no longer has it', async () => {
+    const file = await upload(PDF, 'application/pdf', 'old-bill.pdf');
+    const link = await as(owner).post(`/v1/stores/${storeId}/files/${file.id}/link`).expect(200);
+    const { url } = link.body as { url: string };
+
+    await request(app.getHttpServer())
+      .delete(`/v1/stores/${storeId}/files/${file.id}`)
+      .set('origin', ORIGIN)
+      .set('Cookie', owner.cookies)
+      .expect(204);
+
+    const list = await as(owner).get(`/v1/stores/${storeId}/files`).expect(200);
+    expect((list.body as FileSummary[]).map((item) => item.id)).not.toContain(file.id);
+    await as(owner).post(`/v1/stores/${storeId}/files/${file.id}/link`).expect(404);
+    // Even a link issued before removal no longer finds anything.
+    expect((await fetch(url)).status).toBe(404);
+
+    const { rows } = await db.query<{ action: string }>(
+      `SELECT action FROM audit_logs WHERE metadata->>'fileId' = $1`,
+      [file.id],
+    );
+    expect(rows.map((row) => row.action)).toContain('file.removed');
+    await request(app.getHttpServer())
+      .delete(`/v1/stores/${storeId}/files/${file.id}`)
+      .set('origin', ORIGIN)
+      .set('Cookie', owner.cookies)
+      .expect(404);
+  });
+
   it('refuses another store, and team members without document access', async () => {
     const file = await upload(PDF, 'application/pdf');
     const outsider = await createUser(app, db, 'docs-outsider');
@@ -216,6 +245,16 @@ describe('private documents', () => {
     );
     await as(manager).get(`/v1/stores/${storeId}/files`).expect(403);
     await as(manager).post(`/v1/stores/${storeId}/files/${file.id}/link`).expect(403);
+    await request(app.getHttpServer())
+      .delete(`/v1/stores/${storeId}/files/${file.id}`)
+      .set('origin', ORIGIN)
+      .set('Cookie', manager.cookies)
+      .expect(403);
+    await request(app.getHttpServer())
+      .delete(`/v1/stores/${storeId}/files/${file.id}`)
+      .set('origin', ORIGIN)
+      .set('Cookie', outsider.cookies)
+      .expect(404);
   });
 });
 

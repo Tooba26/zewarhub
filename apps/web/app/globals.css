@@ -419,6 +419,49 @@
     transition: transform 450ms var(--ease-jewel);
   }
 
+  /* A small red cross for removing something: a soft disc that fills with red on hover. */
+  .remove-x {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: 999px;
+    color: var(--danger);
+    background: color-mix(in srgb, var(--danger) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
+    cursor: pointer;
+    isolation: isolate;
+    transition: transform 200ms var(--ease-jewel);
+  }
+
+  .remove-x::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    background: #b42339;
+    opacity: 0;
+    transition: opacity 150ms linear;
+  }
+
+  .remove-x:hover:not(:disabled),
+  .remove-x:focus-visible {
+    color: #fff;
+    transform: scale(1.08);
+  }
+
+  .remove-x:hover:not(:disabled)::before,
+  .remove-x:focus-visible::before {
+    opacity: 1;
+  }
+
+  .remove-x:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
   /* Slow coloured light behind dashboards, so a working screen still feels alive. */
   .aurora {
     position: relative;

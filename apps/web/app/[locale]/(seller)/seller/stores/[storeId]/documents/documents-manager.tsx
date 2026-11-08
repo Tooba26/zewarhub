@@ -14,6 +14,7 @@ import {
   LoaderCircle,
   ShieldCheck,
   UploadCloud,
+  X,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState, type DragEvent } from 'react';
@@ -71,6 +72,8 @@ export function DocumentsManager({
   const [dragging, setDragging] = useState(false);
   const [progress, setProgress] = useState<{ name: string; share: number } | null>(null);
   const [problem, setProblem] = useState<'wrongType' | 'tooLarge' | 'uploadFailed' | null>(null);
+  const removal = useApiAction();
+  const [confirming, setConfirming] = useState<string | null>(null);
 
   // While anything is being checked, refresh until it settles.
   const checking = files.some((file) => file.status === 'SCANNING');
@@ -115,6 +118,15 @@ export function DocumentsManager({
       setProgress(null);
       if (input.current) input.current.value = '';
     }
+  }
+
+  async function remove(file: FileSummary) {
+    const done = await removal.run(async () => {
+      await apiRequest(`/v1/stores/${storeId}/files/${file.id}`, { method: 'DELETE' });
+      return true;
+    });
+    setConfirming(null);
+    if (done) router.refresh();
   }
 
   async function download(file: FileSummary) {
@@ -183,7 +195,7 @@ export function DocumentsManager({
       ) : null}
 
       {problem ? <Alert tone="danger" title={t(problem)} /> : null}
-      <FormError code={link.error} />
+      <FormError code={link.error ?? removal.error} />
 
       <p className="t-small text-muted flex items-center gap-2">
         <ShieldCheck aria-hidden className="text-success size-4" />
@@ -206,7 +218,21 @@ export function DocumentsManager({
                 }
                 className="flex h-full flex-col gap-3"
               >
-                <div className="flex items-start gap-3">
+                {canUpload ? (
+                  <button
+                    type="button"
+                    aria-label={t('removeName', { name: file.fileName })}
+                    title={t('remove')}
+                    disabled={!hydrated || removal.pending}
+                    onClick={() => {
+                      setConfirming(file.id);
+                    }}
+                    className="remove-x absolute end-3 top-3 z-10"
+                  >
+                    <X aria-hidden className="size-4" />
+                  </button>
+                ) : null}
+                <div className="flex items-start gap-3 pe-8">
                   <GemChip icon={FileText} />
                   <div className="min-w-0 flex-1">
                     <p className="font-medium break-words">{file.fileName}</p>
@@ -257,6 +283,36 @@ export function DocumentsManager({
                     </Button>
                   ) : null}
                 </div>
+                {confirming === file.id ? (
+                  <div
+                    role="group"
+                    aria-label={t('removeConfirm')}
+                    className="bg-danger-soft flex flex-wrap items-center justify-between gap-2 rounded-xl p-3"
+                  >
+                    <p className="t-small text-danger font-medium">{t('removeConfirm')}</p>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setConfirming(null);
+                        }}
+                      >
+                        {t('removeKeep')}
+                      </Button>
+                      <Button
+                        variant="danger"
+                        size="sm"
+                        loading={removal.pending}
+                        onClick={() => {
+                          void remove(file);
+                        }}
+                      >
+                        {t('remove')}
+                      </Button>
+                    </div>
+                  </div>
+                ) : null}
                 {file.status === 'REJECTED' && file.rejectReason ? (
                   <p className="t-small text-danger">{t(`rejectReasons.${file.rejectReason}`)}</p>
                 ) : null}

@@ -526,6 +526,9 @@
     "checkingNote": "ہر فائل کھولے جانے سے پہلے نقصان دہ پروگراموں کے لیے جانچی جاتی ہے۔",
     "download": "ڈاؤن لوڈ",
     "downloadName": "{name} ڈاؤن لوڈ کریں",
-    "sizeKb": "{size} کے بی"
+    "sizeKb": "{size} کے بی",
+    "removeName": "{name} ہٹائیں",
+    "removeConfirm": "یہ دستاویز ہٹانی ہے؟ اس کی محفوظ کاپی حذف ہو جائے گی۔",
+    "removeKeep": "رکھیں"
   }
 }

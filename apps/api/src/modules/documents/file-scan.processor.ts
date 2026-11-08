@@ -43,6 +43,11 @@ export class FileScanProcessor extends WorkerHost {
     const file = await this.tenantDb.run({ storeId }, (tx) =>
       tx.storedFile.findFirst({ where: { id: fileId, storeId } }),
     );
+    // Removed by the store while waiting: drop the upload without checking it.
+    if (file?.deletedAt) {
+      await this.storage.remove('quarantine', quarantineKey(storeId, fileId));
+      return { outcome: 'removed' };
+    }
     // Already decided, perhaps by an earlier delivery of this job.
     if (!file || file.status !== 'SCANNING') return { outcome: 'skipped' };
 
@@ -87,9 +92,10 @@ export class FileScanProcessor extends WorkerHost {
 
     const target = documentKey(storeId, fileId);
     await this.storage.write('private', target, content, detected);
-    await this.tenantDb.run({ storeId }, (tx) =>
-      tx.storedFile.update({
-        where: { id: fileId },
+    const { count } = await this.tenantDb.run({ storeId }, (tx) =>
+      tx.storedFile.updateMany({
+        // Only if the store has not removed it in the meantime.
+        where: { id: fileId, deletedAt: null },
         data: {
           status: 'CLEAN',
           detectedType: detected,
@@ -101,6 +107,10 @@ export class FileScanProcessor extends WorkerHost {
       }),
     );
     await this.storage.remove('quarantine', source);
+    if (count === 0) {
+      await this.storage.remove('private', target);
+      return { outcome: 'removed' };
+    }
     this.logger.log({ fileId, storeId }, 'Upload passed checks');
     return { outcome: 'clean' };
   }

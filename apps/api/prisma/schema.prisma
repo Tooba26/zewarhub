@@ -263,6 +263,8 @@ model StoredFile {
   storageKey   String?     @map("storage_key")
   createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
   scannedAt    DateTime?   @map("scanned_at") @db.Timestamptz(6)
+  /// Removed by the store. The record stays for the audit trail; the stored bytes are deleted.
+  deletedAt    DateTime?   @map("deleted_at") @db.Timestamptz(6)
 
   store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
 

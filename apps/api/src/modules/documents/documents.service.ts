@@ -96,7 +96,7 @@ export class DocumentsService {
     const size = await this.storage.size('quarantine', quarantineKey(access.storeId, fileId));
     return this.tenantDb.run({ userId: principal.userId, storeId: access.storeId }, async (tx) => {
       const file = await tx.storedFile.findFirst({
-        where: { id: fileId, storeId: access.storeId },
+        where: { id: fileId, storeId: access.storeId, deletedAt: null },
       });
       if (!file) throw new AppException('NOT_FOUND', 404, 'Not found');
       if (file.status !== 'AWAITING_UPLOAD') return summary(file);
@@ -135,7 +135,7 @@ export class DocumentsService {
       { userId: principal.userId, storeId: access.storeId },
       (tx) =>
         tx.storedFile.findMany({
-          where: { storeId: access.storeId, status: { not: 'AWAITING_UPLOAD' } },
+          where: { storeId: access.storeId, status: { not: 'AWAITING_UPLOAD' }, deletedAt: null },
           orderBy: { createdAt: 'desc' },
           take: 100,
         }),
@@ -146,10 +146,44 @@ export class DocumentsService {
   async get(principal: Principal, access: StoreAccess, fileId: string): Promise<FileSummary> {
     const row = await this.tenantDb.run(
       { userId: principal.userId, storeId: access.storeId },
-      (tx) => tx.storedFile.findFirst({ where: { id: fileId, storeId: access.storeId } }),
+      (tx) =>
+        tx.storedFile.findFirst({
+          where: { id: fileId, storeId: access.storeId, deletedAt: null },
+        }),
     );
     if (!row) throw new AppException('NOT_FOUND', 404, 'Not found');
     return summary(row);
+  }
+
+  /**
+   * Removes a document. The stored bytes are deleted; the record is kept, marked as removed, so the
+   * audit trail and access log still make sense.
+   */
+  async remove(principal: Principal, access: StoreAccess, fileId: string): Promise<void> {
+    const file = await this.tenantDb.run(
+      { userId: principal.userId, storeId: access.storeId },
+      async (tx) => {
+        const found = await tx.storedFile.findFirst({
+          where: { id: fileId, storeId: access.storeId, deletedAt: null },
+        });
+        if (!found) throw new AppException('NOT_FOUND', 404, 'Not found');
+        await tx.storedFile.update({ where: { id: fileId }, data: { deletedAt: new Date() } });
+        await this.audit.record(
+          {
+            action: 'file.removed',
+            outcome: 'success',
+            actorUserId: principal.userId,
+            metadata: { storeId: access.storeId, fileId, status: found.status },
+          },
+          tx,
+        );
+        return found;
+      },
+    );
+    // After the record is marked, so a failure here never leaves a readable file behind a removed
+    // record. A leftover object is unreachable, because links need a record that is not removed.
+    await this.storage.remove('quarantine', quarantineKey(access.storeId, fileId));
+    if (file.storageKey) await this.storage.remove('private', file.storageKey);
   }
 
   /** A link valid for a minute or so, recorded in the access log in the same transaction. */
@@ -161,7 +195,7 @@ export class DocumentsService {
   ): Promise<DownloadLink> {
     return this.tenantDb.run({ userId: principal.userId, storeId: access.storeId }, async (tx) => {
       const file = await tx.storedFile.findFirst({
-        where: { id: fileId, storeId: access.storeId },
+        where: { id: fileId, storeId: access.storeId, deletedAt: null },
       });
       return this.issueLink(tx, file, principal.userId, 'owner', ipAddress);
     });
@@ -179,7 +213,9 @@ export class DocumentsService {
     return this.tenantDb.platform(
       { userId: principal.userId, reason: `document.view: ${reason}`, requestId },
       async (tx) => {
-        const file = await tx.storedFile.findFirst({ where: { id: fileId, storeId } });
+        const file = await tx.storedFile.findFirst({
+          where: { id: fileId, storeId, deletedAt: null },
+        });
         return this.issueLink(tx, file, principal.userId, `staff: ${reason}`, ipAddress);
       },
     );

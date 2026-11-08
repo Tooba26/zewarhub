@@ -58,6 +58,7 @@ What works today, updated at the end of each milestone.
 | Files stay pending when the scanner is down                | Working                 | Integration test                                                                            |
 | Private storage, 60-second attachment-only links           | Working                 | Integration test, including expiry; browser download test                                   |
 | Document access log, append-only                           | Working                 | Integration test                                                                            |
+| Removing a document (red cross, with confirmation)         | Working                 | Integration and browser tests                                                               |
 | Staff view of documents with a required reason             | Working                 | API only. The staff web interface arrives in M4                                             |
 | Storage closed to unsigned requests                        | Working                 | Integration test                                                                            |
 | Cleanup of abandoned uploads                               | **Pending**             | See ADR 0005                                                                                |
@@ -67,16 +68,16 @@ What works today, updated at the end of each milestone.
 
 ## Later milestones
 
-| Milestone | Feature area                                                        | Status                 |
-| --------- | ------------------------------------------------------------------- | ---------------------- |
-| M1        | Design system, English and Urdu shell, design preview pages         | Approved 2026-11-08    |
-| M2        | Accounts, 2FA, roles, row-level security, audit                     | Approved 2026-11-08    |
-| M3        | Uploads and private documents                                       | Built, awaiting review |
-| M4        | Store application and admin review                                  | Pending                |
-| M5        | Screening, risk scoring, reports, suspensions, appeals              | Pending                |
-| M6        | Catalog for all three product types                                 | Pending                |
-| M7        | Media pipeline, AI disclosure, CSV import                           | Pending                |
-| M8        | Order model, analytics, exports                                     | Pending                |
-| M9        | AI assistant and content suggestions                                | Pending                |
-| M10       | Public store and product pages, trust score, enquiries, metal rates | Pending                |
-| M11       | Hardening, restore drill, release rehearsal                         | Pending                |
+| Milestone | Feature area                                                        | Status              |
+| --------- | ------------------------------------------------------------------- | ------------------- |
+| M1        | Design system, English and Urdu shell, design preview pages         | Approved 2026-11-08 |
+| M2        | Accounts, 2FA, roles, row-level security, audit                     | Approved 2026-11-08 |
+| M3        | Uploads and private documents                                       | Approved 2026-11-09 |
+| M4        | Store application and admin review                                  | Pending             |
+| M5        | Screening, risk scoring, reports, suspensions, appeals              | Pending             |
+| M6        | Catalog for all three product types                                 | Pending             |
+| M7        | Media pipeline, AI disclosure, CSV import                           | Pending             |
+| M8        | Order model, analytics, exports                                     | Pending             |
+| M9        | AI assistant and content suggestions                                | Pending             |
+| M10       | Public store and product pages, trust score, enquiries, metal rates | Pending             |
+| M11       | Hardening, restore drill, release rehearsal                         | Pending             |
