@@ -38,6 +38,8 @@ Prove that the background job pipeline works. This sends a job through the datab
 pnpm job:ping
 ```
 
+Create an account at <http://localhost:3000/en/sign-up>. Confirmation emails, and text messages in development, appear in Mailpit.
+
 Stop everything with `pnpm stack:down`. To also delete the local data, run `docker compose down -v`.
 
 ## Developing on your machine
@@ -55,15 +57,17 @@ Run `docker compose stop web api worker` first if the full stack is up, as it us
 
 ## Commands
 
-| Command                 | Purpose                                                                                                                   |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm verify`           | Formatting, lint, type checks, unit tests and builds                                                                      |
-| `pnpm test`             | Unit tests                                                                                                                |
-| `pnpm test:integration` | Integration tests in throwaway PostgreSQL and Valkey containers                                                           |
-| `pnpm test:e2e`         | Browser tests against the running Compose stack. First run `pnpm --filter @zewarhub/e2e exec playwright install chromium` |
-| `pnpm db:migrate`       | Create and apply a migration in development                                                                               |
-| `pnpm db:deploy`        | Apply existing migrations                                                                                                 |
-| `pnpm openapi:export`   | Regenerate `docs/api/openapi.json`                                                                                        |
+| Command                                                    | Purpose                                                                                                                   |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm verify`                                              | Formatting, lint, type checks, unit tests and builds                                                                      |
+| `pnpm test`                                                | Unit tests                                                                                                                |
+| `pnpm test:integration`                                    | Integration tests in throwaway PostgreSQL and Valkey containers                                                           |
+| `pnpm test:e2e`                                            | Browser tests against the running Compose stack. First run `pnpm --filter @zewarhub/e2e exec playwright install chromium` |
+| `pnpm stack:up:e2e`                                        | The stack for browser tests, with sign-in rate limits off. The API integration tests cover the limits                     |
+| `pnpm --filter @zewarhub/api platform-role <email> <ROLE>` | Give a user a platform role: `REVIEWER`, `ADMIN` or `NONE`                                                                |
+| `pnpm db:migrate`                                          | Create and apply a migration in development                                                                               |
+| `pnpm db:deploy`                                           | Apply existing migrations                                                                                                 |
+| `pnpm openapi:export`                                      | Regenerate `docs/api/openapi.json`                                                                                        |
 
 ## Repository layout
 

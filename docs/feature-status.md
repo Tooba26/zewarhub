@@ -24,20 +24,42 @@ What works today, updated at the end of each milestone.
 | Non-owner application database role                      | Working                          | Integration test                                                                                          |
 | CI pipeline                                              | **Not yet run on GitHub**        | No remote exists. Locally: all check commands, secret scan and workflow lint pass                         |
 | Web, API, worker and migrate images                      | Working                          | Rebuilt together; stack healthy, job ping and 8 browser tests pass; migrations apply to an empty database |
-| `/api` errors when the API is down                       | **Known gap**                    | Next returns a plain-text 500, not a problem document. To be handled in the M2 API client                 |
+| `/api` errors when the API is down                       | Working                          | Fixed in M2: the web API client turns any non-JSON failure into a "service unavailable" problem           |
+
+## Identity and access (M2)
+
+| Feature                                                          | Status                                     | Evidence                                                                                                                                                         |
+| ---------------------------------------------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sign-up with email verification                                  | Working                                    | Integration tests; browser test reads the link from Mailpit                                                                                                      |
+| Sign-in, sign-out, sessions checked on every request             | Working                                    | Integration and browser tests                                                                                                                                    |
+| Password reset by email, other sessions ended                    | Working                                    | Integration and browser tests                                                                                                                                    |
+| argon2id password hashing                                        | Working                                    | Integration test checks the stored hash                                                                                                                          |
+| Breached-password check                                          | **Verified with mock**                     | Development and tests use an offline list. The real Have I Been Pwned check is unit-tested against a fake service. It needs no key, but has not been called live |
+| Two-step verification (TOTP and backup codes), encrypted secrets | Working                                    | Integration and browser tests, including the sign-in challenge                                                                                                   |
+| Phone verification by text code                                  | **Verified with mock**                     | Texts go to Mailpit. No SMS provider exists yet, and one needs an account and API key                                                                            |
+| Rate limits per IP and per account, in Valkey                    | Working                                    | Integration tests, including a forged client address                                                                                                             |
+| Cross-site request protection, including sign-in                 | Working                                    | Integration test                                                                                                                                                 |
+| Emails in English and Urdu                                       | Working                                    | Integration test reads the delivered mail                                                                                                                        |
+| Audit log, append-only for the application                       | Working                                    | Integration test: the app role cannot update or delete                                                                                                           |
+| Stores, role presets and permissions                             | Working                                    | Integration and browser tests                                                                                                                                    |
+| Staff invitations                                                | Working                                    | Integration and browser tests, two accounts                                                                                                                      |
+| Row-level security and cross-tenant protection                   | Working                                    | Every store route tested automatically; database-level proofs (ADR 0004)                                                                                         |
+| Platform staff path, two-step verification required              | Working                                    | Integration test. There is no staff web interface until M4                                                                                                       |
+| First admin by command line                                      | Working, not run against a real deployment | \`grant-platform-role\` script. No automated test calls the script itself                                                                                        |
+| Log redaction of credentials                                     | Working                                    | Unit test                                                                                                                                                        |
 
 ## Later milestones
 
-| Milestone | Feature area                                                        | Status              |
-| --------- | ------------------------------------------------------------------- | ------------------- |
-| M1        | Design system, English and Urdu shell, design preview pages         | Approved 2026-11-08 |
-| M2        | Accounts, 2FA, roles, row-level security, audit                     | Pending             |
-| M3        | Uploads and private documents                                       | Pending             |
-| M4        | Store application and admin review                                  | Pending             |
-| M5        | Screening, risk scoring, reports, suspensions, appeals              | Pending             |
-| M6        | Catalog for all three product types                                 | Pending             |
-| M7        | Media pipeline, AI disclosure, CSV import                           | Pending             |
-| M8        | Order model, analytics, exports                                     | Pending             |
-| M9        | AI assistant and content suggestions                                | Pending             |
-| M10       | Public store and product pages, trust score, enquiries, metal rates | Pending             |
-| M11       | Hardening, restore drill, release rehearsal                         | Pending             |
+| Milestone | Feature area                                                        | Status                 |
+| --------- | ------------------------------------------------------------------- | ---------------------- |
+| M1        | Design system, English and Urdu shell, design preview pages         | Approved 2026-11-08    |
+| M2        | Accounts, 2FA, roles, row-level security, audit                     | Built, awaiting review |
+| M3        | Uploads and private documents                                       | Pending                |
+| M4        | Store application and admin review                                  | Pending                |
+| M5        | Screening, risk scoring, reports, suspensions, appeals              | Pending                |
+| M6        | Catalog for all three product types                                 | Pending                |
+| M7        | Media pipeline, AI disclosure, CSV import                           | Pending                |
+| M8        | Order model, analytics, exports                                     | Pending                |
+| M9        | AI assistant and content suggestions                                | Pending                |
+| M10       | Public store and product pages, trust score, enquiries, metal rates | Pending                |
+| M11       | Hardening, restore drill, release rehearsal                         | Pending                |

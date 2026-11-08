@@ -73,7 +73,9 @@ Liveness deliberately ignores dependencies, as restarting the app can't fix a da
 
 ## Access rule
 
-Every API route must use `@Public()` or, from M2, `@RequirePermission()`. Otherwise it returns 401. `test/route-access.int.spec.ts` also compares all public routes against a reviewed list, so making a route public is always a visible change.
+Every API route declares one of `@Public()`, `@Authenticated()`, `@RequirePermission()` or `@RequirePlatformRole()`. Otherwise it returns 401, and `test/route-access.int.spec.ts` fails. That test also compares all public routes against a reviewed list, so making a route public is always a visible change.
+
+Store data has three independent layers of isolation: the route guard, `TenantDb` scoping, and PostgreSQL row-level security. See [ADR 0004](adr/0004-m2-tenant-isolation.md). Authentication uses Better Auth with our own tables. See [ADR 0003](adr/0003-m2-better-auth-spike.md).
 
 ## Errors
 
