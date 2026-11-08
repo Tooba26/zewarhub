@@ -12,6 +12,10 @@ import { consumeRateLimit, valkeyRateLimitStorage } from './rate-limit-storage.j
 
 export const AUTH_BASE_PATH = '/v1/auth';
 
+const LOCALES = new Set(['en', 'ur']);
+const localeOf = (user: unknown) =>
+  (user as { locale?: unknown }).locale === 'ur' ? ('ur' as const) : ('en' as const);
+
 /**
  * Set by the API from Express's `req.ip`, which honours `TRUST_PROXY_HOPS`. Any copy sent by the
  * client is overwritten first, so this header cannot be spoofed to dodge rate limits.
@@ -79,10 +83,12 @@ export function createAuth({ env, prisma, valkey, audit, outbox }: AuthDependenc
         verify: ({ hash: stored, password }) => verify(stored, password),
       },
       sendResetPassword: async ({ user, token }) => {
+        const locale = localeOf(user);
         await outbox.enqueue(prisma, 'auth.reset-password', {
           to: user.email,
           name: user.name,
-          url: webLink(env, '/reset-password', token),
+          locale,
+          url: webLink(env, `/${locale}/reset-password`, token),
         });
       },
     },
@@ -92,10 +98,12 @@ export function createAuth({ env, prisma, valkey, audit, outbox }: AuthDependenc
       autoSignInAfterVerification: false,
       expiresIn: 24 * 60 * 60,
       sendVerificationEmail: async ({ user, token }) => {
+        const locale = localeOf(user);
         await outbox.enqueue(prisma, 'auth.verify-email', {
           to: user.email,
           name: user.name,
-          url: webLink(env, '/verify-email', token),
+          locale,
+          url: webLink(env, `/${locale}/verify-email`, token),
         });
       },
     },
@@ -104,6 +112,7 @@ export function createAuth({ env, prisma, valkey, audit, outbox }: AuthDependenc
       additionalFields: {
         // Never accepted from the client. Only an admin action can change it.
         platformRole: { type: 'string', required: false, input: false, defaultValue: 'NONE' },
+        locale: { type: 'string', required: false, input: true, defaultValue: 'en' },
       },
     },
 
@@ -139,6 +148,13 @@ export function createAuth({ env, prisma, valkey, audit, outbox }: AuthDependenc
 
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
+        if (ctx.path === '/sign-up/email') {
+          const locale = (ctx.body as { locale?: unknown } | undefined)?.locale;
+          if (locale !== undefined && (typeof locale !== 'string' || !LOCALES.has(locale))) {
+            throw new APIError('BAD_REQUEST', { message: 'locale must be "en" or "ur"' });
+          }
+          return;
+        }
         if (ctx.path !== '/sign-in/email' || env.AUTH_RATE_LIMIT === 'off') return;
         const raw = (ctx.body as { email?: unknown } | undefined)?.email;
         const email = typeof raw === 'string' ? raw.trim().toLowerCase() : '';

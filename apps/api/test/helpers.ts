@@ -15,6 +15,7 @@ export function useTestEnv(overrides: Record<string, string> = {}) {
     OUTBOX_POLL_INTERVAL_MS: '50',
     BETTER_AUTH_SECRET: 'test_only_auth_secret_0123456789abcdefghij',
     WEB_ORIGIN: 'http://localhost:3000',
+    SMTP_URL: inject('smtpUrl'),
     ...overrides,
   };
   Object.assign(process.env, values);

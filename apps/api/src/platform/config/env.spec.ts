@@ -6,6 +6,7 @@ const valid = {
   VALKEY_URL: 'redis://localhost:6379',
   BETTER_AUTH_SECRET: 'test_only_secret_that_is_long_enough_123',
   WEB_ORIGIN: 'http://localhost:3000',
+  SMTP_URL: 'smtp://localhost:1025',
 };
 
 describe('parseEnv', () => {

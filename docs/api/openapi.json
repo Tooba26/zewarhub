@@ -1511,6 +1511,10 @@
                   "rememberMe": {
                     "type": "boolean",
                     "description": "If this is false, the session will not be remembered. Default is `true`."
+                  },
+                  "locale": {
+                    "type": "string",
+                    "default": "en"
                   }
                 },
                 "required": [
@@ -3126,6 +3130,10 @@
                     "type": "string",
                     "description": "The image of the user",
                     "nullable": true
+                  },
+                  "locale": {
+                    "type": "string",
+                    "default": "en"
                   }
                 }
               }
@@ -7429,6 +7437,10 @@
             "type": "string",
             "default": "NONE",
             "readOnly": true
+          },
+          "locale": {
+            "type": "string",
+            "default": "en"
           }
         },
         "required": [

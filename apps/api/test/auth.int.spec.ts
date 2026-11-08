@@ -107,7 +107,7 @@ describe('authentication (Better Auth spike)', () => {
     await signUp(email).expect(200);
     const link = new URL(await latestLink('auth.verify-email', email));
     expect(link.origin).toBe(ORIGIN);
-    expect(link.pathname).toBe('/verify-email');
+    expect(link.pathname).toBe('/en/verify-email');
     expect(link.searchParams.get('token')).toBeTruthy();
   });
 

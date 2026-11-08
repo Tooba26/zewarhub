@@ -30,6 +30,9 @@ const envSchema = z
     BETTER_AUTH_SECRET: z.string().min(32),
     /** The browser-facing origin. Only requests from here may change state, and email links point here. */
     WEB_ORIGIN: z.url(),
+    /** Any SMTP server: Mailpit locally, a mail provider in production. */
+    SMTP_URL: z.url().refine((value) => /^smtps?:\/\//.test(value), 'must be smtp:// or smtps://'),
+    EMAIL_FROM: z.string().min(3).default('ZewarHub <no-reply@zewarhub.local>'),
     /** Off only in tests that need many sign-ins. Never off in production. */
     AUTH_RATE_LIMIT: z.enum(['on', 'off']).default('on'),
   })

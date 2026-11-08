@@ -17,6 +17,7 @@ export type SystemPingPayload = z.infer<typeof systemPingPayloadSchema>;
 export const authEmailPayloadSchema = z.object({
   to: z.email(),
   name: z.string().max(200),
+  locale: z.enum(['en', 'ur']),
   url: z.url(),
 });
 export type AuthEmailPayload = z.infer<typeof authEmailPayloadSchema>;

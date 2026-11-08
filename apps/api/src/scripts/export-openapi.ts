@@ -11,6 +11,7 @@ process.env['DATABASE_URL'] ??= 'postgresql://openapi:openapi@localhost:5432/ope
 process.env['VALKEY_URL'] ??= 'redis://localhost:6379';
 process.env['BETTER_AUTH_SECRET'] ??= 'openapi_export_placeholder_secret_0123456789';
 process.env['WEB_ORIGIN'] ??= 'http://localhost:3000';
+process.env['SMTP_URL'] ??= 'smtp://localhost:1025';
 
 const app = await NestFactory.create(AppModule, { logger: false });
 app.enableVersioning({ type: VersioningType.URI });

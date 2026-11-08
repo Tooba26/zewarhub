@@ -18,6 +18,8 @@ x-server-env: &server-env
   VALKEY_URL: redis://valkey:6379
   BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-dev_only_auth_secret_change_me_0123456789abcdef}
   WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+  SMTP_URL: smtp://mailpit:1025
+  EMAIL_FROM: ${EMAIL_FROM:-ZewarHub <no-reply@zewarhub.local>}
 
 services:
   postgres:
