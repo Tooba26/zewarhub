@@ -427,6 +427,8 @@ test.describe('navigation and hover', () => {
   });
 
   test('sample figures agree between pages', async ({ page }) => {
+    // Figures count up when they appear. Reduced motion shows the final value at once.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/en/design/dashboard');
     const sales = await page.getByText(/^Rs\s/).first().innerText();
     await page.goto('/en/design/dashboard/reports');
@@ -574,5 +576,13 @@ test.describe('cards', () => {
         cards.map((card) => getComputedStyle(card).getPropertyValue('--gem').trim()),
       );
     expect(new Set(gems).size).toBeGreaterThanOrEqual(3);
+  });
+});
+
+test.describe('count-up figures', () => {
+  test('settle on the real value', async ({ page }) => {
+    await page.goto('/en/design/dashboard');
+    const sales = page.getByText(/^Rs\s/).first();
+    await expect(sales).toHaveText('Rs 3,312,000', { timeout: 5000 });
   });
 });

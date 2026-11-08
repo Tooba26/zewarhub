@@ -496,6 +496,36 @@
     "phoneCodeSent": "We sent a 6-digit code to {number}. It expires in 5 minutes.",
     "phoneCode": "Code from the text message",
     "phoneVerify": "Confirm number",
-    "phoneVerified": "Verified"
+    "phoneVerified": "Verified",
+    "documents": "Documents",
+    "storeNav": "Store sections",
+    "documentsTitle": "Verification documents",
+    "documentsLead": "Documents that prove who runs the store, such as a CNIC or business registration. Only owners can see them, and every view is recorded.",
+    "documentsNoAccess": "Only the store owner can see verification documents.",
+    "dropTitle": "Drop a document here, or choose a file",
+    "dropHint": "PDF, JPG, PNG or WebP, up to 10 MB.",
+    "chooseFile": "Choose file",
+    "uploading": "Uploading {name}",
+    "uploadFailed": "The upload did not finish. Check your connection and try again.",
+    "wrongType": "Choose a PDF, JPG, PNG or WebP file.",
+    "tooLarge": "That file is larger than 10 MB.",
+    "documentsEmpty": "No documents yet.",
+    "fileStatus": {
+      "SCANNING": "Checking",
+      "CLEAN": "Ready",
+      "REJECTED": "Rejected",
+      "AWAITING_UPLOAD": "Waiting for upload"
+    },
+    "rejectReasons": {
+      "MALWARE": "It contains malware and was deleted.",
+      "TYPE_MISMATCH": "Its contents do not match its file type.",
+      "UNSUPPORTED_TYPE": "This kind of file is not accepted.",
+      "TOO_LARGE": "It is larger than allowed.",
+      "EMPTY": "The file was empty."
+    },
+    "checkingNote": "Every file is checked for malware before anyone can open it.",
+    "download": "Download",
+    "downloadName": "Download {name}",
+    "sizeKb": "{size} KB"
   }
 }

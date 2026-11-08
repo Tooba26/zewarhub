@@ -1,5 +1,5 @@
 import type { StoreSummary } from '@zewarhub/contracts';
-import { ArrowRight, ShieldAlert, ShieldCheck, Store, Users } from 'lucide-react';
+import { ArrowRight, FileText, ShieldAlert, ShieldCheck, Store, Users } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { JewelArt } from '@/components/brand/brand';
@@ -76,16 +76,27 @@ export default async function SellerHomePage() {
                       </StatusBadge>
                       <span className="t-small text-muted">{t(`roles.${store.role}`)}</span>
                     </div>
-                    <LinkButton
-                      href={`/seller/stores/${store.id}/team`}
-                      variant="secondary"
-                      size="sm"
-                      className="mt-auto self-start"
-                    >
-                      <Users aria-hidden className="size-4" />
-                      {t('team')}
-                      <ArrowRight aria-hidden className="mirror-rtl size-4" />
-                    </LinkButton>
+                    <div className="mt-auto flex flex-wrap gap-2">
+                      <LinkButton
+                        href={`/seller/stores/${store.id}/team`}
+                        variant="secondary"
+                        size="sm"
+                      >
+                        <Users aria-hidden className="size-4" />
+                        {t('team')}
+                      </LinkButton>
+                      {store.role === 'OWNER' ? (
+                        <LinkButton
+                          href={`/seller/stores/${store.id}/documents`}
+                          variant="ghost"
+                          size="sm"
+                        >
+                          <FileText aria-hidden className="size-4" />
+                          {t('documents')}
+                          <ArrowRight aria-hidden className="mirror-rtl size-4" />
+                        </LinkButton>
+                      ) : null}
+                    </div>
                   </div>
                 </Case>
               </li>
