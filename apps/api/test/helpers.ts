@@ -13,6 +13,8 @@ export function useTestEnv(overrides: Record<string, string> = {}) {
     DATABASE_URL: inject('appDatabaseUrl'),
     VALKEY_URL: inject('valkeyUrl'),
     OUTBOX_POLL_INTERVAL_MS: '50',
+    BETTER_AUTH_SECRET: 'test_only_auth_secret_0123456789abcdefghij',
+    WEB_ORIGIN: 'http://localhost:3000',
     ...overrides,
   };
   Object.assign(process.env, values);
@@ -30,7 +32,7 @@ export async function createTestApp(
     controllers: extra.controllers ?? [],
   }).compile();
   const app = moduleRef.createNestApplication<NestExpressApplication>({ logger: false });
-  configureApp(app, env);
+  await configureApp(app, env);
   await app.init();
   return app;
 }

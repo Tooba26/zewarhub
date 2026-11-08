@@ -26,10 +26,23 @@ const envSchema = z
     OUTBOX_POLL_INTERVAL_MS: z.coerce.number().int().min(50).default(1000),
     OUTBOX_BATCH_SIZE: z.coerce.number().int().min(1).max(1000).default(100),
     RELEASE: z.string().min(1).default('dev'),
+    /** Signs sessions and encrypts two-factor secrets. At least 32 random characters. */
+    BETTER_AUTH_SECRET: z.string().min(32),
+    /** The browser-facing origin. Only requests from here may change state, and email links point here. */
+    WEB_ORIGIN: z.url(),
+    /** Off only in tests that need many sign-ins. Never off in production. */
+    AUTH_RATE_LIMIT: z.enum(['on', 'off']).default('on'),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;
-    for (const key of ['DATABASE_URL', 'VALKEY_URL'] as const) {
+    if (env.AUTH_RATE_LIMIT === 'off') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['AUTH_RATE_LIMIT'],
+        message: 'must be on in production',
+      });
+    }
+    for (const key of ['DATABASE_URL', 'VALKEY_URL', 'BETTER_AUTH_SECRET'] as const) {
       if (env[key].includes(DEV_SECRET_MARKER)) {
         ctx.addIssue({
           code: 'custom',

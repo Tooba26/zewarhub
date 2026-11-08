@@ -14,6 +14,8 @@ const EXPECTED_PUBLIC_ROUTES = new Set([
   'HealthController.live',
   'HealthController.ready',
   'MetaController.get',
+  // Better Auth applies its own session, origin and rate-limit rules to each endpoint.
+  'AuthController.handle',
 ]);
 
 describe('route access declarations', () => {

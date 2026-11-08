@@ -3,6 +3,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { SwaggerModule } from '@nestjs/swagger';
 import type { NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
+import { originCheck } from './platform/auth/origin-check.js';
 import { Env } from './platform/config/env.js';
 import { buildOpenApiDocument, DOCS_PATH } from './platform/openapi/openapi.js';
 
@@ -24,17 +25,19 @@ const docsHelmet = helmet({
 });
 
 /** Everything that must be identical in production and in integration tests. */
-export function configureApp(app: NestExpressApplication, env: Env): void {
+export async function configureApp(app: NestExpressApplication, env: Env): Promise<void> {
   app.disable('x-powered-by');
   app.set('trust proxy', env.TRUST_PROXY_HOPS);
   app.use((req: Request, res: Response, next: NextFunction) => {
     const isDocs = env.NODE_ENV !== 'production' && req.path.startsWith(`/${DOCS_PATH}`);
     (isDocs ? docsHelmet : apiHelmet)(req, res, next);
   });
+  app.use(originCheck(env.WEB_ORIGIN));
   app.enableVersioning({ type: VersioningType.URI });
   app.enableShutdownHooks();
 
   if (env.NODE_ENV !== 'production') {
-    SwaggerModule.setup(DOCS_PATH, app as INestApplication, () => buildOpenApiDocument(app));
+    const document = await buildOpenApiDocument(app);
+    SwaggerModule.setup(DOCS_PATH, app as INestApplication, () => document);
   }
 }

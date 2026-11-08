@@ -1,0 +1,61 @@
+import { Global, Inject, Logger, Module, OnModuleDestroy } from '@nestjs/common';
+import { Redis } from 'ioredis';
+import { AuditService } from '../audit/audit.service.js';
+import { APP_ENV } from '../config/config.module.js';
+import type { Env } from '../config/env.js';
+import { PrismaService } from '../database/prisma.service.js';
+import { OutboxService } from '../outbox/outbox.service.js';
+import { parseValkeyUrl } from '../queue/connection.js';
+import { createAuth, type Auth } from './auth.js';
+import { AuthController } from './auth.controller.js';
+import { AUTH } from './auth.tokens.js';
+
+const AUTH_VALKEY = Symbol('AUTH_VALKEY');
+
+class AuthValkeyCloser implements OnModuleDestroy {
+  constructor(@Inject(AUTH_VALKEY) private readonly valkey: Redis) {}
+
+  async onModuleDestroy(): Promise<void> {
+    await this.valkey.quit().catch(() => undefined);
+  }
+}
+
+@Global()
+@Module({
+  controllers: [AuthController],
+  providers: [
+    AuditService,
+    {
+      provide: AUTH_VALKEY,
+      inject: [APP_ENV],
+      useFactory: (env: Env) => {
+        const valkey = new Redis({
+          ...parseValkeyUrl(env.VALKEY_URL),
+          lazyConnect: true,
+          // Rate limits fail closed: with Valkey down, sign-in is refused rather than unlimited.
+          maxRetriesPerRequest: 1,
+          connectTimeout: 2000,
+        });
+        const logger = new Logger('AuthValkey');
+        valkey.on('error', (error: Error) => {
+          logger.warn({ err: error }, 'Valkey connection error');
+        });
+        return valkey;
+      },
+    },
+    AuthValkeyCloser,
+    {
+      provide: AUTH,
+      inject: [APP_ENV, PrismaService, AUTH_VALKEY, AuditService, OutboxService],
+      useFactory: (
+        env: Env,
+        prisma: PrismaService,
+        valkey: Redis,
+        audit: AuditService,
+        outbox: OutboxService,
+      ): Auth => createAuth({ env, prisma, valkey, audit, outbox }),
+    },
+  ],
+  exports: [AUTH, AuditService],
+})
+export class AuthModule {}

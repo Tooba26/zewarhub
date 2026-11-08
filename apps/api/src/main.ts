@@ -11,7 +11,7 @@ const app = await NestFactory.create<NestExpressApplication>(AppModule, { buffer
 app.useLogger(app.get(Logger));
 
 const env = app.get<Env>(APP_ENV);
-configureApp(app, env);
+await configureApp(app, env);
 
 await app.listen(env.API_PORT, '0.0.0.0');
 app.get(Logger).log(`API listening on port ${env.API_PORT}`);

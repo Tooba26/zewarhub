@@ -4,6 +4,8 @@ import { parseEnv } from './env.js';
 const valid = {
   DATABASE_URL: 'postgresql://zewar_app:secret@localhost:5432/zewarhub',
   VALKEY_URL: 'redis://localhost:6379',
+  BETTER_AUTH_SECRET: 'test_only_secret_that_is_long_enough_123',
+  WEB_ORIGIN: 'http://localhost:3000',
 };
 
 describe('parseEnv', () => {
@@ -37,6 +39,7 @@ describe('parseEnv', () => {
     expect(() =>
       parseEnv({
         ...valid,
+        BETTER_AUTH_SECRET: 'a_real_secret_that_is_long_enough_for_production',
         NODE_ENV: 'production',
         DATABASE_URL: 'postgresql://zewar_app:dev_only_pw@db:5432/zewarhub',
       }),
@@ -50,5 +53,28 @@ describe('parseEnv', () => {
         DATABASE_URL: 'postgresql://zewar_app:dev_only_pw@db:5432/zewarhub',
       }),
     ).not.toThrow();
+  });
+
+  it('refuses a placeholder auth secret in production', () => {
+    expect(() =>
+      parseEnv({
+        ...valid,
+        NODE_ENV: 'production',
+        DATABASE_URL: 'postgresql://app:real@db:5432/zewarhub',
+        BETTER_AUTH_SECRET: 'dev_only_secret_that_is_long_enough_12345',
+      }),
+    ).toThrow(/BETTER_AUTH_SECRET/);
+  });
+
+  it('refuses to turn off auth rate limits in production', () => {
+    expect(() =>
+      parseEnv({
+        ...valid,
+        NODE_ENV: 'production',
+        DATABASE_URL: 'postgresql://app:real@db:5432/zewarhub',
+        BETTER_AUTH_SECRET: 'a_real_secret_that_is_long_enough_for_production',
+        AUTH_RATE_LIMIT: 'off',
+      }),
+    ).toThrow(/AUTH_RATE_LIMIT/);
   });
 });

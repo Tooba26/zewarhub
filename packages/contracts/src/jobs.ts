@@ -10,9 +10,22 @@ export const systemPingPayloadSchema = z.object({
 });
 export type SystemPingPayload = z.infer<typeof systemPingPayloadSchema>;
 
+/**
+ * Email that carries a one-time link. The link is built by the API, which knows the web origin, so
+ * the worker only delivers it.
+ */
+export const authEmailPayloadSchema = z.object({
+  to: z.email(),
+  name: z.string().max(200),
+  url: z.url(),
+});
+export type AuthEmailPayload = z.infer<typeof authEmailPayloadSchema>;
+
 /** Every outbox event type, its target queue and its payload schema. */
 export const OUTBOX_EVENTS = {
   'system.ping': { queue: 'system', payload: systemPingPayloadSchema },
+  'auth.verify-email': { queue: 'notifications', payload: authEmailPayloadSchema },
+  'auth.reset-password': { queue: 'notifications', payload: authEmailPayloadSchema },
 } as const satisfies Record<string, { queue: QueueName; payload: z.ZodType }>;
 
 export type OutboxEventType = keyof typeof OUTBOX_EVENTS;
