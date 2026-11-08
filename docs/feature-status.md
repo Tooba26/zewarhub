@@ -8,23 +8,23 @@ What works today, updated at the end of each milestone.
 
 ## Foundation (M0)
 
-| Feature                                                  | Status                           | Evidence                                                                                                  |
-| -------------------------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Monorepo with separately deployable web, API and worker  | Working                          | Separate images run in Compose                                                                            |
-| Local stack: PostgreSQL, Valkey, SeaweedFS, Mailpit      | Working                          | `pnpm stack:up`                                                                                           |
-| ClamAV container                                         | Pending                          | Defined but not exercised until M3                                                                        |
-| Object storage buckets                                   | Working, not yet used by the app | Created by `seaweedfs-init`; the app uses them from M3                                                    |
-| Environment validation, with production guard            | Working                          | Unit tests                                                                                                |
-| Structured logging with secret redaction and request IDs | Working                          | Integration tests for request IDs                                                                         |
-| RFC 9457 errors                                          | Working                          | Unit, integration and browser tests                                                                       |
-| Deny-by-default route access                             | Working                          | Integration tests. Public routes are on a reviewed list                                                   |
-| Versioned API with OpenAPI docs                          | Working                          | Integration tests. Closed in production mode                                                              |
-| Health checks on web, API and worker                     | Working                          | Integration and browser tests; Compose health checks                                                      |
-| Outbox, queue and worker pipeline                        | Working                          | Integration tests and `pnpm job:ping`                                                                     |
-| Non-owner application database role                      | Working                          | Integration test                                                                                          |
-| CI pipeline                                              | **Not yet run on GitHub**        | No remote exists. Locally: all check commands, secret scan and workflow lint pass                         |
-| Web, API, worker and migrate images                      | Working                          | Rebuilt together; stack healthy, job ping and 8 browser tests pass; migrations apply to an empty database |
-| `/api` errors when the API is down                       | Working                          | Fixed in M2: the web API client turns any non-JSON failure into a "service unavailable" problem           |
+| Feature                                                  | Status                    | Evidence                                                                                                  |
+| -------------------------------------------------------- | ------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Monorepo with separately deployable web, API and worker  | Working                   | Separate images run in Compose                                                                            |
+| Local stack: PostgreSQL, Valkey, SeaweedFS, Mailpit      | Working                   | `pnpm stack:up`                                                                                           |
+| ClamAV container                                         | Working                   | Used from M3: `docker compose --profile scan up -d clamav`, and the `test:clamav` suite                   |
+| Object storage buckets                                   | Working                   | Credentials required since M3                                                                             |
+| Environment validation, with production guard            | Working                   | Unit tests                                                                                                |
+| Structured logging with secret redaction and request IDs | Working                   | Integration tests for request IDs                                                                         |
+| RFC 9457 errors                                          | Working                   | Unit, integration and browser tests                                                                       |
+| Deny-by-default route access                             | Working                   | Integration tests. Public routes are on a reviewed list                                                   |
+| Versioned API with OpenAPI docs                          | Working                   | Integration tests. Closed in production mode                                                              |
+| Health checks on web, API and worker                     | Working                   | Integration and browser tests; Compose health checks                                                      |
+| Outbox, queue and worker pipeline                        | Working                   | Integration tests and `pnpm job:ping`                                                                     |
+| Non-owner application database role                      | Working                   | Integration test                                                                                          |
+| CI pipeline                                              | **Not yet run on GitHub** | No remote exists. Locally: all check commands, secret scan and workflow lint pass                         |
+| Web, API, worker and migrate images                      | Working                   | Rebuilt together; stack healthy, job ping and 8 browser tests pass; migrations apply to an empty database |
+| `/api` errors when the API is down                       | Working                   | Fixed in M2: the web API client turns any non-JSON failure into a "service unavailable" problem           |
 
 ## Identity and access (M2)
 
