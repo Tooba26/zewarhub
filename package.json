@@ -29,7 +29,8 @@
     "db:migrate": "pnpm --filter @zewarhub/api db:migrate",
     "db:deploy": "pnpm --filter @zewarhub/api db:deploy",
     "job:ping": "pnpm --filter @zewarhub/api job:ping",
-    "openapi:export": "pnpm --filter @zewarhub/api openapi:export"
+    "openapi:export": "pnpm --filter @zewarhub/api openapi:export",
+    "stack:up:e2e": "docker compose -f compose.yaml -f compose.e2e.yaml up -d --build --wait --wait-timeout 300 postgres valkey seaweedfs mailpit api worker web"
   },
   "devDependencies": {
     "@zewarhub/config": "workspace:*",

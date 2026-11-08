@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 import { SmoothScroll } from '@/components/motion/motion';
 import { PublicNav } from '@/components/shell/public-nav';
 import { SiteFooter, SiteHeader } from '@/components/shell/site';
-import { isDesignGalleryEnabled } from '@/lib/design-gallery';
 import { parseTheme, THEME_COOKIE } from '@/lib/theme';
 
 export default async function PublicLayout({ children }: { children: ReactNode }) {
@@ -12,7 +11,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
     <>
       <SmoothScroll />
       <SiteHeader theme={theme}>
-        <PublicNav showApply={isDesignGalleryEnabled(process.env)} />
+        <PublicNav />
       </SiteHeader>
       {children}
       <SiteFooter />

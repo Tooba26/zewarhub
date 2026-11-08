@@ -11,7 +11,7 @@ const links = [
   { href: '/how-it-works', key: 'navReview' },
 ] as const;
 
-export function PublicNav({ showApply }: { showApply: boolean }) {
+export function PublicNav() {
   const t = useTranslations('public');
   const common = useTranslations('common');
   const pathname = usePathname();
@@ -31,11 +31,12 @@ export function PublicNav({ showApply }: { showApply: boolean }) {
             {t(key)}
           </Link>
         ))}
-        {showApply ? (
-          <LinkButton href="/design/register" size="sm" className="ms-2">
-            {t('navApply')}
-          </LinkButton>
-        ) : null}
+        <Link href="/sign-in" className="hl control-text inline-flex min-h-11 items-center px-3">
+          {t('navSignIn')}
+        </Link>
+        <LinkButton href="/sign-up" size="sm" className="ms-2">
+          {t('navApply')}
+        </LinkButton>
       </nav>
 
       <button
@@ -69,11 +70,12 @@ export function PublicNav({ showApply }: { showApply: boolean }) {
               {t(key)}
             </Link>
           ))}
-          {showApply ? (
-            <LinkButton href="/design/register" onClick={close} className="mt-3">
-              {t('navApply')}
-            </LinkButton>
-          ) : null}
+          <Link href="/sign-in" onClick={close} className="hl flex min-h-11 items-center px-3">
+            {t('navSignIn')}
+          </Link>
+          <LinkButton href="/sign-up" onClick={close} className="mt-3">
+            {t('navApply')}
+          </LinkButton>
         </nav>
       </dialog>
     </>

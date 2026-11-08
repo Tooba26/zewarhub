@@ -48,7 +48,7 @@ jobs:
       - run: npm install --global pnpm@${{ env.PNPM_VERSION }}
       - run: pnpm install --frozen-lockfile
       - run: cp .env.example .env
-      - run: pnpm stack:up
+      - run: pnpm stack:up:e2e
       - run: pnpm job:ping
       - run: pnpm --filter @zewarhub/e2e exec playwright install --with-deps chromium
       - run: pnpm test:e2e

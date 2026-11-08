@@ -8,17 +8,20 @@ const PHYSICAL_CLASS =
 const message =
   'Use logical classes (ms-, pe-, start-, text-start...) so that the layout mirrors in Urdu.';
 
+/** Exported so a unit test can prove the rule catches what it should, without a full lint run. */
+export const rtlClassRule = [
+  'error',
+  { selector: `Literal[value=/${PHYSICAL_CLASS}/]`, message },
+  { selector: `TemplateElement[value.raw=/${PHYSICAL_CLASS}/]`, message },
+];
+
 const config = [
   ...baseConfig(import.meta.dirname),
   ...nextVitals,
   {
     files: ['**/*.tsx'],
     rules: {
-      'no-restricted-syntax': [
-        'error',
-        { selector: `Literal[value=/${PHYSICAL_CLASS}/]`, message },
-        { selector: `TemplateElement[value.raw=/${PHYSICAL_CLASS}/]`, message },
-      ],
+      'no-restricted-syntax': rtlClassRule,
     },
   },
 ];

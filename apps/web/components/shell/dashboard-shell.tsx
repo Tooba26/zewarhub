@@ -7,6 +7,7 @@ import {
   Menu,
   Package,
   Receipt,
+  ShieldCheck,
   X,
   type LucideIcon,
 } from 'lucide-react';
@@ -19,26 +20,41 @@ import type { Theme } from '@/lib/theme';
 import { ScrollHeader } from './scroll-header';
 import { LanguageSwitcher, ThemeSwitcher } from './switchers';
 
-const BASE = '/design/dashboard';
+const ICONS = {
+  overview: LayoutDashboard,
+  products: Package,
+  orders: Receipt,
+  reports: BarChart3,
+  application: ClipboardCheck,
+  security: ShieldCheck,
+} satisfies Record<string, LucideIcon>;
 
-const items = [
-  { key: 'navOverview', href: BASE, icon: LayoutDashboard },
-  { key: 'navProducts', href: `${BASE}/products`, icon: Package },
-  { key: 'navOrders', href: `${BASE}/orders`, icon: Receipt },
-  { key: 'navReports', href: `${BASE}/reports`, icon: BarChart3 },
-  { key: 'navApplication', href: `${BASE}/application`, icon: ClipboardCheck },
-] as const satisfies readonly { key: string; href: string; icon: LucideIcon }[];
+export type NavIcon = keyof typeof ICONS;
 
-function NavList({ onNavigate }: { onNavigate?: () => void }) {
-  const t = useTranslations('dashboard');
+export interface NavItem {
+  label: string;
+  href: string;
+  icon: NavIcon;
+}
+
+function NavList({
+  items,
+  home,
+  onNavigate,
+}: {
+  items: NavItem[];
+  home: string;
+  onNavigate?: () => void;
+}) {
   const pathname = usePathname();
   return (
     <ul className="flex flex-col gap-1 p-3">
-      {items.map(({ key, href, icon: Icon }) => {
-        // Product details keep "Products" marked, so people can always see where they are.
-        const active = href === BASE ? pathname === BASE : pathname.startsWith(href);
+      {items.map(({ label, href, icon }) => {
+        const Icon = ICONS[icon];
+        // Nested pages keep their section marked, so people can always see where they are.
+        const active = href === home ? pathname === home : pathname.startsWith(href);
         return (
-          <li key={key}>
+          <li key={href}>
             <Link
               href={href}
               {...(onNavigate ? { onClick: onNavigate } : {})}
@@ -49,7 +65,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
               )}
             >
               <Icon aria-hidden className="size-4.5 shrink-0" />
-              {t(key)}
+              {label}
             </Link>
           </li>
         );
@@ -58,8 +74,23 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-export function DashboardShell({ theme, children }: { theme: Theme; children: ReactNode }) {
-  const t = useTranslations('dashboard');
+export function DashboardShell({
+  theme,
+  title,
+  navLabel,
+  items,
+  home,
+  actions,
+  children,
+}: {
+  theme: Theme;
+  title: string;
+  navLabel: string;
+  items: NavItem[];
+  home: string;
+  actions?: ReactNode;
+  children: ReactNode;
+}) {
   const common = useTranslations('common');
   const brand = useTranslations('brand');
   const drawer = useRef<HTMLDialogElement>(null);
@@ -72,12 +103,12 @@ export function DashboardShell({ theme, children }: { theme: Theme; children: Re
           <Hallmark />
           <span className="t-heading">{brand('name')}</span>
         </Link>
-        <nav aria-label={t('nav')}>
-          <NavList />
+        <nav aria-label={navLabel}>
+          <NavList items={items} home={home} />
         </nav>
       </aside>
 
-      <dialog ref={drawer} className="drawer" aria-label={t('nav')}>
+      <dialog ref={drawer} className="drawer" aria-label={navLabel}>
         <div className="border-rule flex min-h-16 items-center justify-between gap-2.5 border-b ps-4 pe-2">
           <span className="t-heading">{brand('name')}</span>
           <button
@@ -89,8 +120,8 @@ export function DashboardShell({ theme, children }: { theme: Theme; children: Re
             <X aria-hidden className="size-5" />
           </button>
         </div>
-        <nav aria-label={t('nav')}>
-          <NavList onNavigate={close} />
+        <nav aria-label={navLabel}>
+          <NavList items={items} home={home} onNavigate={close} />
         </nav>
       </dialog>
 
@@ -106,11 +137,12 @@ export function DashboardShell({ theme, children }: { theme: Theme; children: Re
               >
                 <Menu aria-hidden className="size-5" />
               </button>
-              <span className="truncate font-medium">{t('storeName')}</span>
+              <span className="truncate font-medium">{title}</span>
             </div>
             <div className="flex items-center gap-1">
               <LanguageSwitcher />
               <ThemeSwitcher initial={theme} />
+              {actions}
             </div>
           </div>
         </ScrollHeader>
