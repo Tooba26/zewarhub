@@ -6,6 +6,7 @@ import type { TestProject } from 'vitest/node';
 
 const POSTGRES_IMAGE = 'postgres:18.6-alpine3.24';
 const VALKEY_IMAGE = 'valkey/valkey:9.1.3-alpine3.24';
+const MAILPIT_IMAGE = 'axllent/mailpit:v1.33.0';
 const APP_PASSWORD = 'test_only_app_password';
 
 declare module 'vitest' {
@@ -13,6 +14,8 @@ declare module 'vitest' {
     appDatabaseUrl: string;
     ownerDatabaseUrl: string;
     valkeyUrl: string;
+    smtpUrl: string;
+    mailpitApiUrl: string;
   }
 }
 
@@ -28,6 +31,11 @@ export default async function setup(project: TestProject) {
     .withCommand(['valkey-server', '--maxmemory-policy', 'noeviction'])
     .withExposedPorts(6379)
     .withWaitStrategy(Wait.forLogMessage('Ready to accept connections'))
+    .start();
+
+  const mailpit = await new GenericContainer(MAILPIT_IMAGE)
+    .withExposedPorts(1025, 8025)
+    .withWaitStrategy(Wait.forHttp('/livez', 8025))
     .start();
 
   const ownerUrl = postgres.getConnectionUri();
@@ -59,9 +67,12 @@ export default async function setup(project: TestProject) {
 
   project.provide('appDatabaseUrl', appUrl.toString());
   project.provide('ownerDatabaseUrl', ownerUrl);
+  project.provide('smtpUrl', `smtp://${mailpit.getHost()}:${mailpit.getMappedPort(1025)}`);
+  project.provide('mailpitApiUrl', `http://${mailpit.getHost()}:${mailpit.getMappedPort(8025)}`);
   project.provide('valkeyUrl', `redis://${valkey.getHost()}:${valkey.getMappedPort(6379)}`);
 
   return async () => {
+    await mailpit.stop();
     await valkey.stop();
     await postgres.stop();
   };

@@ -49,3 +49,23 @@ Branch on `code`, which is stable, rather than the message text.
 | `GET /v1/meta`      | Public | API identity and release |
 | `GET /health/live`  | Public | Liveness                 |
 | `GET /health/ready` | Public | Readiness                |
+
+Every route declares who may call it. Store routes check the member's role; anyone else gets 404.
+
+| Route                                                  | Access                                        | Purpose                                                                                                                                                      |
+| ------------------------------------------------------ | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/v1/auth/*`                                           | Public; each endpoint applies its own rules   | Sign-up, email verification, sign-in, sign-out, password reset and change, two-step verification, phone verification. Listed in full in the OpenAPI document |
+| `GET /v1/me`                                           | Signed in                                     | The current user                                                                                                                                             |
+| `GET /v1/stores`                                       | Signed in                                     | Stores the user belongs to, with their role                                                                                                                  |
+| `POST /v1/stores`                                      | Signed in                                     | Start a draft store, as its owner (up to 3)                                                                                                                  |
+| `GET /v1/stores/:storeId`                              | `store.read`                                  | One store                                                                                                                                                    |
+| `PATCH /v1/stores/:storeId`                            | `store.update`                                | Rename a store                                                                                                                                               |
+| `GET /v1/stores/:storeId/members`                      | `staff.read`                                  | The team                                                                                                                                                     |
+| `DELETE /v1/stores/:storeId/members/:membershipId`     | `staff.manage`                                | Remove someone. Owners cannot be removed                                                                                                                     |
+| `GET /v1/stores/:storeId/invitations`                  | `staff.manage`                                | Pending invitations                                                                                                                                          |
+| `POST /v1/stores/:storeId/invitations`                 | `staff.manage`                                | Invite by email, as manager, catalog staff or analyst                                                                                                        |
+| `DELETE /v1/stores/:storeId/invitations/:invitationId` | `staff.manage`                                | Cancel an invitation                                                                                                                                         |
+| `POST /v1/invitations/accept`                          | Signed in, as the invited address             | Join a store                                                                                                                                                 |
+| `GET /v1/admin/stores`                                 | Reviewer or admin, with two-step verification | Every store. Each use is audited                                                                                                                             |
+
+Role presets are defined in `packages/contracts/src/stores.ts`. Owners have every permission, managers have everything except staff and bank details, catalog staff manage products and stock, and analysts read reports.

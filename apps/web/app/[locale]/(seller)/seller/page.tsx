@@ -1,0 +1,112 @@
+import type { StoreSummary } from '@zewarhub/contracts';
+import { ArrowRight, ShieldAlert, ShieldCheck, Users } from 'lucide-react';
+import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
+import { JewelArt } from '@/components/brand/brand';
+import { LinkButton } from '@/components/ui/button';
+import { Case } from '@/components/ui/content';
+import { Alert, StatusBadge } from '@/components/ui/feedback';
+import { serverApi } from '@/lib/server-api';
+import { getCurrentUser } from '@/lib/session';
+import { StartStoreForm } from './start-store-form';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('seller');
+  return { title: t('navOverview') };
+}
+
+const ART = {
+  FINE_JEWELLERY: 'choker',
+  ARTIFICIAL_JEWELLERY: 'jhumka',
+  HANDMADE_ART: 'necklace',
+} as const;
+
+const STATUS_KEYS = {
+  DRAFT: 'draft',
+  SUBMITTED: 'submitted',
+  UNDER_REVIEW: 'underReview',
+  MORE_INFO_REQUIRED: 'moreInfo',
+  APPROVED: 'approved',
+  REJECTED: 'rejected',
+  SUSPENDED: 'suspended',
+} as const;
+
+export default async function SellerHomePage() {
+  const [t, user, stores] = await Promise.all([
+    getTranslations('seller'),
+    getCurrentUser(),
+    serverApi<StoreSummary[]>('/v1/stores'),
+  ]);
+  if (!user) return null;
+
+  return (
+    <>
+      <div>
+        <h1 className="t-title">{t('welcome', { name: user.name })}</h1>
+        <p className="text-muted">{t('welcomeLead')}</p>
+      </div>
+
+      {user.twoFactorEnabled ? null : (
+        <Alert tone="warning" title={t('twoFactorNudgeTitle')}>
+          {t('twoFactorNudgeBody')}
+        </Alert>
+      )}
+
+      {stores.length > 0 ? (
+        <section className="flex flex-col gap-3">
+          <h2 className="t-heading">{t('yourStores')}</h2>
+          <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {stores.map((store) => (
+              <li key={store.id}>
+                <Case className="flex h-full flex-col p-0">
+                  <div className="velvet flex justify-center p-4">
+                    <JewelArt kind={ART[store.storeType]} className="max-w-24" />
+                  </div>
+                  <div className="flex flex-1 flex-col gap-2 p-5">
+                    <h3 className="t-heading">{store.name}</h3>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <StatusBadge status={STATUS_KEYS[store.status]}>
+                        {t(`status.${STATUS_KEYS[store.status]}`)}
+                      </StatusBadge>
+                      <span className="t-small text-muted">{t(`roles.${store.role}`)}</span>
+                    </div>
+                    <LinkButton
+                      href={`/seller/stores/${store.id}/team`}
+                      variant="secondary"
+                      size="sm"
+                      className="mt-auto self-start"
+                    >
+                      <Users aria-hidden className="size-4" />
+                      {t('team')}
+                      <ArrowRight aria-hidden className="mirror-rtl size-4" />
+                    </LinkButton>
+                  </div>
+                </Case>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <div className="grid gap-4 md:grid-cols-2">
+        <Case className="flex flex-col items-start gap-3">
+          <h2 className="t-heading">{stores.length > 0 ? t('startAnother') : t('startTitle')}</h2>
+          <p className="text-muted">{t('startBody')}</p>
+          <StartStoreForm />
+        </Case>
+        <Case className="flex flex-col items-start gap-3">
+          {user.twoFactorEnabled ? (
+            <ShieldCheck aria-hidden className="text-success size-7" />
+          ) : (
+            <ShieldAlert aria-hidden className="text-warning size-7" />
+          )}
+          <h2 className="t-heading">{t('securityTitle')}</h2>
+          <p className="text-muted">{user.twoFactorEnabled ? t('securityOn') : t('securityOff')}</p>
+          <LinkButton href="/seller/security" variant="secondary" size="sm">
+            {t('manageSecurity')}
+          </LinkButton>
+        </Case>
+      </div>
+    </>
+  );
+}

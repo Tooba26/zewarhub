@@ -1,0 +1,9 @@
+# Layered on compose.yaml for browser tests: pnpm stack:up:e2e
+#
+# The browser tests sign in many times from one address, which the production sign-in limits would
+# block. Rate limiting is covered by the API integration tests instead. Production refuses to start
+# with limits off.
+services:
+  api:
+    environment:
+      AUTH_RATE_LIMIT: 'off'

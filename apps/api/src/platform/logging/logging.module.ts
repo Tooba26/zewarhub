@@ -19,8 +19,13 @@ export const LOG_REDACT_PATHS = [
   'req.headers["x-api-key"]',
   'res.headers["set-cookie"]',
   '*.password',
+  '*.newPassword',
+  '*.currentPassword',
   '*.token',
   '*.secret',
+  '*.code',
+  '*.backupCodes',
+  '*.totpURI',
 ];
 
 @Module({

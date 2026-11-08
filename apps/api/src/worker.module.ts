@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { NotificationsModule } from './modules/notifications/notifications.module.js';
 import { SystemPingProcessor } from './modules/system/system-ping.processor.js';
 import { ConfigModule } from './platform/config/config.module.js';
 import { DatabaseModule } from './platform/database/database.module.js';
@@ -17,6 +18,7 @@ import { QueueModule } from './platform/queue/queue.module.js';
     QueueModule,
     OutboxModule,
     ReadinessModule,
+    NotificationsModule,
   ],
   providers: [OutboxRelayService, WorkerHealthServer, SystemPingProcessor],
 })

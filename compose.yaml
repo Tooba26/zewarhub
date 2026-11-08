@@ -16,6 +16,10 @@ x-server-env: &server-env
   TRUST_PROXY_HOPS: '1'
   DATABASE_URL: postgresql://zewar_app:${ZEWAR_APP_DB_PASSWORD:-dev_only_app_password}@postgres:5432/${POSTGRES_DB:-zewarhub}
   VALKEY_URL: redis://valkey:6379
+  BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-dev_only_auth_secret_change_me_0123456789abcdef}
+  WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+  SMTP_URL: smtp://mailpit:1025
+  EMAIL_FROM: ${EMAIL_FROM:-ZewarHub <no-reply@zewarhub.local>}
 
 services:
   postgres:

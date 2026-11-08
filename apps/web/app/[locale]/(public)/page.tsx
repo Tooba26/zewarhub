@@ -6,7 +6,6 @@ import { Reveal } from '@/components/motion/motion';
 import { LinkButton } from '@/components/ui/button';
 import { Case } from '@/components/ui/content';
 import { Link } from '@/i18n/navigation';
-import { isDesignGalleryEnabled } from '@/lib/design-gallery';
 
 const delay = (ms: number) => ({ '--rise-delay': `${String(ms)}ms` }) as CSSProperties;
 
@@ -18,7 +17,6 @@ const stores = [
 
 export default function HomePage() {
   const t = useTranslations('home');
-  const galleryEnabled = isDesignGalleryEnabled(process.env);
 
   return (
     <main id="content" className="flex-1">
@@ -34,12 +32,10 @@ export default function HomePage() {
               {t('lead')}
             </p>
             <div className="rise flex flex-wrap gap-3" style={delay(240)}>
-              {galleryEnabled ? (
-                <LinkButton href="/design/register">
-                  {t('ctaApply')}
-                  <ArrowRight aria-hidden className="mirror-rtl size-4" />
-                </LinkButton>
-              ) : null}
+              <LinkButton href="/sign-up">
+                {t('ctaApply')}
+                <ArrowRight aria-hidden className="mirror-rtl size-4" />
+              </LinkButton>
               <LinkButton href="/how-it-works" variant="glass">
                 {t('ctaReview')}
               </LinkButton>

@@ -26,10 +26,44 @@ const envSchema = z
     OUTBOX_POLL_INTERVAL_MS: z.coerce.number().int().min(50).default(1000),
     OUTBOX_BATCH_SIZE: z.coerce.number().int().min(1).max(1000).default(100),
     RELEASE: z.string().min(1).default('dev'),
+    /** Signs sessions and encrypts two-factor secrets. At least 32 random characters. */
+    BETTER_AUTH_SECRET: z.string().min(32),
+    /** The browser-facing origin. Only requests from here may change state, and email links point here. */
+    WEB_ORIGIN: z.url(),
+    /** Any SMTP server: Mailpit locally, a mail provider in production. */
+    SMTP_URL: z.url().refine((value) => /^smtps?:\/\//.test(value), 'must be smtp:// or smtps://'),
+    EMAIL_FROM: z.string().min(3).default('ZewarHub <no-reply@zewarhub.local>'),
+    /** Where text messages go. `dev-mailbox` shows them in Mailpit and is refused in production. */
+    SMS_PROVIDER: z.enum(['dev-mailbox', 'none']).default('dev-mailbox'),
+    /** `hibp` checks the Have I Been Pwned range API. Production requires it. */
+    PASSWORD_BREACH_CHECK: z.enum(['hibp', 'local', 'off']).default('local'),
+    /** Off only in tests that need many sign-ins. Never off in production. */
+    AUTH_RATE_LIMIT: z.enum(['on', 'off']).default('on'),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;
-    for (const key of ['DATABASE_URL', 'VALKEY_URL'] as const) {
+    if (env.SMS_PROVIDER === 'dev-mailbox') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['SMS_PROVIDER'],
+        message: 'dev-mailbox is for development only',
+      });
+    }
+    if (env.PASSWORD_BREACH_CHECK !== 'hibp') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['PASSWORD_BREACH_CHECK'],
+        message: 'must be hibp in production',
+      });
+    }
+    if (env.AUTH_RATE_LIMIT === 'off') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['AUTH_RATE_LIMIT'],
+        message: 'must be on in production',
+      });
+    }
+    for (const key of ['DATABASE_URL', 'VALKEY_URL', 'BETTER_AUTH_SECRET'] as const) {
       if (env[key].includes(DEV_SECRET_MARKER)) {
         ctx.addIssue({
           code: 'custom',

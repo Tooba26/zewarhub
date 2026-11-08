@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { ESLint } from 'eslint';
+import { rtlClassRule } from '../eslint.config.js';
 import { describe, expect, it } from 'vitest';
 import en from '../messages/en.json';
 import ur from '../messages/ur.json';
@@ -120,17 +121,23 @@ describe('right-to-left safety', () => {
     const element = (name: string) => `<div className="${name}" />`;
     const source = [...physical, ...logical].map(element).join('');
 
-    // One pass over every class, because type-aware linting is slow to start.
-    const eslint = new ESLint({ cwd: webRoot });
-    const [result] = await eslint.lintText(
-      `export const Example = () => <>${source}</>;
-`,
-      {
-        filePath: resolve(webRoot, 'components/ui/button.tsx'),
-      },
-    );
+    // Only the rule under test. A full type-aware lint run is slow, and this checks the rule itself.
+    const eslint = new ESLint({
+      cwd: webRoot,
+      overrideConfigFile: true,
+      overrideConfig: [
+        {
+          files: ['**/*.jsx'],
+          languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } },
+          rules: { 'no-restricted-syntax': rtlClassRule },
+        },
+      ],
+    });
+    const [result] = await eslint.lintText(`export const Example = () => <>${source}</>;\n`, {
+      filePath: resolve(webRoot, 'example.jsx'),
+    });
     const flagged = (result?.messages ?? []).filter((m) => m.ruleId === 'no-restricted-syntax');
 
     expect(flagged).toHaveLength(physical.length);
-  }, 120_000);
+  });
 });

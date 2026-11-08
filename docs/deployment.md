@@ -23,15 +23,33 @@ docker build -f infra/docker/web.Dockerfile -t zewarhub-web .
 
 `.env.example` lists every variable. Set these through your platform's secret manager, never in the image.
 
-| Variable                 | Used by      | Notes                                                                        |
-| ------------------------ | ------------ | ---------------------------------------------------------------------------- |
-| `NODE_ENV`               | API, worker  | Must be `production`. This disables API docs and rejects placeholder secrets |
-| `DATABASE_URL`           | API, worker  | `zewar_app` role only                                                        |
-| `DATABASE_MIGRATION_URL` | Migrate only | Owner role. **Never give it to the API or worker**                           |
-| `VALKEY_URL`             | API, worker  | Use `rediss://` across networks                                              |
-| `TRUST_PROXY_HOPS`       | API          | Exact number of proxies in front of the API. Rate limits depend on it        |
-| `RELEASE`                | API, worker  | Git commit or version, shown in logs                                         |
-| `API_INTERNAL_URL`       | Web          | Private address of the API                                                   |
+| Variable                 | Used by      | Notes                                                                                                           |
+| ------------------------ | ------------ | --------------------------------------------------------------------------------------------------------------- |
+| `NODE_ENV`               | API, worker  | Must be `production`. This disables API docs and rejects placeholder secrets                                    |
+| `DATABASE_URL`           | API, worker  | `zewar_app` role only                                                                                           |
+| `DATABASE_MIGRATION_URL` | Migrate only | Owner role. **Never give it to the API or worker**                                                              |
+| `VALKEY_URL`             | API, worker  | Use `rediss://` across networks                                                                                 |
+| `TRUST_PROXY_HOPS`       | API          | Exact number of proxies in front of the API. Rate limits depend on it                                           |
+| `RELEASE`                | API, worker  | Git commit or version, shown in logs                                                                            |
+| `API_INTERNAL_URL`       | Web          | Private address of the API                                                                                      |
+| `BETTER_AUTH_SECRET`     | API          | At least 32 random characters, for example `openssl rand -base64 48`. See below                                 |
+| `WEB_ORIGIN`             | API          | Public web address, such as `https://zewarhub.pk`. Email links point here, and only this origin may change data |
+| `SMTP_URL`               | API, worker  | Any SMTP provider, as `smtps://user:password@host:465`                                                          |
+| `EMAIL_FROM`             | Worker       | Sender address, on a domain with SPF, DKIM and DMARC set up                                                     |
+| `SMS_PROVIDER`           | API          | `none` in production until an SMS provider is integrated. Phone verification is then unavailable                |
+| `PASSWORD_BREACH_CHECK`  | API          | Must be `hibp`. Needs outbound HTTPS to `api.pwnedpasswords.com`. Only a 5-character hash prefix is sent        |
+| `AUTH_RATE_LIMIT`        | API          | Leave unset. Production refuses `off`                                                                           |
+
+### The auth secret
+
+`BETTER_AUTH_SECRET` signs sessions and encrypts every two-factor secret.
+
+- **If it is lost,** every enrolled authenticator stops working, and all users must be signed out. Keep it in your secret manager, with a backup that is separate from the database backups.
+- **If it leaks,** rotate it. That signs everyone out, and two-factor secrets must be re-encrypted, or users re-enrol. Plan this before launch.
+
+### Client addresses and rate limits
+
+Rate limits key on the client address that Express derives from `X-Forwarded-For`, trusting exactly `TRUST_PROXY_HOPS` proxies. Set it to the number of proxies that **append** to that header in front of the API, including the web app's `/api` proxy. A value that is too high lets clients forge their address and escape the limits. A value that is too low puts all users behind one address.
 
 ## First deployment
 
@@ -45,6 +63,11 @@ docker build -f infra/docker/web.Dockerfile -t zewarhub-web .
 5. Start the API and worker, then the web app.
 6. Check that `/health/ready` returns 200 on the API and the worker.
 7. Terminate TLS at your proxy or load balancer. Pages send an HSTS header.
+8. Create the first administrator. There is deliberately no web form or API for this. The person signs up normally, then someone with shell access runs:
+   ```sh
+   node dist/scripts/grant-platform-role.js admin@example.com ADMIN
+   ```
+   This is recorded in the audit log and signs the person out. Staff tools stay closed until they turn on two-step verification.
 
 ## Each release
 
