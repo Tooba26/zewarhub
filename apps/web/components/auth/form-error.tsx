@@ -13,6 +13,8 @@ const KNOWN = new Set<string>([
   'FORBIDDEN',
   'UNAUTHENTICATED',
   'VALIDATION_FAILED',
+  'PASSWORD_COMPROMISED',
+  'CONFLICT',
 ]);
 
 /**
@@ -31,6 +33,8 @@ export function FormError({ code }: { code: ErrorCode | null }) {
     | 'FORBIDDEN'
     | 'UNAUTHENTICATED'
     | 'VALIDATION_FAILED'
+    | 'PASSWORD_COMPROMISED'
+    | 'CONFLICT'
     | 'GENERIC';
   return (
     <div role="alert">

@@ -375,7 +375,9 @@
       "FORBIDDEN": "This request was refused.",
       "UNAUTHENTICATED": "Your sign-in has expired. Sign in again.",
       "VALIDATION_FAILED": "Check the highlighted fields.",
-      "GENERIC": "That did not work. Check your details and try again."
+      "GENERIC": "That did not work. Check your details and try again.",
+      "PASSWORD_COMPROMISED": "This password has appeared in a data breach, so it is not safe. Choose a different one.",
+      "CONFLICT": "That cannot be done right now. Check the details and try again."
     }
   },
   "seller": {
@@ -423,6 +425,75 @@
     "sessionsTitle": "Other devices",
     "sessionsBody": "If you signed in on a shared or lost device, sign it out from here.",
     "revokeOthers": "Sign out of all other devices",
-    "sessionsRevoked": "All other devices have been signed out."
+    "sessionsRevoked": "All other devices have been signed out.",
+    "breadcrumb": "Breadcrumb",
+    "yourStores": "Your stores",
+    "team": "Team",
+    "startTitle": "Start your store",
+    "startAnother": "Start another store",
+    "startBody": "Give your store a name and choose its type. It stays a private draft until you apply.",
+    "storeName": "Store name",
+    "storeType": "Store type",
+    "startAction": "Start store",
+    "types": {
+      "FINE_JEWELLERY": "Fine jewellery",
+      "ARTIFICIAL_JEWELLERY": "Artificial jewellery",
+      "HANDMADE_ART": "Handmade art"
+    },
+    "status": {
+      "draft": "Draft",
+      "submitted": "Submitted",
+      "underReview": "Under review",
+      "moreInfo": "More information required",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "suspended": "Suspended"
+    },
+    "roles": {
+      "OWNER": "Owner",
+      "MANAGER": "Manager",
+      "CATALOG_STAFF": "Catalog staff",
+      "ANALYST": "Analyst"
+    },
+    "roleHelp": {
+      "MANAGER": "Can manage products, stock and reports, and rename the store. Cannot see bank details or manage the team.",
+      "CATALOG_STAFF": "Can add and edit products, photos and stock.",
+      "ANALYST": "Can read reports and exports only."
+    },
+    "teamTitle": "{store} team",
+    "teamLead": "Everyone who can work on this store, and what each person can do.",
+    "teamNoAccess": "Your role does not include seeing the team.",
+    "membersCaption": "Team members",
+    "memberName": "Name",
+    "memberEmail": "Email address",
+    "memberRole": "Role",
+    "memberSince": "Joined",
+    "actions": "Actions",
+    "remove": "Remove",
+    "removeMember": "Remove {name} from the team",
+    "inviteTitle": "Invite someone",
+    "inviteBody": "They get an email with a link. The invitation works for 7 days.",
+    "sendInvite": "Send invitation",
+    "inviteSent": "Invitation sent to {email}.",
+    "pendingTitle": "Waiting to accept",
+    "pendingEmpty": "No invitations are waiting.",
+    "expires": "expires {date}",
+    "cancelInvite": "Cancel the invitation to {email}",
+    "invitationTitle": "Join a store team",
+    "invitationBody": "You have been invited to help run a store on ZewarHub.",
+    "invitationAccept": "Accept invitation",
+    "invitationInvalid": "This invitation has expired, was cancelled or was already used.",
+    "invitationWrongAccount": "This invitation was sent to a different email address. Sign out and sign in with that address.",
+    "invitationError": "The invitation could not be accepted. Try again shortly.",
+    "phoneTitle": "Mobile number",
+    "phoneBody": "We use it to confirm important changes to your store. It is never shown to customers.",
+    "phoneNumber": "Pakistani mobile number",
+    "phoneChange": "New mobile number",
+    "phoneHint": "For example 0300 1234567.",
+    "phoneSend": "Send code",
+    "phoneCodeSent": "We sent a 6-digit code to {number}. It expires in 5 minutes.",
+    "phoneCode": "Code from the text message",
+    "phoneVerify": "Confirm number",
+    "phoneVerified": "Verified"
   }
 }

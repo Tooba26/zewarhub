@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { getCurrentUser } from '@/lib/session';
-import { ChangePasswordCard, SessionsCard, TwoFactorCard } from './security-cards';
+import { ChangePasswordCard, PhoneCard, SessionsCard, TwoFactorCard } from './security-cards';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('seller');
@@ -18,7 +18,10 @@ export default async function SecurityPage() {
         <p className="text-muted">{t('securityLead')}</p>
       </div>
       <div className="grid gap-5 xl:grid-cols-2">
-        <TwoFactorCard enabled={user.twoFactorEnabled} email={user.email} />
+        <div className="flex flex-col gap-5">
+          <TwoFactorCard enabled={user.twoFactorEnabled} email={user.email} />
+          <PhoneCard phoneNumber={user.phoneNumber} verified={user.phoneNumberVerified} />
+        </div>
         <div className="flex flex-col gap-5">
           <ChangePasswordCard />
           <SessionsCard />

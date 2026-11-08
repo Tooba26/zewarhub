@@ -24,7 +24,7 @@ export function proxy(request: NextRequest) {
   requestHeaders.set('x-nonce', nonce);
   requestHeaders.set('content-security-policy', csp);
   // Lets server components send someone back to this page after signing in.
-  requestHeaders.set('x-zewar-path', request.nextUrl.pathname);
+  requestHeaders.set('x-zewar-path', `${request.nextUrl.pathname}${request.nextUrl.search}`);
 
   const response = handleLocaleRouting(new NextRequest(request, { headers: requestHeaders }));
   response.headers.set('content-security-policy', csp);

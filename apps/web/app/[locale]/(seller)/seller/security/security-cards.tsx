@@ -309,3 +309,117 @@ export function SessionsCard() {
     </Card>
   );
 }
+
+/** Accepts 03001234567, 0300-1234567 or +923001234567, and sends the international form. */
+function toInternational(input: string): string {
+  const digits = input.replace(/[^\d+]/g, '');
+  if (digits.startsWith('+92')) return digits;
+  if (digits.startsWith('92')) return `+${digits}`;
+  if (digits.startsWith('0')) return `+92${digits.slice(1)}`;
+  return digits;
+}
+
+export function PhoneCard({
+  phoneNumber,
+  verified,
+}: {
+  phoneNumber: string | null;
+  verified: boolean;
+}) {
+  const t = useTranslations('seller');
+  const { pending, error, run } = useApiAction();
+  const [number, setNumber] = useState('');
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [code, setCode] = useState('');
+  const [done, setDone] = useState(false);
+
+  async function sendCode(event: SyntheticEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const phone = toInternational(number);
+    const sent = await run(async () => {
+      await apiRequest('/v1/auth/phone-number/send-otp', { body: { phoneNumber: phone } });
+      return true;
+    });
+    if (sent) setSentTo(phone);
+  }
+
+  async function verify(event: SyntheticEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!sentTo) return;
+    const ok = await run(async () => {
+      await apiRequest('/v1/auth/phone-number/verify', {
+        body: { phoneNumber: sentTo, code: code.trim(), updatePhoneNumber: true },
+      });
+      return true;
+    });
+    if (ok) setDone(true);
+  }
+
+  const current = done ? sentTo : verified ? phoneNumber : null;
+
+  return (
+    <Card title={t('phoneTitle')}>
+      <p className="text-muted">{t('phoneBody')}</p>
+      {current ? (
+        <p className="flex flex-wrap items-center gap-2">
+          <bdi dir="ltr" className="figure">
+            {current}
+          </bdi>
+          <Badge tone="success" icon={ShieldCheck}>
+            {t('phoneVerified')}
+          </Badge>
+        </p>
+      ) : null}
+      <FormError code={error === 'BAD_REQUEST' ? 'VALIDATION_FAILED' : error} />
+      {done ? null : sentTo ? (
+        <form
+          onSubmit={(event) => {
+            void verify(event);
+          }}
+          className="flex flex-col gap-4"
+        >
+          <p>{t('phoneCodeSent', { number: sentTo })}</p>
+          <TextField
+            label={t('phoneCode')}
+            dir="ltr"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            required
+            value={code}
+            onChange={(event) => {
+              setCode(event.target.value);
+            }}
+          />
+          <Button type="submit" loading={pending} className="self-end">
+            {t('phoneVerify')}
+          </Button>
+        </form>
+      ) : (
+        <form
+          onSubmit={(event) => {
+            void sendCode(event);
+          }}
+          className="flex flex-col gap-4"
+        >
+          <TextField
+            label={current ? t('phoneChange') : t('phoneNumber')}
+            type="tel"
+            dir="ltr"
+            autoComplete="tel"
+            placeholder="0300 1234567"
+            hint={t('phoneHint')}
+            required
+            value={number}
+            onChange={(event) => {
+              setNumber(event.target.value);
+            }}
+          />
+          <Button type="submit" variant="secondary" loading={pending} className="self-end">
+            {t('phoneSend')}
+          </Button>
+        </form>
+      )}
+    </Card>
+  );
+}

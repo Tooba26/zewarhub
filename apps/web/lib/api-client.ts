@@ -40,7 +40,7 @@ function isProblem(value: unknown): value is ProblemDetails {
  */
 export async function apiRequest<T>(
   path: string,
-  init: { method?: 'GET' | 'POST'; body?: unknown } = {},
+  init: { method?: 'GET' | 'POST' | 'DELETE'; body?: unknown } = {},
 ): Promise<T> {
   const url = `/api${path}`;
   let response: Response;
