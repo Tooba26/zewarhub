@@ -886,6 +886,52 @@
   }
 }
 
+/* Review queue filters: each chip wears its status gem, and the chosen one glows softly. */
+.queue-chip {
+  transition:
+    background-color 200ms,
+    border-color 200ms,
+    box-shadow 200ms;
+}
+
+.queue-chip-active {
+  border-color: color-mix(in srgb, var(--gem) 60%, transparent);
+  background: color-mix(in srgb, var(--gem) 14%, transparent);
+  box-shadow: 0 6px 18px -10px var(--gem);
+}
+
+.queue-count {
+  background: color-mix(in srgb, var(--gem) 18%, transparent);
+}
+
+/* Status timeline: each dot in its status gem, the newest one gently pulsing like a lit stone. */
+.timeline-dot {
+  background: var(--gem);
+  box-shadow:
+    0 0 0 3px var(--color-surface, #fff),
+    0 0 0 4px color-mix(in srgb, var(--gem) 45%, transparent);
+}
+
+.timeline-dot-live::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 999px;
+  border: 2px solid color-mix(in srgb, var(--gem) 55%, transparent);
+  animation: ripple 2.4s ease-out infinite;
+}
+
+@keyframes ripple {
+  from {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
 /*
  * Removes all movement. Scroll reveals are rendered by the server before the browser's preference
  * can be read, so this rule also holds them still from the very first paint.

@@ -29,6 +29,10 @@ export default async function SellerLayout({ children }: { children: ReactNode }
   const items: NavItem[] = [
     { label: t('navOverview'), href: '/seller', icon: 'overview' },
     { label: t('navSecurity'), href: '/seller/security', icon: 'security' },
+    // Staff reach the review tools from here too. The API checks the role on every request.
+    ...(user.platformRole === 'NONE'
+      ? []
+      : [{ label: t('navStaff'), href: '/admin/review', icon: 'queue' as const }]),
   ];
 
   return (

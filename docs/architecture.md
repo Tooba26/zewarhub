@@ -60,6 +60,14 @@ There are two roles:
 
 This is what will let row-level security apply to the running app from M2. A test asserts these properties of `zewar_app`.
 
+## Store status workflow
+
+A store's status changes only through `StoreWorkflow.change()`, which accepts nothing but a `HumanActor`: an owner, reviewer or admin, by user ID. There is no system actor, so screening and risk scores (M5) can inform people but never change a status.
+
+The database enforces the same rule. A trigger on `stores` refuses any status change that is not in the plan's transition table, or that has no `store_status_events` row naming a person written in the same transaction (matched by transaction ID). The trigger holds even for the table owner.
+
+Each change writes the event, updates the status only if it is still the one read (so two reviewers cannot both claim a case), writes the audit log, and puts the owner's email on the outbox, all in one transaction.
+
 ## Health checks
 
 | Endpoint                               | Meaning            | Depends on         |

@@ -1,5 +1,13 @@
 import type { StoreSummary } from '@zewarhub/contracts';
-import { ArrowRight, FileText, ShieldAlert, ShieldCheck, Store, Users } from 'lucide-react';
+import {
+  ArrowRight,
+  ClipboardCheck,
+  FileText,
+  ShieldAlert,
+  ShieldCheck,
+  Store,
+  Users,
+} from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { JewelArt } from '@/components/brand/brand';
@@ -8,6 +16,7 @@ import { Case, GemChip } from '@/components/ui/content';
 import { Alert, StatusBadge } from '@/components/ui/feedback';
 import { serverApi } from '@/lib/server-api';
 import { getCurrentUser } from '@/lib/session';
+import { STATUS_KEYS } from '@/lib/store-status';
 import { StartStoreForm } from './start-store-form';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -25,16 +34,6 @@ const ART = {
   FINE_JEWELLERY: 'choker',
   ARTIFICIAL_JEWELLERY: 'jhumka',
   HANDMADE_ART: 'necklace',
-} as const;
-
-const STATUS_KEYS = {
-  DRAFT: 'draft',
-  SUBMITTED: 'submitted',
-  UNDER_REVIEW: 'underReview',
-  MORE_INFO_REQUIRED: 'moreInfo',
-  APPROVED: 'approved',
-  REJECTED: 'rejected',
-  SUSPENDED: 'suspended',
 } as const;
 
 export default async function SellerHomePage() {
@@ -77,6 +76,12 @@ export default async function SellerHomePage() {
                       <span className="t-small text-muted">{t(`roles.${store.role}`)}</span>
                     </div>
                     <div className="mt-auto flex flex-wrap gap-2">
+                      {store.role === 'OWNER' ? (
+                        <LinkButton href={`/seller/stores/${store.id}/application`} size="sm">
+                          <ClipboardCheck aria-hidden className="size-4" />
+                          {t(`applicationAction.${STATUS_KEYS[store.status]}`)}
+                        </LinkButton>
+                      ) : null}
                       <LinkButton
                         href={`/seller/stores/${store.id}/team`}
                         variant="secondary"

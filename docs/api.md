@@ -37,6 +37,7 @@ Branch on `code`, which is stable, rather than the message text.
 | `NOT_FOUND`              | 404    | Doesn't exist, or you can't know it exists              |
 | `METHOD_NOT_ALLOWED`     | 405    | Wrong HTTP method                                       |
 | `CONFLICT`               | 409    | Conflicts with the current state                        |
+| `APPLICATION_INCOMPLETE` | 422    | Submission refused; `errors` lists what is still needed |
 | `PAYLOAD_TOO_LARGE`      | 413    | Body too large                                          |
 | `RATE_LIMITED`           | 429    | Too many requests                                       |
 | `DEPENDENCY_UNAVAILABLE` | 503    | A required service is down                              |
@@ -74,5 +75,13 @@ Every route declares who may call it. Store routes check the member's role; anyo
 | `POST /v1/stores/:storeId/files/:fileId/link`               | `documents.read`                              | A 60-second download link. Logged                                                                                                                            |
 | `DELETE /v1/stores/:storeId/files/:fileId`                  | `documents.manage`                            | Remove a document. The stored copy is deleted; the record stays for the audit trail                                                                          |
 | `POST /v1/admin/stores/:storeId/files/:fileId/link?reason=` | Reviewer or admin, with two-step verification | Staff view, with a required reason. Audited and logged                                                                                                       |
+| `GET /v1/stores/:storeId/application`                       | `application.read` (owners)                   | The application, its status, what is still missing, any open information request and the status history                                                      |
+| `PATCH /v1/stores/:storeId/application`                     | `application.manage` (owners)                 | Save part of it. Needs the `version` it read; `null` clears a field. Only while it is a draft or more information is required                                |
+| `POST /v1/stores/:storeId/application/submit`               | `application.manage`                          | Submit for review, with `declaration: true`. Creates an immutable submission                                                                                 |
+| `GET /v1/admin/review-queue?status=`                        | Reviewer or admin, with two-step verification | Stores in one status, oldest first, with counts for every status                                                                                             |
+| `GET /v1/admin/stores/:storeId/review`                      | Reviewer or admin, with two-step verification | One case: latest submission, document checks, history, requests, notes and the actions the viewer may take                                                   |
+| `POST /v1/admin/stores/:storeId/transitions`                | Reviewer or admin; decisions need an admin    | Change the status: `{ to, reason?, items? }`. See the workflow table in the plan, section 6. Anything else is refused with 409                               |
+| `POST /v1/admin/stores/:storeId/notes`                      | Reviewer or admin, with two-step verification | Add an internal note. Sellers never see notes                                                                                                                |
+| `POST /v1/admin/stores/:storeId/sensitive/:field/reveal`    | Reviewer or admin, with two-step verification | Show a full CNIC or NTN, with a required reason. Audited                                                                                                     |
 
 Role presets are defined in `packages/contracts/src/stores.ts`. Owners have every permission, managers have everything except staff and bank details, catalog staff manage products and stock, and analysts read reports.
