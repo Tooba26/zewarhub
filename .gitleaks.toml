@@ -9,3 +9,7 @@ regexes = ['''dev_only_[a-z_]+''', '''test_only_[a-z_]+''']
 description = "The Valkey image name looks like an API key to the generic rule"
 regexTarget = "line"
 regexes = ['''valkey/valkey:[0-9]''']
+
+[[allowlists]]
+description = "Base64 development keys that decode to 'dev_only_…'; the API refuses them in production"
+regexes = ['''ZGV2X29ubHlf[A-Za-z0-9+/=]+''']
