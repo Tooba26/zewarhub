@@ -49,6 +49,8 @@ export const fileSummarySchema = z.object({
   status: fileStatusSchema,
   rejectReason: z.enum(REJECT_REASONS).nullable(),
   createdAt: z.iso.datetime(),
+  /** Part of an application that is with ZewarHub, so it cannot be removed now. */
+  locked: z.boolean(),
 });
 export type FileSummary = z.infer<typeof fileSummarySchema>;
 

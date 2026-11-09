@@ -12,6 +12,7 @@ import {
   Download,
   FileText,
   LoaderCircle,
+  Lock,
   ShieldCheck,
   UploadCloud,
   X,
@@ -218,7 +219,15 @@ export function DocumentsManager({
                 }
                 className="flex h-full flex-col gap-3"
               >
-                {canUpload ? (
+                {canUpload && file.locked ? (
+                  <span
+                    title={t('lockedHint')}
+                    className="bg-sunken text-muted absolute end-3 top-3 z-10 inline-flex items-center gap-1 rounded-full px-2 py-0.5 t-small"
+                  >
+                    <Lock aria-hidden className="size-3.5" />
+                    {t('locked')}
+                  </span>
+                ) : canUpload ? (
                   <button
                     type="button"
                     aria-label={t('removeName', { name: file.fileName })}

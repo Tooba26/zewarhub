@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import {
+  EDITABLE_STATUSES,
   MAX_DOCUMENT_BYTES,
   type CreateUpload,
   type DownloadLink,
@@ -35,7 +36,7 @@ export function cleanFileName(name: string): string {
 
 type FileRow = Awaited<ReturnType<TenantTx['storedFile']['findFirstOrThrow']>>;
 
-function summary(row: FileRow): FileSummary {
+function summary(row: FileRow, locked = false): FileSummary {
   return {
     id: row.id,
     fileName: row.fileName,
@@ -44,7 +45,25 @@ function summary(row: FileRow): FileSummary {
     status: row.status,
     rejectReason: (row.rejectReason as RejectReason | null) ?? null,
     createdAt: row.createdAt.toISOString(),
+    locked,
   };
+}
+
+/**
+ * Files attached to an application are evidence while ZewarHub has it: from submission until it
+ * comes back to the seller. They can be removed again once the application is editable.
+ */
+async function lockedFileIds(tx: TenantTx, storeId: string): Promise<Set<string>> {
+  const store = await tx.store.findUniqueOrThrow({
+    where: { id: storeId },
+    select: { status: true },
+  });
+  if (EDITABLE_STATUSES.includes(store.status)) return new Set();
+  const attached = await tx.applicationDocument.findMany({
+    where: { storeId },
+    select: { fileId: true },
+  });
+  return new Set(attached.map((a) => a.fileId));
 }
 
 @Injectable()
@@ -131,28 +150,34 @@ export class DocumentsService {
   }
 
   async list(principal: Principal, access: StoreAccess): Promise<FileSummary[]> {
-    const rows = await this.tenantDb.run(
+    const [rows, locked] = await this.tenantDb.run(
       { userId: principal.userId, storeId: access.storeId },
       (tx) =>
-        tx.storedFile.findMany({
-          where: { storeId: access.storeId, status: { not: 'AWAITING_UPLOAD' }, deletedAt: null },
-          orderBy: { createdAt: 'desc' },
-          take: 100,
-        }),
+        Promise.all([
+          tx.storedFile.findMany({
+            where: { storeId: access.storeId, status: { not: 'AWAITING_UPLOAD' }, deletedAt: null },
+            orderBy: { createdAt: 'desc' },
+            take: 100,
+          }),
+          lockedFileIds(tx, access.storeId),
+        ]),
     );
-    return rows.map(summary);
+    return rows.map((row) => summary(row, locked.has(row.id)));
   }
 
   async get(principal: Principal, access: StoreAccess, fileId: string): Promise<FileSummary> {
-    const row = await this.tenantDb.run(
+    const [row, locked] = await this.tenantDb.run(
       { userId: principal.userId, storeId: access.storeId },
       (tx) =>
-        tx.storedFile.findFirst({
-          where: { id: fileId, storeId: access.storeId, deletedAt: null },
-        }),
+        Promise.all([
+          tx.storedFile.findFirst({
+            where: { id: fileId, storeId: access.storeId, deletedAt: null },
+          }),
+          lockedFileIds(tx, access.storeId),
+        ]),
     );
     if (!row) throw new AppException('NOT_FOUND', 404, 'Not found');
-    return summary(row);
+    return summary(row, locked.has(row.id));
   }
 
   /**
@@ -167,7 +192,17 @@ export class DocumentsService {
           where: { id: fileId, storeId: access.storeId, deletedAt: null },
         });
         if (!found) throw new AppException('NOT_FOUND', 404, 'Not found');
+        if ((await lockedFileIds(tx, access.storeId)).has(fileId)) {
+          throw new AppException(
+            'CONFLICT',
+            409,
+            'Document in review',
+            'This document is part of an application under review, so it cannot be removed now.',
+          );
+        }
         await tx.storedFile.update({ where: { id: fileId }, data: { deletedAt: new Date() } });
+        // A removed file no longer counts as an application document.
+        await tx.applicationDocument.deleteMany({ where: { storeId: access.storeId, fileId } });
         await this.audit.record(
           {
             action: 'file.removed',

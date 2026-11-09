@@ -1,9 +1,15 @@
 'use client';
 
-import { FileText, Users, type LucideIcon } from 'lucide-react';
+import { ClipboardCheck, FileText, Users, type LucideIcon } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/navigation';
 
-const ICONS: Record<'team' | 'documents', LucideIcon> = { team: Users, documents: FileText };
+export type StoreTab = 'application' | 'team' | 'documents';
+
+const ICONS: Record<StoreTab, LucideIcon> = {
+  application: ClipboardCheck,
+  team: Users,
+  documents: FileText,
+};
 
 export function StoreTabs({
   storeId,
@@ -12,7 +18,7 @@ export function StoreTabs({
 }: {
   storeId: string;
   label: string;
-  tabs: { key: 'team' | 'documents'; label: string }[];
+  tabs: { key: StoreTab; label: string }[];
 }) {
   const pathname = usePathname();
   return (

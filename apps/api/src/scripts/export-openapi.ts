@@ -10,6 +10,8 @@ import { buildOpenApiDocument } from '../platform/openapi/openapi.js';
 process.env['DATABASE_URL'] ??= 'postgresql://openapi:openapi@localhost:5432/openapi';
 process.env['VALKEY_URL'] ??= 'redis://localhost:6379';
 process.env['BETTER_AUTH_SECRET'] ??= 'openapi_export_placeholder_secret_0123456789';
+process.env['FIELD_ENCRYPTION_KEYS'] ??= `1:${Buffer.alloc(32).toString('base64')}`;
+process.env['BLIND_INDEX_KEY'] ??= Buffer.alloc(32).toString('base64');
 process.env['WEB_ORIGIN'] ??= 'http://localhost:3000';
 process.env['SMTP_URL'] ??= 'smtp://localhost:1025';
 process.env['S3_ENDPOINT'] ??= 'http://localhost:8333';

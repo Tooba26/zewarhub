@@ -1,11 +1,16 @@
 import { Processor, WorkerHost } from '@nestjs/bullmq';
 import { Logger } from '@nestjs/common';
-import { authEmailPayloadSchema, staffInvitationPayloadSchema } from '@zewarhub/contracts';
+import {
+  authEmailPayloadSchema,
+  staffInvitationPayloadSchema,
+  storeStatusEmailPayloadSchema,
+} from '@zewarhub/contracts';
 import { Job } from 'bullmq';
 import { PrismaService } from '../../platform/database/prisma.service.js';
 import { renderAuthEmail, type AuthEmailKind } from './auth-email.js';
 import type { RenderedEmail } from './email-layout.js';
 import { renderInvitationEmail } from './invitation-email.js';
+import { renderStatusEmail } from './status-email.js';
 import { MailerService } from '../../platform/mail/mailer.service.js';
 
 const HANDLER = 'notifications.email.v1';
@@ -20,6 +25,10 @@ function render(kind: string, data: unknown): { to: string; email: RenderedEmail
   if (kind === 'store.staff-invitation') {
     const payload = staffInvitationPayloadSchema.parse(data);
     return { to: payload.to, email: renderInvitationEmail(payload) };
+  }
+  if (kind === 'store.status-email') {
+    const payload = storeStatusEmailPayloadSchema.parse(data);
+    return { to: payload.to, email: renderStatusEmail(payload) };
   }
   throw new Error(`Unsupported job: ${kind}`);
 }

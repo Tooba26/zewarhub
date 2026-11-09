@@ -1081,6 +1081,545 @@
         ]
       }
     },
+    "/v1/stores/{storeId}/application": {
+      "get": {
+        "operationId": "ApplicationsController_get_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "default": {
+            "description": "Error, as an RFC 9457 problem document",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "summary": "The store application, its status and what is still missing",
+        "tags": [
+          "Application"
+        ]
+      },
+      "patch": {
+        "operationId": "ApplicationsController_update_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "storeTypes": {
+                    "nullable": true,
+                    "minItems": 1,
+                    "maxItems": 3,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "FINE_JEWELLERY",
+                        "ARTIFICIAL_JEWELLERY",
+                        "HANDMADE_ART"
+                      ]
+                    }
+                  },
+                  "legalName": {
+                    "nullable": true,
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "businessKind": {
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "SOLE_PROPRIETOR",
+                      "PARTNERSHIP",
+                      "COMPANY"
+                    ]
+                  },
+                  "description": {
+                    "nullable": true,
+                    "type": "string",
+                    "minLength": 20,
+                    "maxLength": 1000
+                  },
+                  "yearsInBusiness": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 150
+                  },
+                  "province": {
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "PUNJAB",
+                      "SINDH",
+                      "KHYBER_PAKHTUNKHWA",
+                      "BALOCHISTAN",
+                      "ISLAMABAD",
+                      "GILGIT_BALTISTAN",
+                      "AZAD_KASHMIR"
+                    ]
+                  },
+                  "city": {
+                    "nullable": true,
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80
+                  },
+                  "addressLine": {
+                    "nullable": true,
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 200
+                  },
+                  "hasPhysicalShop": {
+                    "nullable": true,
+                    "type": "boolean"
+                  },
+                  "contactPhone": {
+                    "nullable": true,
+                    "type": "string",
+                    "pattern": "^\\+92\\d{9,10}$"
+                  },
+                  "contactEmail": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 254,
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  "website": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 300,
+                    "format": "uri"
+                  },
+                  "instagram": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "facebook": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 300,
+                    "format": "uri"
+                  },
+                  "cnic": {
+                    "nullable": true,
+                    "type": "string",
+                    "pattern": "^\\d{5}-?\\d{7}-?\\d$"
+                  },
+                  "ntn": {
+                    "nullable": true,
+                    "type": "string",
+                    "pattern": "^\\d{7}(-?\\d)?$"
+                  },
+                  "documents": {
+                    "maxItems": 4,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "CNIC_FRONT",
+                            "CNIC_BACK",
+                            "PROOF_OF_ADDRESS",
+                            "TAX_REGISTRATION"
+                          ]
+                        },
+                        "fileId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "fileId"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "default": {
+            "description": "Error, as an RFC 9457 problem document",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Save part of the application. Only while it is with the seller.",
+        "tags": [
+          "Application"
+        ]
+      }
+    },
+    "/v1/stores/{storeId}/application/submit": {
+      "post": {
+        "operationId": "ApplicationsController_submit_v1",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "declaration": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  }
+                },
+                "required": [
+                  "version",
+                  "declaration"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "default": {
+            "description": "Error, as an RFC 9457 problem document",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Submit for review. Refused with a list of issues if incomplete.",
+        "tags": [
+          "Application"
+        ]
+      }
+    },
+    "/v1/admin/review-queue": {
+      "get": {
+        "operationId": "ReviewController_queue_v1",
+        "parameters": [
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "default": "SUBMITTED",
+              "type": "string",
+              "enum": [
+                "SUBMITTED",
+                "UNDER_REVIEW",
+                "MORE_INFO_REQUIRED",
+                "APPROVED",
+                "REJECTED",
+                "SUSPENDED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "default": {
+            "description": "Error, as an RFC 9457 problem document",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Stores in one status, oldest first, with counts for every status",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/v1/admin/stores/{storeId}/review": {
+      "get": {
+        "operationId": "ReviewController_getCase_v1",
+        "parameters": [
+          {
+            "name": "storeId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "default": {
+            "description": "Error, as an RFC 9457 problem document",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "summary": "One review case: submission, documents, history, requests and notes",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/v1/admin/stores/{storeId}/transitions": {
+      "post": {
+        "operationId": "ReviewController_transition_v1",
+        "parameters": [
+          {
+            "name": "storeId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "to": {
+                    "type": "string",
+                    "enum": [
+                      "DRAFT",
+                      "SUBMITTED",
+                      "UNDER_REVIEW",
+                      "MORE_INFO_REQUIRED",
+                      "APPROVED",
+                      "REJECTED",
+                      "SUSPENDED"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 2000
+                  },
+                  "items": {
+                    "maxItems": 30,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 60
+                    }
+                  }
+                },
+                "required": [
+                  "to"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "default": {
+            "description": "Error, as an RFC 9457 problem document",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Change a store status. Decisions need an admin and a reason.",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/v1/admin/stores/{storeId}/notes": {
+      "post": {
+        "operationId": "ReviewController_addNote_v1",
+        "parameters": [
+          {
+            "name": "storeId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 4000
+                  }
+                },
+                "required": [
+                  "body"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "default": {
+            "description": "Error, as an RFC 9457 problem document",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Add an internal note. Sellers never see notes.",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/v1/admin/stores/{storeId}/sensitive/{field}/reveal": {
+      "post": {
+        "operationId": "ReviewController_reveal_v1",
+        "parameters": [
+          {
+            "name": "storeId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "field",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CNIC",
+                "NTN"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "default": {
+            "description": "Error, as an RFC 9457 problem document",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Show a full CNIC or NTN. The reason is logged.",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
     "/v1/auth/sign-in/social": {
       "post": {
         "tags": [
@@ -8734,6 +9273,7 @@
               "NOT_FOUND",
               "METHOD_NOT_ALLOWED",
               "CONFLICT",
+              "APPLICATION_INCOMPLETE",
               "PAYLOAD_TOO_LARGE",
               "RATE_LIMITED",
               "DEPENDENCY_UNAVAILABLE",

@@ -38,6 +38,27 @@ export const fileUploadedPayloadSchema = z.object({
 });
 export type FileUploadedPayload = z.infer<typeof fileUploadedPayloadSchema>;
 
+/** Tells the store owner about a status change. Built by the API, delivered by the worker. */
+export const storeStatusEmailPayloadSchema = z.object({
+  to: z.email(),
+  name: z.string().max(200),
+  locale: z.enum(['en', 'ur']),
+  storeName: z.string().max(100),
+  status: z.enum([
+    'SUBMITTED',
+    'UNDER_REVIEW',
+    'MORE_INFO_REQUIRED',
+    'APPROVED',
+    'REJECTED',
+    'SUSPENDED',
+  ]),
+  /** Back under review after a rejection or suspension, rather than a first review. */
+  reopened: z.boolean(),
+  reason: z.string().max(2000).nullable(),
+  url: z.url(),
+});
+export type StoreStatusEmailPayload = z.infer<typeof storeStatusEmailPayloadSchema>;
+
 /** Every outbox event type, its target queue and its payload schema. */
 export const OUTBOX_EVENTS = {
   'system.ping': { queue: 'system', payload: systemPingPayloadSchema },
@@ -45,6 +66,7 @@ export const OUTBOX_EVENTS = {
   'auth.reset-password': { queue: 'notifications', payload: authEmailPayloadSchema },
   'store.staff-invitation': { queue: 'notifications', payload: staffInvitationPayloadSchema },
   'file.uploaded': { queue: 'media', payload: fileUploadedPayloadSchema },
+  'store.status-email': { queue: 'notifications', payload: storeStatusEmailPayloadSchema },
 } as const satisfies Record<string, { queue: QueueName; payload: z.ZodType }>;
 
 export type OutboxEventType = keyof typeof OUTBOX_EVENTS;

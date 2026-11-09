@@ -59,12 +59,31 @@ What works today, updated at the end of each milestone.
 | Private storage, 60-second attachment-only links           | Working                 | Integration test, including expiry; browser download test                                   |
 | Document access log, append-only                           | Working                 | Integration test                                                                            |
 | Removing a document (red cross, with confirmation)         | Working                 | Integration and browser tests                                                               |
-| Staff view of documents with a required reason             | Working                 | API only. The staff web interface arrives in M4                                             |
+| Staff view of documents with a required reason             | Working                 | Integration test; staff case page from M4                                                   |
 | Storage closed to unsigned requests                        | Working                 | Integration test                                                                            |
 | Cleanup of abandoned uploads                               | **Pending**             | See ADR 0005                                                                                |
 | Encryption at rest                                         | **Depends on provider** | Not available in local SeaweedFS                                                            |
 | Gem-toned cards, collapsible side menu, count-up figures   | Working                 | Browser tests, including reduced motion                                                     |
 | Forms safe before page scripts load                        | Working                 | Browser test with JavaScript off                                                            |
+
+## Store application and review (M4)
+
+| Feature                                                         | Status      | Evidence                                                                            |
+| --------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------- |
+| Multi-step application, saved per step with optimistic locking  | Working     | Integration and browser tests, English and Urdu                                     |
+| Submit checks: fields, CNIC, checked documents, verified phone  | Working     | Integration test; browser test of the declaration                                   |
+| Immutable submissions, one per submit                           | Working     | Integration test, including the database refusing updates and deletes               |
+| Status workflow from the plan's table, people only              | Working     | Unit test of every pair and role; database trigger test; browser tests              |
+| Review queue, case view, claim, information requests, decisions | Working     | Integration and browser tests through every status, in English and Urdu             |
+| Internal staff notes, never shown to sellers                    | Working     | Integration and browser tests                                                       |
+| Status emails to the owner, English and Urdu                    | Working     | Unit tests of every message; integration test of the outbox; browser test inbox     |
+| CNIC and NTN encrypted (AES-256-GCM, key versions), blind index | Working     | Unit and integration tests                                                          |
+| Staff reveal of a full CNIC with a reason, audited              | Working     | Integration test                                                                    |
+| Conflict of interest: staff cannot review their own store       | Working     | Integration test                                                                    |
+| Documents locked while an application is with ZewarHub          | Working     | Integration and browser tests                                                       |
+| Two reviewers claiming at once: only one succeeds               | Working     | Integration test                                                                    |
+| Re-encrypting old values after a key rotation                   | **Pending** | Old key versions keep decrypting; a re-encryption job is needed before removing one |
+| Approved stores listing products                                | **Pending** | Catalogue arrives in M6                                                             |
 
 ## Later milestones
 
@@ -73,7 +92,7 @@ What works today, updated at the end of each milestone.
 | M1        | Design system, English and Urdu shell, design preview pages         | Approved 2026-11-08 |
 | M2        | Accounts, 2FA, roles, row-level security, audit                     | Approved 2026-11-08 |
 | M3        | Uploads and private documents                                       | Approved 2026-11-09 |
-| M4        | Store application and admin review                                  | Pending             |
+| M4        | Store application and admin review                                  | Awaiting approval   |
 | M5        | Screening, risk scoring, reports, suspensions, appeals              | Pending             |
 | M6        | Catalog for all three product types                                 | Pending             |
 | M7        | Media pipeline, AI disclosure, CSV import                           | Pending             |

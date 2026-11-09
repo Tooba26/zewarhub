@@ -61,10 +61,13 @@ model User {
   createdAt           DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt           DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  sessions    Session[]
-  accounts    Account[]
-  twoFactors  TwoFactor[]
-  memberships StoreMembership[]
+  sessions          Session[]
+  accounts          Account[]
+  twoFactors        TwoFactor[]
+  memberships       StoreMembership[]
+  statusEvents      StoreStatusEvent[]
+  reviewAssignments ReviewAssignment[] @relation("ReviewAssignments")
+  reviewNotes       ReviewNote[]       @relation("ReviewNotes")
 
   @@map("users")
 }
@@ -181,20 +184,30 @@ enum StoreRole {
 }
 
 model Store {
-  id          String      @id @default(dbgenerated("uuidv7()")) @db.Uuid
-  name        String
-  storeType   StoreType   @map("store_type")
-  status      StoreStatus @default(DRAFT)
-  countryCode String      @default("PK") @map("country_code") @db.Char(2)
-  currency    String      @default("PKR") @db.Char(3)
-  timezone    String      @default("Asia/Karachi")
-  createdBy   String      @map("created_by") @db.Uuid
-  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id              String      @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  name            String
+  storeType       StoreType   @map("store_type")
+  status          StoreStatus @default(DRAFT)
+  countryCode     String      @default("PK") @map("country_code") @db.Char(2)
+  currency        String      @default("PKR") @db.Char(3)
+  timezone        String      @default("Asia/Karachi")
+  createdBy       String      @map("created_by") @db.Uuid
+  createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+  /// When the store reached its current status. Orders the review queue.
+  statusChangedAt DateTime    @default(now()) @map("status_changed_at") @db.Timestamptz(6)
 
-  memberships StoreMembership[]
-  invitations StaffInvitation[]
-  files       StoredFile[]
+  memberships     StoreMembership[]
+  invitations     StaffInvitation[]
+  files           StoredFile[]
+  application     StoreApplication?
+  applicationDocs ApplicationDocument[]
+  sensitiveFields StoreSensitiveField[]
+  submissions     ApplicationSubmission[]
+  statusEvents    StoreStatusEvent[]
+  infoRequests    InformationRequest[]
+  assignments     ReviewAssignment[]
+  reviewNotes     ReviewNote[]
 
   @@map("stores")
 }
@@ -266,7 +279,8 @@ model StoredFile {
   /// Removed by the store. The record stays for the audit trail; the stored bytes are deleted.
   deletedAt    DateTime?   @map("deleted_at") @db.Timestamptz(6)
 
-  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  store       Store                 @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  attachments ApplicationDocument[]
 
   @@index([storeId, createdAt])
   @@map("stored_files")
@@ -285,4 +299,186 @@ model DocumentAccessLog {
   @@index([fileId, occurredAt])
   @@index([storeId, occurredAt])
   @@map("document_access_logs")
+}
+
+// ---- Applications and review -------------------------------------------------------------------
+
+enum BusinessKind {
+  SOLE_PROPRIETOR
+  PARTNERSHIP
+  COMPANY
+}
+
+enum Province {
+  PUNJAB
+  SINDH
+  KHYBER_PAKHTUNKHWA
+  BALOCHISTAN
+  ISLAMABAD
+  GILGIT_BALTISTAN
+  AZAD_KASHMIR
+}
+
+enum DocumentKind {
+  CNIC_FRONT
+  CNIC_BACK
+  PROOF_OF_ADDRESS
+  TAX_REGISTRATION
+}
+
+enum SensitiveField {
+  CNIC
+  NTN
+}
+
+enum ActorKind {
+  OWNER
+  STAFF
+}
+
+/// The application a store is working on. Every field is optional while it is a draft. Submitting
+/// copies it into an immutable submission.
+model StoreApplication {
+  storeId         String        @id @map("store_id") @db.Uuid
+  /// Optimistic locking: a save names the version it read.
+  version         Int           @default(0)
+  storeTypes      StoreType[]   @map("store_types")
+  legalName       String?       @map("legal_name")
+  businessKind    BusinessKind? @map("business_kind")
+  description     String?
+  yearsInBusiness Int?          @map("years_in_business")
+  province        Province?
+  city            String?
+  addressLine     String?       @map("address_line")
+  hasPhysicalShop Boolean?      @map("has_physical_shop")
+  contactPhone    String?       @map("contact_phone")
+  contactEmail    String?       @map("contact_email")
+  website         String?
+  instagram       String?
+  facebook        String?
+  updatedBy       String        @map("updated_by") @db.Uuid
+  updatedAt       DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@map("store_applications")
+}
+
+/// Which uploaded file is which document on the current application.
+model ApplicationDocument {
+  id        String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  storeId   String       @map("store_id") @db.Uuid
+  kind      DocumentKind
+  fileId    String       @map("file_id") @db.Uuid
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  store Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  file  StoredFile @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+  @@unique([storeId, kind])
+  @@index([fileId])
+  @@map("application_documents")
+}
+
+/// CNIC, NTN and similar. AES-256-GCM with a key version, plus an HMAC blind index so duplicates
+/// can be matched without decrypting. Only the last four characters are shown by default.
+model StoreSensitiveField {
+  id         String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  storeId    String         @map("store_id") @db.Uuid
+  field      SensitiveField
+  ciphertext Bytes
+  iv         Bytes
+  authTag    Bytes          @map("auth_tag")
+  keyVersion Int            @map("key_version")
+  blindIndex String         @map("blind_index")
+  last4      String
+  updatedBy  String         @map("updated_by") @db.Uuid
+  updatedAt  DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@unique([storeId, field])
+  @@index([field, blindIndex])
+  @@map("store_sensitive_fields")
+}
+
+/// An immutable copy of the application as it was submitted. Never updated or deleted.
+model ApplicationSubmission {
+  id          String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  storeId     String   @map("store_id") @db.Uuid
+  number      Int
+  snapshot    Json
+  submittedBy String   @map("submitted_by") @db.Uuid
+  submittedAt DateTime @default(now()) @map("submitted_at") @db.Timestamptz(6)
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@unique([storeId, number])
+  @@map("application_submissions")
+}
+
+/// Every status change, with the person who made it. There is no system actor.
+model StoreStatusEvent {
+  id           String      @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  storeId      String      @map("store_id") @db.Uuid
+  fromStatus   StoreStatus @map("from_status")
+  toStatus     StoreStatus @map("to_status")
+  actorUserId  String      @map("actor_user_id") @db.Uuid
+  actorKind    ActorKind   @map("actor_kind")
+  reason       String?
+  submissionId String?     @map("submission_id") @db.Uuid
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  actor User  @relation(fields: [actorUserId], references: [id])
+
+  @@index([storeId, createdAt])
+  @@map("store_status_events")
+}
+
+/// What a reviewer asked the seller to fix. Resolved by the next submission.
+model InformationRequest {
+  id                   String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  storeId              String    @map("store_id") @db.Uuid
+  requestedBy          String    @map("requested_by") @db.Uuid
+  message              String
+  items                String[]
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  resolvedAt           DateTime? @map("resolved_at") @db.Timestamptz(6)
+  resolvedSubmissionId String?   @map("resolved_submission_id") @db.Uuid
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId, createdAt])
+  @@map("information_requests")
+}
+
+/// Who is reviewing a case. Staff only.
+model ReviewAssignment {
+  id         String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  storeId    String    @map("store_id") @db.Uuid
+  reviewerId String    @map("reviewer_id") @db.Uuid
+  assignedAt DateTime  @default(now()) @map("assigned_at") @db.Timestamptz(6)
+  releasedAt DateTime? @map("released_at") @db.Timestamptz(6)
+
+  store    Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  reviewer User  @relation("ReviewAssignments", fields: [reviewerId], references: [id])
+
+  @@index([storeId, assignedAt])
+  @@map("review_assignments")
+}
+
+/// Internal notes between staff. Sellers never see them. Append-only.
+model ReviewNote {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  storeId   String   @map("store_id") @db.Uuid
+  authorId  String   @map("author_id") @db.Uuid
+  body      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  store  Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  author User  @relation("ReviewNotes", fields: [authorId], references: [id])
+
+  @@index([storeId, createdAt])
+  @@map("review_notes")
 }

@@ -23,3 +23,10 @@ export function formatDate(date: Date, locale: string): string {
     timeZone: 'Asia/Karachi',
   }).format(date);
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Whole days since a moment, for "waiting for 3 days". Computed per request on the server. */
+export function daysSince(iso: string): number {
+  return Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / DAY_MS));
+}

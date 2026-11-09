@@ -39,6 +39,8 @@ docker build -f infra/docker/web.Dockerfile -t zewarhub-web .
 | `SMS_PROVIDER`           | API          | `none` in production until an SMS provider is integrated. Phone verification is then unavailable                |
 | `PASSWORD_BREACH_CHECK`  | API          | Must be `hibp`. Needs outbound HTTPS to `api.pwnedpasswords.com`. Only a 5-character hash prefix is sent        |
 | `AUTH_RATE_LIMIT`        | API          | Leave unset. Production refuses `off`                                                                           |
+| `FIELD_ENCRYPTION_KEYS`  | API          | `1:<base64 32 bytes>`, for example `1:$(openssl rand -base64 32)`. See "Field encryption keys" below            |
+| `BLIND_INDEX_KEY`        | API          | Base64, at least 32 bytes, for example `openssl rand -base64 32`. Never rotate it casually: see below           |
 
 | `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | API, worker | Any S3-compatible provider. Use a key limited to the three buckets |
 | `S3_PUBLIC_ENDPOINT` | API | The storage address browsers use, if different from `S3_ENDPOINT` |
@@ -65,6 +67,15 @@ Run ClamAV's daemon next to the worker, with 2 GB of memory. Signature updates (
 
 - **If it is lost,** every enrolled authenticator stops working, and all users must be signed out. Keep it in your secret manager, with a backup that is separate from the database backups.
 - **If it leaks,** rotate it. That signs everyone out, and two-factor secrets must be re-encrypted, or users re-enrol. Plan this before launch.
+
+### Field encryption keys
+
+`FIELD_ENCRYPTION_KEYS` encrypts CNIC and NTN numbers with AES-256-GCM. Each value records the key version that sealed it.
+
+- **To rotate,** add a new pair with a higher version, such as `1:old,2:new`, and deploy. New values use version 2; old ones still open with version 1. Keep version 1 listed until every value has been re-encrypted. A re-encryption job is still to be written (see feature status), so for now never remove an old version.
+- **If a key is lost,** the numbers it sealed cannot be read. Sellers would need to enter them again. Back the keys up separately from the database.
+- **`BLIND_INDEX_KEY`** makes the hashes used to spot the same CNIC on two stores. Changing it breaks those matches until every index is recomputed, so treat it as permanent.
+- Production refuses keys that decode to the development placeholders.
 
 ### Client addresses and rate limits
 
