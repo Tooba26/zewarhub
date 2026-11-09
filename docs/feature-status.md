@@ -92,7 +92,7 @@ What works today, updated at the end of each milestone.
 | M1        | Design system, English and Urdu shell, design preview pages         | Approved 2026-11-08 |
 | M2        | Accounts, 2FA, roles, row-level security, audit                     | Approved 2026-11-08 |
 | M3        | Uploads and private documents                                       | Approved 2026-11-09 |
-| M4        | Store application and admin review                                  | Awaiting approval   |
+| M4        | Store application and admin review                                  | Approved 2026-11-09 |
 | M5        | Screening, risk scoring, reports, suspensions, appeals              | Pending             |
 | M6        | Catalog for all three product types                                 | Pending             |
 | M7        | Media pipeline, AI disclosure, CSV import                           | Pending             |

@@ -1,6 +1,6 @@
 # ADR 0006: Store application, status workflow and field encryption (M4)
 
-**Status:** Proposed with M4, 2026-11-09
+**Status:** Accepted with M4, 2026-11-09
 
 ## Context
 
