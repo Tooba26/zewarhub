@@ -1,6 +1,6 @@
 # ADR 0007: Screening, reports and appeals (M5)
 
-**Status:** Proposed with M5, 2026-11-09
+**Status:** Accepted with M5, 2026-11-10
 
 ## Context
 

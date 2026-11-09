@@ -114,7 +114,7 @@ What works today, updated at the end of each milestone.
 | M2        | Accounts, 2FA, roles, row-level security, audit                     | Approved 2026-11-08 |
 | M3        | Uploads and private documents                                       | Approved 2026-11-09 |
 | M4        | Store application and admin review                                  | Approved 2026-11-09 |
-| M5        | Screening, risk scoring, reports, suspensions, appeals              | Awaiting approval   |
+| M5        | Screening, risk scoring, reports, suspensions, appeals              | Approved 2026-11-10 |
 | M6        | Catalog for all three product types                                 | Pending             |
 | M7        | Media pipeline, AI disclosure, CSV import                           | Pending             |
 | M8        | Order model, analytics, exports                                     | Pending             |
