@@ -38,7 +38,9 @@ export default async function AppealsPage({ searchParams }: Props) {
     <>
       <div>
         <h1 className="t-title">{t('appealsTitle')}</h1>
-        <p className="text-muted max-w-2xl">{canDecide ? t('appealsLead') : t('appealsLeadReviewer')}</p>
+        <p className="text-muted max-w-2xl">
+          {canDecide ? t('appealsLead') : t('appealsLeadReviewer')}
+        </p>
       </div>
       <DecideFilter
         label={t('filterLabel')}
@@ -57,7 +59,10 @@ export default async function AppealsPage({ searchParams }: Props) {
         <ul className="grid gap-4 lg:grid-cols-2">
           {data.items.map((appeal) => (
             <li key={appeal.id}>
-              <Case gem={appeal.status === 'OPEN' ? 'amethyst' : 'sapphire'} className="flex h-full flex-col gap-3">
+              <Case
+                gem={appeal.status === 'OPEN' ? 'amethyst' : 'sapphire'}
+                className="flex h-full flex-col gap-3"
+              >
                 <div className="flex items-start gap-3">
                   <GemChip icon={Scale} />
                   <div className="min-w-0 flex-1">
@@ -66,7 +71,15 @@ export default async function AppealsPage({ searchParams }: Props) {
                       <StatusBadge status={STATUS_KEYS[appeal.storeStatus]}>
                         {seller(`status.${STATUS_KEYS[appeal.storeStatus]}`)}
                       </StatusBadge>
-                      <Badge tone={appeal.status === 'OPEN' ? 'warning' : appeal.status === 'GRANTED' ? 'success' : 'danger'}>
+                      <Badge
+                        tone={
+                          appeal.status === 'OPEN'
+                            ? 'warning'
+                            : appeal.status === 'GRANTED'
+                              ? 'success'
+                              : 'danger'
+                        }
+                      >
                         {t(`appealStatus.${appeal.status}`)}
                       </Badge>
                     </div>
@@ -75,18 +88,26 @@ export default async function AppealsPage({ searchParams }: Props) {
                 {appeal.decisionReason ? (
                   <div>
                     <p className="t-small text-muted">{t('decisionAppealed')}</p>
-                    <p className="bg-sunken rounded-lg px-3 py-2 whitespace-pre-line">{appeal.decisionReason}</p>
+                    <p className="bg-sunken rounded-lg px-3 py-2 whitespace-pre-line">
+                      {appeal.decisionReason}
+                    </p>
                   </div>
                 ) : null}
                 <div>
                   <p className="t-small text-muted">{t('sellerSays')}</p>
-                  <blockquote className="border-gold border-s-4 ps-4 whitespace-pre-line">{appeal.message}</blockquote>
+                  <blockquote className="border-gold border-s-4 ps-4 whitespace-pre-line">
+                    {appeal.message}
+                  </blockquote>
                 </div>
                 <p className="t-small text-muted">
-                  <time dateTime={appeal.createdAt}>{formatDate(new Date(appeal.createdAt), locale)}</time>
+                  <time dateTime={appeal.createdAt}>
+                    {formatDate(new Date(appeal.createdAt), locale)}
+                  </time>
                 </p>
                 {appeal.response ? (
-                  <p className="bg-sunken rounded-lg px-3 py-2 whitespace-pre-line">{appeal.response}</p>
+                  <p className="bg-sunken rounded-lg px-3 py-2 whitespace-pre-line">
+                    {appeal.response}
+                  </p>
                 ) : null}
                 {appeal.status === 'OPEN' && canDecide ? <DecideAppeal appeal={appeal} /> : null}
                 <div className="mt-auto">

@@ -101,7 +101,7 @@ export function DataTable({
       role="region"
       aria-label={scrollLabel}
       tabIndex={0}
-      className="border-rule bg-surface overflow-x-auto rounded-lg border"
+      className="glass overflow-x-auto rounded-2xl"
     >
       <table className="font-dense t-small w-full min-w-[34rem] border-collapse">
         <caption className="text-muted border-rule border-b px-4 py-2 text-start">

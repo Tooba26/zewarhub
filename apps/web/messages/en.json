@@ -919,7 +919,8 @@
     "copyLabel": "Copy the {label}",
     "checkNow": "Check now",
     "proofNotFound": "We could not find it yet. DNS changes can take a while; try again in a few minutes.",
-    "proofDone": "Thank you. Your website is confirmed as yours."
+    "proofDone": "Thank you. Your website is confirmed as yours.",
+    "showMore": "Show {count} more"
   },
   "storePage": {
     "unavailableTitle": "Store unavailable",

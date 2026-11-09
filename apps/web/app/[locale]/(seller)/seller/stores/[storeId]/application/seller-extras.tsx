@@ -44,7 +44,13 @@ function CopyRow({ label, value }: { label: string; value: string }) {
 }
 
 /** How the seller proves the website they gave is theirs. A website is optional. */
-export function DomainProof({ storeId, initial }: { storeId: string; initial: DomainVerification }) {
+export function DomainProof({
+  storeId,
+  initial,
+}: {
+  storeId: string;
+  initial: DomainVerification;
+}) {
   const t = useTranslations('screening');
   const action = useApiAction();
   const [proof, setProof] = useState(initial);

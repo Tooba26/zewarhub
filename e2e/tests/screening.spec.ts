@@ -1,13 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { latestMessage, staffMember } from './accounts.js';
-import {
-  fillByApi,
-  moveByApi,
-  sellerWithStore,
-  submitByApi,
-  uniqueCnic,
-} from './stores-api.js';
+import { fillByApi, moveByApi, sellerWithStore, submitByApi, uniqueCnic } from './stores-api.js';
 
 async function expectAccessible(page: Page) {
   const { violations } = await new AxeBuilder({ page })
@@ -78,7 +72,11 @@ test.describe('screening', () => {
   });
 
   test('lets a seller prove their website is theirs', async ({ page }) => {
-    const seller = await sellerWithStore(page, 'domain-proof', `Proven Shop ${String(Date.now()).slice(-6)}`);
+    const seller = await sellerWithStore(
+      page,
+      'domain-proof',
+      `Proven Shop ${String(Date.now()).slice(-6)}`,
+    );
     await fillByApi(page.request, seller.storeId, { website: 'https://proven-shop.example' });
     await page.reload();
     await expect(page.getByRole('heading', { name: 'Prove the website is yours' })).toBeVisible();
@@ -129,9 +127,7 @@ test.describe('reports, suspension and appeals', () => {
     await expectAccessible(admin.page);
     await report.getByRole('link', { name: `Open case: ${name}` }).click();
     await admin.page.getByRole('button', { name: 'Suspend', exact: true }).click();
-    await admin.page
-      .getByLabel('Report this suspension follows')
-      .selectOption({ index: 1 });
+    await admin.page.getByLabel('Report this suspension follows').selectOption({ index: 1 });
     await admin.page.getByLabel(/^Reason\s*\*?$/).fill('Counterfeit report under investigation.');
     await admin.page.getByRole('button', { name: 'Suspend the store' }).click();
     await expect(statusBadge(admin.page, 'Suspended')).toBeVisible();

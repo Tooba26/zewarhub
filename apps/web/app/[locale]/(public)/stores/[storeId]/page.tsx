@@ -27,7 +27,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: store.available ? store.name : t('unavailableTitle') };
 }
 
-const ART = { FINE_JEWELLERY: 'choker', ARTIFICIAL_JEWELLERY: 'jhumka', HANDMADE_ART: 'necklace' } as const;
+const ART = {
+  FINE_JEWELLERY: 'choker',
+  ARTIFICIAL_JEWELLERY: 'jhumka',
+  HANDMADE_ART: 'necklace',
+} as const;
 
 /**
  * A store's public page. Product listings arrive with the catalogue; for now it introduces the
@@ -44,7 +48,10 @@ export default async function PublicStorePage({ params }: Props) {
   const first = (store.storeTypes[0] ?? 'FINE_JEWELLERY') as keyof typeof ART;
 
   return (
-    <main id="content" className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-12 sm:px-6">
+    <main
+      id="content"
+      className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-12 sm:px-6"
+    >
       {store.available ? (
         <Case sheen gem="gold" className="grid p-0 sm:grid-cols-[14rem_1fr]">
           <div className="velvet flex justify-center p-6">

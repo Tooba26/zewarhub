@@ -30,22 +30,46 @@ function ScoreRing({ score, label }: { score: number; label: string }) {
       role="img"
       aria-label={label}
     >
-      <span className="bg-surface grid size-[4.6rem] place-items-center rounded-full">
+      <span className="bg-solid grid size-[4.6rem] place-items-center rounded-full">
         <span className="t-title leading-none">{score}</span>
       </span>
     </div>
   );
 }
 
+/** Long lists stay short: the first few matches show, the rest open on request. */
+const SHOWN = 4;
+
 function StoreLinks({ stores, extra }: { stores: EvidenceStore[]; extra?: ReactNode }) {
+  const t = useTranslations('screening');
+  const rest = stores.slice(SHOWN);
+  return (
+    <>
+      <StoreList stores={stores.slice(0, SHOWN)} extra={rest.length === 0 ? extra : null} />
+      {rest.length > 0 ? (
+        <details className="group mt-2">
+          <summary className="hl link t-small inline-flex min-h-11 cursor-pointer items-center px-2">
+            {t('showMore', { count: rest.length })}
+          </summary>
+          <StoreList stores={rest} extra={extra} />
+        </details>
+      ) : null}
+    </>
+  );
+}
+
+function StoreList({ stores, extra }: { stores: EvidenceStore[]; extra?: ReactNode }) {
   const t = useTranslations('screening');
   const seller = useTranslations('seller');
   return (
-    <ul className="mt-2 flex flex-col gap-2">
+    <ul className="mt-2 grid gap-2 sm:grid-cols-2">
       {stores.map((store) => (
         <li key={store.storeId} className="bg-sunken flex flex-col gap-1 rounded-xl p-3">
           <div className="flex flex-wrap items-center gap-2">
-            <Link href={`/admin/review/${store.storeId}`} className="hl rounded-md px-1 font-medium">
+            <Link
+              href={`/admin/review/${store.storeId}`}
+              className="hl rounded-md px-1 font-medium"
+            >
               {store.storeName}
             </Link>
             <StatusBadge status={STATUS_KEYS[store.status]}>
@@ -65,7 +89,7 @@ function StoreLinks({ stores, extra }: { stores: EvidenceStore[]; extra?: ReactN
           )}
         </li>
       ))}
-      {extra}
+      {extra ? <li className="sm:col-span-2">{extra}</li> : null}
     </ul>
   );
 }
@@ -80,7 +104,7 @@ function ReasonBody({ reason }: { reason: RiskReason }) {
         stores={evidence['stores'] as EvidenceStore[]}
         extra={
           evidence['sameOwner'] === true ? (
-            <li className="t-small text-muted">{t('sameOwnerNote')}</li>
+            <p className="t-small text-muted">{t('sameOwnerNote')}</p>
           ) : null
         }
       />
@@ -129,7 +153,11 @@ export function RiskPanel({ risk, action }: { risk: RiskAssessment | null; actio
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 className="t-heading">{t('title')}</h2>
           <div className="flex flex-wrap items-center gap-2">
-            <Badge tone={risk.band === 'HIGH' ? 'danger' : risk.band === 'MEDIUM' ? 'warning' : 'success'}>
+            <Badge
+              tone={
+                risk.band === 'HIGH' ? 'danger' : risk.band === 'MEDIUM' ? 'warning' : 'success'
+              }
+            >
               {t(`bands.${risk.band}`)}
             </Badge>
             <span className="t-small text-muted">

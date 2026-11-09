@@ -32,7 +32,11 @@ function Turnstile({ siteKey, onToken }: { siteKey: string; onToken: (token: str
   useEffect(() => {
     const render = () => {
       if (box.current && window.turnstile && !box.current.hasChildNodes()) {
-        window.turnstile.render(box.current, { sitekey: siteKey, language: locale, callback: onToken });
+        window.turnstile.render(box.current, {
+          sitekey: siteKey,
+          language: locale,
+          callback: onToken,
+        });
       }
     };
     if (window.turnstile) {
@@ -56,9 +60,11 @@ export function ReportForm({ storeId, siteKey }: { storeId: string; siteKey: str
   const [details, setDetails] = useState('');
   const [email, setEmail] = useState('');
   const [token, setToken] = useState('');
-  const [errors, setErrors] = useState<{ category?: boolean; details?: boolean; captcha?: boolean }>(
-    {},
-  );
+  const [errors, setErrors] = useState<{
+    category?: boolean;
+    details?: boolean;
+    captcha?: boolean;
+  }>({});
   const [sent, setSent] = useState(false);
 
   async function onSubmit(event: SyntheticEvent<HTMLFormElement>) {
@@ -91,11 +97,11 @@ export function ReportForm({ storeId, siteKey }: { storeId: string; siteKey: str
   if (sent) {
     return (
       <div role="status">
-      <Case gem="emerald" className="flex flex-col items-start gap-3">
-        <GemChip icon={CircleCheck} />
-        <h2 className="t-heading">{t('sentTitle')}</h2>
-        <p className="text-muted">{t('sentBody')}</p>
-      </Case>
+        <Case gem="emerald" className="flex flex-col items-start gap-3">
+          <GemChip icon={CircleCheck} />
+          <h2 className="t-heading">{t('sentTitle')}</h2>
+          <p className="text-muted">{t('sentBody')}</p>
+        </Case>
       </div>
     );
   }
@@ -123,7 +129,7 @@ export function ReportForm({ storeId, siteKey }: { storeId: string; siteKey: str
                     setCategory(value);
                     setErrors(({ category: _, ...rest }) => rest);
                   }}
-                  className="accent-accent"
+                  className="accent-accent size-6 shrink-0"
                 />
                 {admin(`reportCategories.${value}`)}
               </label>

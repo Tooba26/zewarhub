@@ -136,7 +136,7 @@ export function DashboardShell({
       <aside
         data-collapsed={collapsed ? '' : undefined}
         className={cn(
-          'border-rule bg-surface sticky top-0 z-30 hidden h-dvh shrink-0 flex-col border-e transition-[width] duration-300 lg:flex',
+          'glass sticky top-0 z-30 hidden h-dvh shrink-0 flex-col rounded-e-[1.75rem] border-y-0 border-s-0 transition-[width] duration-300 lg:flex',
           collapsed ? 'w-[4.75rem]' : 'w-64',
         )}
       >

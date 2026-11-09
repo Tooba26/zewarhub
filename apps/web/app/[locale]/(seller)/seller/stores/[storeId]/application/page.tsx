@@ -154,7 +154,7 @@ export default async function ApplicationPage({ params }: Props) {
             <h2 className="t-heading">{t('yourAnswers')}</h2>
             <div className="grid gap-3 lg:grid-cols-2">
               {SECTIONS.map((section) => (
-                <section key={section} className="border-rule bg-surface rounded-xl border p-4">
+                <section key={section} className="glass rounded-2xl p-5">
                   <h3 className="font-semibold">{t(`steps.${section}`)}</h3>
                   <div className="mt-2">
                     <SectionDetails
@@ -174,13 +174,19 @@ export default async function ApplicationPage({ params }: Props) {
 
       {app.canAppeal ? <AppealForm storeId={storeId} /> : null}
       {app.appeal ? (
-        <Case gem={app.appeal.status === 'DENIED' ? 'ruby' : 'amethyst'} className="flex flex-col gap-2">
+        <Case
+          gem={app.appeal.status === 'DENIED' ? 'ruby' : 'amethyst'}
+          className="flex flex-col gap-2"
+        >
           <h2 className="t-heading">{screening(`sellerAppeal.${app.appeal.status}`)}</h2>
           <blockquote className="border-gold border-s-4 ps-4 whitespace-pre-line">
             {app.appeal.message}
           </blockquote>
           {app.appeal.response ? (
-            <Alert tone={app.appeal.status === 'GRANTED' ? 'success' : 'info'} title={screening('responseFromZewarHub')}>
+            <Alert
+              tone={app.appeal.status === 'GRANTED' ? 'success' : 'info'}
+              title={screening('responseFromZewarHub')}
+            >
               <p className="whitespace-pre-line">{app.appeal.response}</p>
             </Alert>
           ) : null}

@@ -26,7 +26,10 @@ export async function sellerWithStore(page: Page, label: string, storeName: stri
   await page.goto('/en/seller');
   await page.getByLabel('Store name').fill(storeName);
   await page.getByRole('button', { name: 'Start store' }).click();
-  await page.getByRole('link', { name: /Continue application/ }).first().click();
+  await page
+    .getByRole('link', { name: /Continue application/ })
+    .first()
+    .click();
   await expect(page.getByRole('heading', { name: 'Store application' })).toBeVisible();
   const storeId = /stores\/([0-9a-f-]{36})\//.exec(page.url())?.[1] ?? '';
   expect(storeId).not.toBe('');
@@ -58,7 +61,9 @@ export async function fillByApi(
       .poll(
         async () =>
           (
-            (await (await request.get(`/api/v1/stores/${storeId}/files/${ticket.fileId}`)).json()) as {
+            (await (
+              await request.get(`/api/v1/stores/${storeId}/files/${ticket.fileId}`)
+            ).json()) as {
               status: string;
             }
           ).status,

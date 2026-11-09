@@ -55,7 +55,10 @@ export default async function ReportsPage({ searchParams }: Props) {
         <ul className="grid gap-4 lg:grid-cols-2">
           {data.items.map((report) => (
             <li key={report.id}>
-              <Case gem={report.status === 'OPEN' ? 'ruby' : 'sapphire'} className="flex h-full flex-col gap-3">
+              <Case
+                gem={report.status === 'OPEN' ? 'ruby' : 'sapphire'}
+                className="flex h-full flex-col gap-3"
+              >
                 <div className="flex items-start gap-3">
                   <GemChip icon={Flag} />
                   <div className="min-w-0 flex-1">
@@ -70,7 +73,9 @@ export default async function ReportsPage({ searchParams }: Props) {
                 </div>
                 <p className="whitespace-pre-line">{report.details}</p>
                 <p className="t-small text-muted">
-                  <time dateTime={report.createdAt}>{formatDate(new Date(report.createdAt), locale)}</time>
+                  <time dateTime={report.createdAt}>
+                    {formatDate(new Date(report.createdAt), locale)}
+                  </time>
                   {report.reporterEmail ? (
                     <>
                       {' · '}

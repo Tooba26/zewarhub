@@ -14,7 +14,11 @@ import { getCurrentUser } from '@/lib/session';
 import { notFound } from 'next/navigation';
 import { SECTIONS, SectionDetails } from '@/components/applications/application-details';
 import { RiskPanel } from '@/components/applications/risk-panel';
-import { DecideAppeal, RerunScreening, ResolveReport } from '@/components/applications/staff-actions';
+import {
+  DecideAppeal,
+  RerunScreening,
+  ResolveReport,
+} from '@/components/applications/staff-actions';
 import { StatusTimeline } from '@/components/applications/status-timeline';
 import { Breadcrumbs, Case, GemChip } from '@/components/ui/content';
 import { Badge, StatusBadge } from '@/components/ui/feedback';
@@ -116,10 +120,21 @@ export default async function ReviewCasePage({ params }: Props) {
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="flex min-w-0 flex-col gap-6">
           {review.appeal ? (
-            <Case gem={review.appeal.status === 'OPEN' ? 'amethyst' : 'sapphire'} className="flex flex-col gap-3">
+            <Case
+              gem={review.appeal.status === 'OPEN' ? 'amethyst' : 'sapphire'}
+              className="flex flex-col gap-3"
+            >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="t-heading">{screening('appealTitle')}</h2>
-                <Badge tone={review.appeal.status === 'OPEN' ? 'warning' : review.appeal.status === 'GRANTED' ? 'success' : 'danger'}>
+                <Badge
+                  tone={
+                    review.appeal.status === 'OPEN'
+                      ? 'warning'
+                      : review.appeal.status === 'GRANTED'
+                        ? 'success'
+                        : 'danger'
+                  }
+                >
                   {screening(`appealStatus.${review.appeal.status}`)}
                 </Badge>
               </div>
@@ -127,7 +142,9 @@ export default async function ReviewCasePage({ params }: Props) {
                 {review.appeal.message}
               </blockquote>
               {review.appeal.response ? (
-                <p className="bg-sunken rounded-lg px-3 py-2 whitespace-pre-line">{review.appeal.response}</p>
+                <p className="bg-sunken rounded-lg px-3 py-2 whitespace-pre-line">
+                  {review.appeal.response}
+                </p>
               ) : null}
               {review.appeal.status === 'OPEN' && me?.platformRole === 'ADMIN' ? (
                 <DecideAppeal appeal={review.appeal} />
@@ -142,7 +159,7 @@ export default async function ReviewCasePage({ params }: Props) {
               <h2 className="t-heading">{t('submissionTitle')}</h2>
               <div className="grid gap-3 lg:grid-cols-2">
                 {SECTIONS.map((section) => (
-                  <section key={section} className="border-rule bg-surface rounded-xl border p-4">
+                  <section key={section} className="glass rounded-2xl p-5">
                     <h3 className="font-semibold">{application(`steps.${section}`)}</h3>
                     <div className="mt-2">
                       <SectionDetails
@@ -194,7 +211,10 @@ export default async function ReviewCasePage({ params }: Props) {
               <ul className="flex flex-col gap-3">
                 {review.reports.map((report) => (
                   <li key={report.id}>
-                    <Case gem={report.status === 'OPEN' ? 'ruby' : 'sapphire'} className="flex flex-col gap-2">
+                    <Case
+                      gem={report.status === 'OPEN' ? 'ruby' : 'sapphire'}
+                      className="flex flex-col gap-2"
+                    >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <p className="font-medium">{t(`reportCategories.${report.category}`)}</p>
                         <Badge tone={report.status === 'OPEN' ? 'warning' : 'neutral'}>
@@ -203,7 +223,9 @@ export default async function ReviewCasePage({ params }: Props) {
                       </div>
                       <p className="whitespace-pre-line">{report.details}</p>
                       <p className="t-small text-muted">
-                        <time dateTime={report.createdAt}>{formatDate(new Date(report.createdAt), locale)}</time>
+                        <time dateTime={report.createdAt}>
+                          {formatDate(new Date(report.createdAt), locale)}
+                        </time>
                         {report.reporterEmail ? (
                           <>
                             {' · '}
@@ -212,7 +234,9 @@ export default async function ReviewCasePage({ params }: Props) {
                         ) : null}
                       </p>
                       {report.resolutionNote ? (
-                        <p className="bg-sunken t-small rounded-lg px-3 py-2">{report.resolutionNote}</p>
+                        <p className="bg-sunken t-small rounded-lg px-3 py-2">
+                          {report.resolutionNote}
+                        </p>
                       ) : null}
                       {report.status === 'OPEN' ? <ResolveReport report={report} /> : null}
                     </Case>

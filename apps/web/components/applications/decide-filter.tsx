@@ -28,7 +28,9 @@ export function DecideFilter({
               aria-current={option.value === current ? 'page' : undefined}
               className={cn(
                 `hl gem-${option.gem} queue-chip inline-flex min-h-11 items-center gap-2 rounded-full border px-4`,
-                option.value === current ? 'queue-chip-active font-semibold' : 'border-rule text-muted',
+                option.value === current
+                  ? 'queue-chip-active font-semibold'
+                  : 'border-rule text-muted',
               )}
             >
               {option.label}

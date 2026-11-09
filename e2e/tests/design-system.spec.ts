@@ -277,7 +277,7 @@ test.describe('theme', () => {
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(
-      'rgb(23, 16, 25)',
+      'rgb(20, 13, 23)',
     );
     await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked();
   });
@@ -287,7 +287,7 @@ test.describe('theme', () => {
     const page = await context.newPage();
     await page.goto('http://localhost:3000/en');
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(
-      'rgb(23, 16, 25)',
+      'rgb(20, 13, 23)',
     );
     await context.close();
   });

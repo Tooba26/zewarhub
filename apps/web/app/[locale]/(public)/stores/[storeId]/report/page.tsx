@@ -27,7 +27,10 @@ export default async function ReportStorePage({ params }: Props) {
   }
 
   return (
-    <main id="content" className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-12 sm:px-6">
+    <main
+      id="content"
+      className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-12 sm:px-6"
+    >
       <Breadcrumbs
         label={t('breadcrumb')}
         items={[{ label: store.name, href: `/stores/${store.id}` }, { label: t('reportTitle') }]}

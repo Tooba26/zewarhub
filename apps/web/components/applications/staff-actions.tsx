@@ -41,7 +41,11 @@ export function RerunScreening({ storeId }: { storeId: string }) {
   );
 }
 
-type Choice<T extends string> = { value: T; label: string; variant: 'primary' | 'danger' | 'secondary' };
+type Choice<T extends string> = {
+  value: T;
+  label: string;
+  variant: 'primary' | 'danger' | 'secondary';
+};
 
 /** Two outcomes, each needing a written note: used for appeals and reports. */
 function OutcomeForm<T extends string>({
