@@ -11,13 +11,27 @@
       "env": ["NODE_ENV", "NEXT_PUBLIC_*"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**", "!.next/standalone/**"]
     },
-    "lint": { "dependsOn": ["^build", "db:generate"] },
-    "typecheck": { "dependsOn": ["^build", "db:generate"] },
-    "test": { "dependsOn": ["^build", "db:generate"] },
+    "lint": {
+      "dependsOn": ["^build", "db:generate"]
+    },
+    "typecheck": {
+      "dependsOn": ["^build", "db:generate"]
+    },
+    "test": {
+      "dependsOn": ["^build", "db:generate"]
+    },
     "test:integration": {
       "dependsOn": ["^build", "db:generate"],
       "cache": false
     },
-    "dev": { "dependsOn": ["^build", "db:generate"], "cache": false, "persistent": true }
+    "dev": {
+      "dependsOn": ["^build", "db:generate"],
+      "cache": false,
+      "persistent": true
+    },
+    "job:ping": {
+      "dependsOn": ["^build", "db:generate"],
+      "cache": false
+    }
   }
 }
