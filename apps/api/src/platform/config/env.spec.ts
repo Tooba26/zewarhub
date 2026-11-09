@@ -87,6 +87,8 @@ describe('parseEnv', () => {
         SMS_PROVIDER: 'none',
         PASSWORD_BREACH_CHECK: 'hibp',
         MALWARE_SCANNER: 'clamd',
+        CAPTCHA_PROVIDER: 'turnstile',
+        TURNSTILE_SECRET_KEY: 'real',
         AUTH_RATE_LIMIT: 'off',
       }),
     ).toThrow(/AUTH_RATE_LIMIT/);
@@ -111,6 +113,8 @@ describe('parseEnv', () => {
         SMS_PROVIDER: 'none',
         PASSWORD_BREACH_CHECK: 'hibp',
         MALWARE_SCANNER: 'clamd',
+        CAPTCHA_PROVIDER: 'turnstile',
+        TURNSTILE_SECRET_KEY: 'real',
       }),
     ).not.toThrow();
     expect(() =>
@@ -137,10 +141,34 @@ describe('parseEnv', () => {
       SMS_PROVIDER: 'none',
       PASSWORD_BREACH_CHECK: 'hibp',
       MALWARE_SCANNER: 'clamd',
+      CAPTCHA_PROVIDER: 'turnstile',
+      TURNSTILE_SECRET_KEY: 'real',
     };
     expect(() => parseEnv(production)).not.toThrow();
     expect(() => parseEnv({ ...production, FIELD_ENCRYPTION_KEYS: '1:' + devKey })).toThrow(
       /FIELD_ENCRYPTION_KEYS/,
     );
+  });
+});
+
+describe('screening and report settings', () => {
+  const production = {
+    ...valid,
+    NODE_ENV: 'production',
+    DATABASE_URL: 'postgresql://app:real@db:5432/zewarhub',
+    BETTER_AUTH_SECRET: 'a_real_secret_that_is_long_enough_for_production',
+    SMS_PROVIDER: 'none',
+    PASSWORD_BREACH_CHECK: 'hibp',
+    MALWARE_SCANNER: 'clamd',
+    CAPTCHA_PROVIDER: 'turnstile',
+    TURNSTILE_SECRET_KEY: 'real',
+  };
+
+  it('refuses fixture website checks and the mock CAPTCHA in production', () => {
+    expect(() => parseEnv(production)).not.toThrow();
+    expect(() => parseEnv({ ...production, WEBSITE_CHECKS: 'fixtures' })).toThrow(/WEBSITE_CHECKS/);
+    expect(() => parseEnv({ ...production, CAPTCHA_PROVIDER: 'mock' })).toThrow(/CAPTCHA_PROVIDER/);
+    const withoutKey = { ...production, TURNSTILE_SECRET_KEY: undefined };
+    expect(() => parseEnv(withoutKey)).toThrow(/CAPTCHA_PROVIDER/);
   });
 });

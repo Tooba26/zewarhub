@@ -12,6 +12,7 @@ import type { MalwareScanner } from '../../platform/scanning/scanner.js';
 import { sniffDocumentType } from '../../platform/scanning/sniff.js';
 import { StorageService } from '../../platform/storage/storage.service.js';
 import { TenantDb } from '../../platform/tenancy/tenant-db.js';
+import { differenceHash } from '../screening/dhash.js';
 import { documentKey, quarantineKey } from './documents.service.js';
 
 export const MALWARE_SCANNER = Symbol('MALWARE_SCANNER');
@@ -111,7 +112,26 @@ export class FileScanProcessor extends WorkerHost {
       await this.storage.remove('private', target);
       return { outcome: 'removed' };
     }
+    if (detected.startsWith('image/')) await this.fingerprint(storeId, fileId, content);
     this.logger.log({ fileId, storeId }, 'Upload passed checks');
     return { outcome: 'clean' };
+  }
+
+  /**
+   * A perceptual hash, so screening can spot the same identity photo on another store. A picture
+   * that cannot be decoded still passed every safety check, so it stays clean, just unhashed.
+   */
+  private async fingerprint(storeId: string, fileId: string, content: Uint8Array) {
+    try {
+      const dhash = await differenceHash(content);
+      await this.tenantDb.run({ storeId }, (tx) =>
+        tx.imageFingerprint.createMany({
+          data: [{ fileId, storeId, dhash }],
+          skipDuplicates: true,
+        }),
+      );
+    } catch (error) {
+      this.logger.warn({ err: error, fileId }, 'Could not fingerprint image');
+    }
   }
 }

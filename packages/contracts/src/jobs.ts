@@ -1,7 +1,14 @@
 import { z } from 'zod';
 
 /** Background queues required by the plan. Each scales and fails independently. */
-export const QUEUE_NAMES = ['system', 'media', 'reports', 'notifications', 'ai'] as const;
+export const QUEUE_NAMES = [
+  'system',
+  'media',
+  'reports',
+  'notifications',
+  'ai',
+  'screening',
+] as const;
 export type QueueName = (typeof QUEUE_NAMES)[number];
 
 export const systemPingPayloadSchema = z.object({
@@ -59,6 +66,25 @@ export const storeStatusEmailPayloadSchema = z.object({
 });
 export type StoreStatusEmailPayload = z.infer<typeof storeStatusEmailPayloadSchema>;
 
+/** Runs the screening checks for a store. It only records findings; it never changes a status. */
+export const storeScreenPayloadSchema = z.object({
+  storeId: z.uuid(),
+  trigger: z.enum(['submitted', 'staff', 'domain-verified']),
+});
+export type StoreScreenPayload = z.infer<typeof storeScreenPayloadSchema>;
+
+/** Tells the owner how an appeal was decided. */
+export const appealEmailPayloadSchema = z.object({
+  to: z.email(),
+  name: z.string().max(200),
+  locale: z.enum(['en', 'ur']),
+  storeName: z.string().max(100),
+  outcome: z.enum(['GRANTED', 'DENIED']),
+  response: z.string().max(2000),
+  url: z.url(),
+});
+export type AppealEmailPayload = z.infer<typeof appealEmailPayloadSchema>;
+
 /** Every outbox event type, its target queue and its payload schema. */
 export const OUTBOX_EVENTS = {
   'system.ping': { queue: 'system', payload: systemPingPayloadSchema },
@@ -67,6 +93,8 @@ export const OUTBOX_EVENTS = {
   'store.staff-invitation': { queue: 'notifications', payload: staffInvitationPayloadSchema },
   'file.uploaded': { queue: 'media', payload: fileUploadedPayloadSchema },
   'store.status-email': { queue: 'notifications', payload: storeStatusEmailPayloadSchema },
+  'store.appeal-email': { queue: 'notifications', payload: appealEmailPayloadSchema },
+  'store.screen': { queue: 'screening', payload: storeScreenPayloadSchema },
 } as const satisfies Record<string, { queue: QueueName; payload: z.ZodType }>;
 
 export type OutboxEventType = keyof typeof OUTBOX_EVENTS;

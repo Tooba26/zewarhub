@@ -2,6 +2,7 @@ import type { INestApplicationContext } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import type pg from 'pg';
+import sharp from 'sharp';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 import { EICAR_TEST_STRING } from '../src/platform/scanning/eicar.js';
@@ -110,6 +111,32 @@ describe('private documents', () => {
     expect(download.headers.get('content-disposition')).toMatch(/^attachment;/);
     expect(download.headers.get('content-disposition')).toContain('passwd.pdf');
     expect(download.headers.get('content-disposition')).not.toContain('..');
+  });
+
+  it('fingerprints a clean photo, so screening can spot it on another store', async () => {
+    const photo = await sharp({
+      create: { width: 120, height: 80, channels: 3, background: '#b08d3c' },
+    })
+      .composite([
+        {
+          input: await sharp({
+            create: { width: 40, height: 40, channels: 3, background: '#241728' },
+          })
+            .png()
+            .toBuffer(),
+          left: 20,
+          top: 20,
+        },
+      ])
+      .jpeg()
+      .toBuffer();
+    const file = await upload(new Uint8Array(photo), 'image/jpeg', 'cnic-photo.jpg');
+    expect(file.status).toBe('CLEAN');
+    const { rows } = await db.query<{ dhash: string }>(
+      'SELECT dhash::text FROM image_fingerprints WHERE file_id = $1',
+      [file.id],
+    );
+    expect(rows).toHaveLength(1);
   });
 
   it('stops the link working once it expires', async () => {

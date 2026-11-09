@@ -56,7 +56,10 @@ describe('tenant isolation', () => {
         const verb = method === undefined ? undefined : METHOD_NAMES[method];
         if (path === undefined || !verb) continue;
         const full = `/v1/${base}/${path}`.replace(/\/+/g, '/').replace(/\/$/, '');
-        if (full.includes(':storeId')) routes.push({ method: verb, path: full });
+        // Public store pages are open to everyone by design; the route-access test lists them.
+        if (full.includes(':storeId') && !full.startsWith('/v1/public/')) {
+          routes.push({ method: verb, path: full });
+        }
       }
     }
     return routes;

@@ -61,4 +61,24 @@ export class TenantDb {
       return work(tx);
     });
   }
+
+  /**
+   * Background jobs that must look across stores, such as screening. There is no person, so the
+   * audit entry has no actor; the job name is the reason. Nothing reached this way can change a
+   * store's status: the status workflow needs a person, and the database enforces that.
+   */
+  system<T>(reason: string, work: (tx: TenantTx) => Promise<T>): Promise<T> {
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT set_config('app.platform_access', 'on', true)`;
+      await this.audit.record(
+        {
+          action: 'platform.system_access',
+          outcome: 'success',
+          metadata: { reason },
+        },
+        tx,
+      );
+      return work(tx);
+    });
+  }
 }

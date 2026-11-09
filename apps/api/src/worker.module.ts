@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { FileScanModule } from './modules/documents/file-scan.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
+import { ScreeningCoreModule } from './modules/screening/screening.module.js';
+import { ScreeningProcessor } from './modules/screening/screening.processor.js';
 import { SystemPingProcessor } from './modules/system/system-ping.processor.js';
 import { ConfigModule } from './platform/config/config.module.js';
 import { DatabaseModule } from './platform/database/database.module.js';
@@ -23,7 +25,8 @@ import { TenancyModule } from './platform/tenancy/tenancy.module.js';
     ReadinessModule,
     NotificationsModule,
     FileScanModule,
+    ScreeningCoreModule,
   ],
-  providers: [OutboxRelayService, WorkerHealthServer, SystemPingProcessor],
+  providers: [OutboxRelayService, WorkerHealthServer, SystemPingProcessor, ScreeningProcessor],
 })
 export class WorkerModule {}

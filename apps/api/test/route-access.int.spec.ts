@@ -21,6 +21,9 @@ const EXPECTED_PUBLIC_ROUTES = new Set([
   'MetaController.get',
   // Better Auth applies its own session, origin and rate-limit rules to each endpoint.
   'AuthController.handle',
+  // Approved stores are public, and anyone may report one (rate-limited, with a CAPTCHA).
+  'PublicStoresController.get',
+  'PublicStoresController.report',
 ]);
 
 describe('route access declarations', () => {

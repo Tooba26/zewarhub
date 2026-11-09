@@ -208,6 +208,12 @@ model Store {
   infoRequests    InformationRequest[]
   assignments     ReviewAssignment[]
   reviewNotes     ReviewNote[]
+  riskAssessments RiskAssessment[]
+  domainCheck     DomainVerification?
+  fingerprints    ImageFingerprint[]
+  reports         StoreReport[]
+  suspensions     Suspension[]
+  appeals         StoreAppeal[]
 
   @@map("stores")
 }
@@ -481,4 +487,158 @@ model ReviewNote {
 
   @@index([storeId, createdAt])
   @@map("review_notes")
+}
+
+// ---- Screening, reports and appeals -------------------------------------------------------------
+
+enum RiskBand {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+/// One screening run. Versioned and append-only: a new run adds a version, never edits one.
+/// Staff only. Findings order the queue and inform reviewers; they never change a status.
+model RiskAssessment {
+  id          String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  storeId     String   @map("store_id") @db.Uuid
+  version     Int
+  ruleVersion Int      @map("rule_version")
+  score       Int
+  band        RiskBand
+  trigger     String
+  /// Stores this one shares identifiers with, and which kinds.
+  matches     Json
+  website     Json?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  store   Store        @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  reasons RiskReason[]
+
+  @@unique([storeId, version])
+  @@map("risk_assessments")
+}
+
+/// Why an assessment scored what it did: the rule, its points and the evidence.
+model RiskReason {
+  id           String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  assessmentId String @map("assessment_id") @db.Uuid
+  ruleId       String @map("rule_id")
+  points       Int
+  evidence     Json
+
+  assessment RiskAssessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+
+  @@index([assessmentId])
+  @@map("risk_reasons")
+}
+
+/// Proof that a store controls the domain it submitted, by DNS TXT record or well-known file.
+model DomainVerification {
+  storeId       String    @id @map("store_id") @db.Uuid
+  domain        String
+  token         String
+  method        String?
+  verifiedAt    DateTime? @map("verified_at") @db.Timestamptz(6)
+  lastCheckedAt DateTime? @map("last_checked_at") @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@map("domain_verifications")
+}
+
+/// A 64-bit perceptual hash of an image, to spot the same picture across stores even after light
+/// edits or re-saving.
+model ImageFingerprint {
+  fileId    String   @id @map("file_id") @db.Uuid
+  storeId   String   @map("store_id") @db.Uuid
+  dhash     BigInt
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId])
+  @@map("image_fingerprints")
+}
+
+enum ReportCategory {
+  COUNTERFEIT
+  MISLEADING_PURITY
+  NOT_DELIVERED
+  IMPERSONATION
+  PROHIBITED_ITEMS
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  ACTIONED
+  DISMISSED
+}
+
+/// A report from the public. Intake only: a report never changes the store by itself.
+model StoreReport {
+  id             String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  storeId        String         @map("store_id") @db.Uuid
+  category       ReportCategory
+  details        String
+  reporterEmail  String?        @map("reporter_email")
+  /// A keyed hash of the reporter's address, to spot floods without keeping the address.
+  sourceHash     String         @map("source_hash")
+  status         ReportStatus   @default(OPEN)
+  resolutionNote String?        @map("resolution_note")
+  resolvedBy     String?        @map("resolved_by") @db.Uuid
+  resolvedAt     DateTime?      @map("resolved_at") @db.Timestamptz(6)
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([storeId, createdAt])
+  @@map("store_reports")
+}
+
+/// Each suspension, with its reason and the report it came from, if any.
+model Suspension {
+  id          String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  storeId     String    @map("store_id") @db.Uuid
+  reason      String
+  reportId    String?   @map("report_id") @db.Uuid
+  suspendedBy String    @map("suspended_by") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  liftedAt    DateTime? @map("lifted_at") @db.Timestamptz(6)
+  liftedBy    String?   @map("lifted_by") @db.Uuid
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId, createdAt])
+  @@map("suspensions")
+}
+
+enum AppealStatus {
+  OPEN
+  GRANTED
+  DENIED
+}
+
+/// A seller's appeal against a rejection or suspension. One per decision.
+model StoreAppeal {
+  id            String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  storeId       String       @map("store_id") @db.Uuid
+  statusEventId String       @unique @map("status_event_id") @db.Uuid
+  against       StoreStatus
+  message       String
+  status        AppealStatus @default(OPEN)
+  response      String?
+  createdBy     String       @map("created_by") @db.Uuid
+  decidedBy     String?      @map("decided_by") @db.Uuid
+  decidedAt     DateTime?    @map("decided_at") @db.Timestamptz(6)
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([storeId, createdAt])
+  @@map("store_appeals")
 }

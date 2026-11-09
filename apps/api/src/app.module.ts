@@ -5,6 +5,8 @@ import { AdminModule } from './modules/admin/admin.module.js';
 import { ApplicationsModule } from './modules/applications/applications.module.js';
 import { DocumentsModule } from './modules/documents/documents.module.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
+import { ReportsModule } from './modules/reports/reports.module.js';
+import { ScreeningModule } from './modules/screening/screening.module.js';
 import { StoresModule } from './modules/stores/stores.module.js';
 import { SystemModule } from './modules/system/system.module.js';
 import { AuthModule } from './platform/auth/auth.module.js';
@@ -32,6 +34,8 @@ import { OutboxModule } from './platform/outbox/outbox.module.js';
     DocumentsModule,
     AdminModule,
     ApplicationsModule,
+    ScreeningModule,
+    ReportsModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: ProblemFilter },
