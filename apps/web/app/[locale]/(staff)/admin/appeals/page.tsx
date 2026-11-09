@@ -49,7 +49,7 @@ export default async function AppealsPage({ searchParams }: Props) {
         options={APPEAL_STATUSES.map((value) => ({
           value,
           label: t(`appealStatus.${value}`),
-          gem: value === 'OPEN' ? 'amethyst' : value === 'GRANTED' ? 'emerald' : 'ruby',
+          gem: value === 'OPEN' ? 'rose' : value === 'GRANTED' ? 'emerald' : 'ruby',
           count: value === 'OPEN' ? data.open : null,
         }))}
       />
@@ -60,7 +60,7 @@ export default async function AppealsPage({ searchParams }: Props) {
           {data.items.map((appeal) => (
             <li key={appeal.id}>
               <Case
-                gem={appeal.status === 'OPEN' ? 'amethyst' : 'sapphire'}
+                gem={appeal.status === 'OPEN' ? 'rose' : 'jade'}
                 className="flex h-full flex-col gap-3"
               >
                 <div className="flex items-start gap-3">

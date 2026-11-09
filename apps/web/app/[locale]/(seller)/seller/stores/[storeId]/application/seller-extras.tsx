@@ -70,7 +70,7 @@ export function DomainProof({
   }
 
   return (
-    <Case gem={proof.verifiedAt ? 'emerald' : 'sapphire'} className="flex flex-col gap-4">
+    <Case gem={proof.verifiedAt ? 'emerald' : 'jade'} className="flex flex-col gap-4">
       <div className="flex items-start gap-3">
         <GemChip icon={proof.verifiedAt ? BadgeCheck : Globe} />
         <div className="min-w-0">
@@ -135,7 +135,7 @@ export function AppealForm({ storeId }: { storeId: string }) {
   }
 
   return (
-    <Case gem="amethyst" className="flex flex-col gap-4">
+    <Case gem="rose" className="flex flex-col gap-4">
       <div className="flex items-start gap-3">
         <GemChip icon={Scale} />
         <div>
