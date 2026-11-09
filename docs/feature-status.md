@@ -85,6 +85,27 @@ What works today, updated at the end of each milestone.
 | Re-encrypting old values after a key rotation                   | **Pending** | Old key versions keep decrypting; a re-encryption job is needed before removing one |
 | Approved stores listing products                                | **Pending** | Catalogue arrives in M6                                                             |
 
+## Screening and safety (M5)
+
+| Feature                                                                                      | Status                 | Evidence                                                                                                       |
+| -------------------------------------------------------------------------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Screening after each submission, and on staff request                                        | Working                | Integration tests; browser test of the queue and case                                                          |
+| Matches: document file, photo fingerprint, CNIC/NTN, phones, email, website, Instagram, name | Working                | Integration test per kind; unit tests of normalising                                                           |
+| Perceptual hash of identity photos (dHash, no external service)                              | Working                | Unit test with re-saved images; worker integration test                                                        |
+| Risk reasons with the plan's points and evidence, versioned                                  | Working                | Unit test per rule; integration tests                                                                          |
+| One owner's own stores do not count against them, except closed ones                         | Working                | Unit and integration tests                                                                                     |
+| Screening cannot change a status                                                             | Working                | Lint rule, boundary test, and a maximum-risk integration test                                                  |
+| Findings hidden from sellers, also by row-level security                                     | Working                | Integration test, including a direct database read as the store                                                |
+| Website checks: HTTPS, domain age, ownership proof                                           | **Verified with mock** | Tests use rule-based fixtures. The live checker (RDAP, DNS, HTTPS) is built but has not run against real sites |
+| Request forgery guard on website checks                                                      | Working                | Unit test of blocked address ranges                                                                            |
+| Public store page; suspended stores shown as unavailable                                     | Working                | Integration and browser tests                                                                                  |
+| Public reports with CAPTCHA and per-address limit                                            | **Verified with mock** | Mock CAPTCHA in tests. Turnstile is built but has not run with a real key                                      |
+| Staff report queue; suspensions linked to reports                                            | Working                | Integration and browser tests                                                                                  |
+| Appeals against rejection or suspension                                                      | Working                | Integration and browser tests, with the owner's email                                                          |
+| Bank account (IBAN) matching                                                                 | **Pending**            | The rule exists; bank details are collected from M9                                                            |
+| Product image matching and web image search                                                  | **Pending**            | Product images arrive in M7; web search needs a provider key                                                   |
+| Re-screening other stores when a new match appears                                           | **Pending**            | Only the store being screened gets a new assessment; staff can run screening again                             |
+
 ## Later milestones
 
 | Milestone | Feature area                                                        | Status              |
@@ -93,7 +114,7 @@ What works today, updated at the end of each milestone.
 | M2        | Accounts, 2FA, roles, row-level security, audit                     | Approved 2026-11-08 |
 | M3        | Uploads and private documents                                       | Approved 2026-11-09 |
 | M4        | Store application and admin review                                  | Approved 2026-11-09 |
-| M5        | Screening, risk scoring, reports, suspensions, appeals              | Pending             |
+| M5        | Screening, risk scoring, reports, suspensions, appeals              | Approved 2026-11-10 |
 | M6        | Catalog for all three product types                                 | Pending             |
 | M7        | Media pipeline, AI disclosure, CSV import                           | Pending             |
 | M8        | Order model, analytics, exports                                     | Pending             |

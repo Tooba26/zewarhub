@@ -15,7 +15,9 @@ import type { Principal, StoreAccess } from '../../platform/auth/access.decorato
 import { AuditService } from '../../platform/audit/audit.service.js';
 import { FieldCrypto } from '../../platform/crypto/field-crypto.js';
 import { AppException } from '../../platform/errors/app.exception.js';
+import { OutboxService } from '../../platform/outbox/outbox.service.js';
 import { TenantDb, type TenantTx } from '../../platform/tenancy/tenant-db.js';
+import { appealView, latestDecision } from './appeals.service.js';
 import { applicationIssues, digitsOnly, EMPTY_VALUES } from './application-rules.js';
 import { StoreWorkflow } from './workflow.js';
 
@@ -67,6 +69,7 @@ export class ApplicationsService {
     private readonly crypto: FieldCrypto,
     private readonly audit: AuditService,
     private readonly workflow: StoreWorkflow,
+    private readonly outbox: OutboxService,
   ) {}
 
   async get(principal: Principal, access: StoreAccess): Promise<Application> {
@@ -210,6 +213,8 @@ export class ApplicationsService {
         actor: { kind: 'human', userId: principal.userId, as: 'OWNER' },
         submissionId: submission.id,
       });
+      // Screening runs in the background and only records findings for reviewers.
+      await this.outbox.enqueue(tx, 'store.screen', { storeId, trigger: 'submitted' });
       return this.load(tx, principal, storeId);
     });
   }
@@ -311,6 +316,10 @@ export class ApplicationsService {
       }),
     ]);
     const values = row ? valuesOf(row) : { ...EMPTY_VALUES, storeTypes: [store.storeType] };
+    const decision = await latestDecision(tx, storeId, store.status);
+    const appeal = decision
+      ? await tx.storeAppeal.findUnique({ where: { statusEventId: decision.id } })
+      : await tx.storeAppeal.findFirst({ where: { storeId }, orderBy: { createdAt: 'desc' } });
     const editable = EDITABLE_STATUSES.includes(store.status);
     return {
       storeId,
@@ -348,6 +357,8 @@ export class ApplicationsService {
         at: event.createdAt.toISOString(),
       })),
       submittedAt: latest?.submittedAt.toISOString() ?? null,
+      appeal: appeal ? appealView(appeal) : null,
+      canAppeal: Boolean(decision) && !appeal,
     };
   }
 }

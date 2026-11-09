@@ -8,7 +8,7 @@ import { OutboxService } from '../outbox/outbox.service.js';
 import { parseValkeyUrl } from '../queue/connection.js';
 import { createAuth, type Auth } from './auth.js';
 import { AuthController } from './auth.controller.js';
-import { AUTH } from './auth.tokens.js';
+import { AUTH, AUTH_VALKEY } from './auth.tokens.js';
 import { MailerService } from '../mail/mailer.service.js';
 import {
   DisabledChecker,
@@ -17,8 +17,6 @@ import {
   type BreachedPasswordChecker,
 } from './breached-passwords.js';
 import { DevMailboxSms, UnavailableSms, type SmsSender } from './sms.js';
-
-const AUTH_VALKEY = Symbol('AUTH_VALKEY');
 
 class AuthValkeyCloser implements OnModuleDestroy {
   constructor(@Inject(AUTH_VALKEY) private readonly valkey: Redis) {}
@@ -75,6 +73,6 @@ class AuthValkeyCloser implements OnModuleDestroy {
       },
     },
   ],
-  exports: [AUTH],
+  exports: [AUTH, AUTH_VALKEY],
 })
 export class AuthModule {}

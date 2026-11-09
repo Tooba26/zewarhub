@@ -21,6 +21,7 @@ export function proxy(request: NextRequest) {
     nonce,
     process.env.NODE_ENV === 'development',
     process.env['STORAGE_PUBLIC_ORIGIN'],
+    Boolean(process.env['TURNSTILE_SITE_KEY']),
   );
 
   // Next reads the nonce from this request header while rendering.

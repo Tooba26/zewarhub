@@ -33,6 +33,9 @@ x-server-env: &server-env
   CLAMD_HOST: clamav
   CLAMD_PORT: '3310'
   EMAIL_FROM: ${EMAIL_FROM:-ZewarHub <no-reply@zewarhub.local>}
+  # Development stand-ins, refused in production: rule-based website answers and a check-box CAPTCHA.
+  WEBSITE_CHECKS: ${WEBSITE_CHECKS:-fixtures}
+  CAPTCHA_PROVIDER: ${CAPTCHA_PROVIDER:-mock}
 
 services:
   postgres:

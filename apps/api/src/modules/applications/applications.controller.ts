@@ -1,7 +1,15 @@
 import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query, Req } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
+  APPEAL_STATUSES,
+  createAppealSchema,
+  decideAppealSchema,
   queueFilterSchema,
+  type Appeal,
+  type AppealStatus,
+  type CreateAppeal,
+  type DecideAppeal,
+  type StaffAppeal,
   revealSchema,
   reviewNoteInputSchema,
   sensitiveFieldSchema,
@@ -30,6 +38,7 @@ import {
   type Principal,
   type StoreAccess,
 } from '../../platform/auth/access.decorators.js';
+import { AppealsService } from './appeals.service.js';
 import { ApplicationsService } from './applications.service.js';
 import { ReviewService } from './review.service.js';
 
@@ -73,6 +82,53 @@ export class ApplicationsController {
     @Body({ schema: submitApplicationSchema }) body: SubmitApplication,
   ): Promise<Application> {
     return this.applications.submit(principal, access, body);
+  }
+}
+
+@ApiTags('Application')
+@Controller({ path: 'stores/:storeId/appeals', version: '1' })
+export class AppealsController {
+  constructor(private readonly appeals: AppealsService) {}
+
+  @RequirePermission('application.manage')
+  @Post()
+  @ApiOperation({ summary: 'Appeal the latest rejection or suspension. One appeal per decision.' })
+  create(
+    @CurrentPrincipal() principal: Principal,
+    @CurrentStore() access: StoreAccess,
+    @Body({ schema: createAppealSchema }) body: CreateAppeal,
+  ): Promise<Appeal> {
+    return this.appeals.create(principal, access, body);
+  }
+}
+
+@ApiTags('Admin')
+@Controller({ path: 'admin/appeals', version: '1' })
+export class AdminAppealsController {
+  constructor(private readonly appeals: AppealsService) {}
+
+  @RequirePlatformRole('REVIEWER')
+  @Get()
+  @ApiOperation({ summary: 'Appeals by status, oldest open first' })
+  list(
+    @CurrentPrincipal() principal: Principal,
+    @Query('status', { schema: z.enum(APPEAL_STATUSES).default('OPEN') }) status: AppealStatus,
+    @Req() request: AuthenticatedRequest,
+  ): Promise<{ items: StaffAppeal[]; open: number }> {
+    return this.appeals.list(principal, status, requestIdOf(request));
+  }
+
+  @RequirePlatformRole('ADMIN')
+  @Post(':appealId/decide')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Grant (reopens the review) or deny an appeal, with a response' })
+  decide(
+    @CurrentPrincipal() principal: Principal,
+    @Param('appealId', { schema: uuidParam }) appealId: string,
+    @Body({ schema: decideAppealSchema }) body: DecideAppeal,
+    @Req() request: AuthenticatedRequest,
+  ): Promise<Appeal> {
+    return this.appeals.decide(principal, appealId, body, requestIdOf(request));
   }
 }
 

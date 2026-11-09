@@ -5,6 +5,7 @@
   --color-*: initial;
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
+  --color-solid: var(--surface-solid);
   --color-sunken: var(--sunken);
   --color-ink: var(--ink);
   --color-muted: var(--ink-muted);
@@ -35,17 +36,32 @@
   --font-latin: var(--font-instrument), system-ui, sans-serif;
 
   --ease-jewel: cubic-bezier(0.22, 0.61, 0.21, 1);
+
+  /* Softer corners everywhere: every rounded utility bends a little more than Tailwind's default. */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.375rem;
+  --radius-2xl: 1.75rem;
 }
 
 :root {
   color-scheme: light;
-  --canvas: #f8f4ec;
-  --surface: #fffdf8;
-  --sunken: #f0eadd;
+  /* Pearl: warm enough for gold, cool enough for amethyst, so both brand colours sit on it. */
+  --canvas: #f6f1f3;
+  --surface: rgb(255 255 255 / 0.62);
+  --surface-solid: #fffcfb;
+  --sunken: rgb(66 27 74 / 0.06);
   --ink: #241728;
-  --ink-muted: #5e5163;
-  --rule: #ddd3c2;
-  --rule-strong: #877b6d;
+  --ink-muted: #594c5f;
+  --rule: rgb(66 27 74 / 0.13);
+  --rule-strong: #85758a;
+  --glass-edge: rgb(255 255 255 / 0.75);
+  --glass-shade: rgb(66 27 74 / 0.08);
+  --glass-blur: blur(18px) saturate(1.5);
+  --ambient-1: rgb(207 166 79 / 0.24);
+  --ambient-2: rgb(129 82 184 / 0.18);
+  --ambient-3: rgb(192 57 91 / 0.1);
   --accent: #421b4a;
   --accent-hover: #5a2a63;
   --on-accent: #fbf6ea;
@@ -57,7 +73,7 @@
   --btn2-bg: #421b4a;
   --btn2-ink: #fbf6ea;
   --btn2-edge: #6b3a78;
-  --glass: rgb(248 244 236 / 0.58);
+  --glass: rgb(246 241 243 / 0.62);
   --band: #2b1530;
   --on-band: #f8f1e2;
   --on-band-muted: #d5c9d8;
@@ -125,13 +141,20 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --canvas: #171019;
-    --surface: #211825;
-    --sunken: #120c14;
+    --canvas: #140d17;
+    --surface: rgb(46 32 52 / 0.55);
+    --surface-solid: #221827;
+    --sunken: rgb(255 255 255 / 0.05);
     --ink: #f4eee2;
-    --ink-muted: #bdb2c2;
-    --rule: #3d3242;
+    --ink-muted: #c3b8c8;
+    --rule: rgb(255 255 255 / 0.1);
     --rule-strong: #8d8193;
+    --glass-edge: rgb(255 255 255 / 0.1);
+    --glass-shade: rgb(0 0 0 / 0.35);
+    --glass-blur: blur(18px) saturate(1.3);
+    --ambient-1: rgb(207 166 79 / 0.13);
+    --ambient-2: rgb(129 82 184 / 0.22);
+    --ambient-3: rgb(192 57 91 / 0.1);
     --accent: #e2c888;
     --accent-hover: #efdaa6;
     --on-accent: #241509;
@@ -143,7 +166,7 @@
     --btn2-bg: rgb(226 200 136 / 0.1);
     --btn2-ink: #f4eee2;
     --btn2-edge: rgb(226 200 136 / 0.5);
-    --glass: rgb(23 16 25 / 0.58);
+    --glass: rgb(20 13 23 / 0.62);
     --band: #0f0a11;
     --on-band: #f4eee2;
     --on-band-muted: #c9bfce;
@@ -160,13 +183,20 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --canvas: #171019;
-  --surface: #211825;
-  --sunken: #120c14;
+  --canvas: #140d17;
+  --surface: rgb(46 32 52 / 0.55);
+  --surface-solid: #221827;
+  --sunken: rgb(255 255 255 / 0.05);
   --ink: #f4eee2;
-  --ink-muted: #bdb2c2;
-  --rule: #3d3242;
+  --ink-muted: #c3b8c8;
+  --rule: rgb(255 255 255 / 0.1);
   --rule-strong: #8d8193;
+  --glass-edge: rgb(255 255 255 / 0.1);
+  --glass-shade: rgb(0 0 0 / 0.35);
+  --glass-blur: blur(18px) saturate(1.3);
+  --ambient-1: rgb(207 166 79 / 0.13);
+  --ambient-2: rgb(129 82 184 / 0.22);
+  --ambient-3: rgb(192 57 91 / 0.1);
   --accent: #e2c888;
   --accent-hover: #efdaa6;
   --on-accent: #241509;
@@ -178,7 +208,7 @@
   --btn2-bg: rgb(226 200 136 / 0.1);
   --btn2-ink: #f4eee2;
   --btn2-edge: rgb(226 200 136 / 0.5);
-  --glass: rgb(23 16 25 / 0.58);
+  --glass: rgb(20 13 23 / 0.62);
   --band: #0f0a11;
   --on-band: #f4eee2;
   --on-band-muted: #c9bfce;
@@ -205,6 +235,19 @@
     background: var(--canvas);
     color: var(--ink);
     font-family: var(--family-body);
+    isolation: isolate;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(52rem 40rem at 88% -8%, var(--ambient-1), transparent 70%),
+      radial-gradient(46rem 38rem at -6% 38%, var(--ambient-2), transparent 70%),
+      radial-gradient(40rem 32rem at 70% 108%, var(--ambient-3), transparent 70%), var(--canvas);
     font-size: var(--size-body);
     line-height: var(--leading-body);
   }
@@ -218,7 +261,7 @@
   :focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
-    border-radius: 2px;
+    border-radius: 6px;
   }
 
   ::selection {
@@ -315,6 +358,15 @@
     --gem: #8152b8;
   }
 
+  .glass {
+    background: var(--surface);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-edge);
+    box-shadow:
+      inset 0 1px 0 var(--glass-edge),
+      0 12px 32px -20px var(--glass-shade);
+  }
+
   /*
    * A display case: a soft wash of its gem colour from one corner, a tinted edge, and a coloured
    * shadow. Interactive cases lift, glow where the pointer is, and catch a passing sheen.
@@ -329,12 +381,13 @@
         color-mix(in srgb, var(--gem) 16%, transparent),
         transparent 62%
       ),
-      linear-gradient(165deg, var(--surface), color-mix(in srgb, var(--surface) 90%, var(--gem)));
-    border: 1px solid color-mix(in srgb, var(--gem) 28%, var(--rule));
-    border-radius: 18px;
+      var(--surface);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid color-mix(in srgb, var(--gem) 22%, var(--glass-edge));
+    border-radius: 24px;
     box-shadow:
-      0 1px 2px rgb(36 23 40 / 0.05),
-      0 14px 30px -18px color-mix(in srgb, var(--gem) 55%, transparent);
+      inset 0 1px 0 var(--glass-edge),
+      0 18px 40px -24px color-mix(in srgb, var(--gem) 60%, transparent);
   }
 
   /* The spotlight that follows the pointer. Position comes from --mx and --my, set by a script. */
@@ -517,8 +570,8 @@
     inset-inline-start: calc(100% + 0.75rem);
     inset-block-start: 50%;
     z-index: 60;
-    padding: 0.25rem 0.625rem;
-    border-radius: 8px;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
     white-space: nowrap;
     background: var(--band);
     color: var(--on-band);
@@ -541,7 +594,7 @@
   .hl {
     position: relative;
     isolation: isolate;
-    border-radius: 8px;
+    border-radius: 12px;
   }
 
   .hl::before {
@@ -694,7 +747,7 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: var(--canvas);
+    background: color-mix(in srgb, var(--canvas) 80%, transparent);
     border-block-end: 1px solid var(--rule);
     transition: opacity 280ms linear;
   }
@@ -703,9 +756,13 @@
     opacity: 0;
   }
 
+  /* The dark velvet panels float on the page as rounded slabs rather than running edge to edge. */
   .hero {
     position: relative;
     overflow: hidden;
+    margin: 0.75rem clamp(0.5rem, 1.5vw, 1rem);
+    border-radius: clamp(1.5rem, 3vw, 2.25rem);
+    box-shadow: 0 30px 60px -36px rgb(47 22 54 / 0.7);
     color: #f8f1e2;
     background:
       radial-gradient(60rem 34rem at 78% 40%, rgb(207 166 79 / 0.3), transparent 65%),
@@ -767,11 +824,12 @@
   dialog.sheet {
     margin: auto;
     max-inline-size: min(32rem, calc(100vw - 2rem));
-    border: 1px solid var(--rule);
-    background: var(--surface);
+    border: 1px solid var(--glass-edge);
+    background: var(--surface-solid);
     color: var(--ink);
-    border-radius: 14px;
+    border-radius: 28px;
     padding: 0;
+    box-shadow: 0 30px 60px -30px var(--glass-shade);
   }
 
   dialog.sheet[open] {
@@ -779,7 +837,8 @@
   }
 
   dialog.sheet::backdrop {
-    background: rgb(18 10 20 / 0.55);
+    background: rgb(18 10 20 / 0.45);
+    backdrop-filter: blur(6px);
     animation: fade-in 200ms linear;
   }
 
@@ -790,8 +849,10 @@
     max-block-size: 100dvh;
     inline-size: min(20rem, 85vw);
     border: 0;
-    border-inline-end: 1px solid var(--rule);
-    background: var(--surface);
+    border-inline-end: 1px solid var(--glass-edge);
+    border-start-end-radius: 28px;
+    border-end-end-radius: 28px;
+    background: var(--surface-solid);
     color: var(--ink);
     padding: 0;
   }
@@ -801,7 +862,8 @@
   }
 
   dialog.drawer::backdrop {
-    background: rgb(18 10 20 / 0.55);
+    background: rgb(18 10 20 / 0.45);
+    backdrop-filter: blur(6px);
     animation: fade-in 200ms linear;
   }
 
@@ -886,6 +948,19 @@
   }
 }
 
+/* Risk score ring: fills with the score, in the panel's gem colour. The number is always shown too. */
+.risk-ring {
+  background: conic-gradient(
+    var(--gem) calc(var(--score) * 1%),
+    color-mix(in srgb, var(--gem) 14%, transparent) 0
+  );
+  box-shadow: 0 10px 28px -14px var(--gem);
+}
+
+.risk-points {
+  background: color-mix(in srgb, var(--gem) 16%, transparent);
+}
+
 /* Review queue filters: each chip wears its status gem, and the chosen one glows softly. */
 .queue-chip {
   transition:
@@ -908,7 +983,7 @@
 .timeline-dot {
   background: var(--gem);
   box-shadow:
-    0 0 0 3px var(--color-surface, #fff),
+    0 0 0 3px var(--surface-solid),
     0 0 0 4px color-mix(in srgb, var(--gem) 45%, transparent);
 }
 

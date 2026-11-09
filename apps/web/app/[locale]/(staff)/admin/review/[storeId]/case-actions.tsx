@@ -5,6 +5,7 @@ import {
   DOCUMENT_KINDS,
   type ErrorCode,
   type ReviewNote,
+  type StoreReport,
   type StoreStatus,
 } from '@zewarhub/contracts';
 import {
@@ -29,7 +30,7 @@ import { Button, type ButtonVariant } from '@/components/ui/button';
 import { ClientForm, useHydrated } from '@/components/ui/client-form';
 import { Case, GemChip, type Gem } from '@/components/ui/content';
 import { Alert } from '@/components/ui/feedback';
-import { TextareaField, TextField } from '@/components/ui/field';
+import { SelectField, TextareaField, TextField } from '@/components/ui/field';
 import { useRouter } from '@/i18n/navigation';
 import { apiRequest } from '@/lib/api-client';
 import { cn } from '@/lib/cn';
@@ -67,10 +68,13 @@ export function DecisionPanel({
   storeId,
   status,
   actions,
+  reports = [],
 }: {
   storeId: string;
   status: StoreStatus;
   actions: { to: StoreStatus; reason: boolean }[];
+  /** Open public reports, which a suspension can cite. */
+  reports?: StoreReport[];
 }) {
   const t = useTranslations('admin');
   const itemLabel = useItemLabel();
@@ -80,6 +84,7 @@ export function DecisionPanel({
   const [chosen, setChosen] = useState<StoreStatus | null>(null);
   const [reason, setReason] = useState('');
   const [items, setItems] = useState<string[]>([]);
+  const [reportId, setReportId] = useState('');
   const [invalid, setInvalid] = useState<'reason' | 'items' | null>(null);
 
   const current = actions.find((a) => a.to === chosen);
@@ -99,6 +104,7 @@ export function DecisionPanel({
           to,
           ...(reason.trim() ? { reason: reason.trim() } : {}),
           ...(to === 'MORE_INFO_REQUIRED' ? { items } : {}),
+          ...(to === 'SUSPENDED' && reportId ? { reportId } : {}),
         },
       }),
     );
@@ -172,6 +178,27 @@ export function DecisionPanel({
               setInvalid(null);
             }}
           />
+          {current.to === 'SUSPENDED' && reports.length > 0 ? (
+            <SelectField
+              label={t('linkReport')}
+              hint={t('linkReportHint')}
+              name="reportId"
+              value={reportId}
+              onChange={(event) => {
+                setReportId(event.target.value);
+              }}
+            >
+              <option value="">{t('noReport')}</option>
+              {reports.map((report) => (
+                <option key={report.id} value={report.id}>
+                  {t('reportOption', {
+                    category: t(`reportCategories.${report.category}`),
+                    date: report.createdAt.slice(0, 10),
+                  })}
+                </option>
+              ))}
+            </SelectField>
+          ) : null}
           {current.to === 'MORE_INFO_REQUIRED' ? (
             <fieldset aria-describedby={invalid === 'items' ? 'items-error' : undefined}>
               <legend className="mb-2 font-medium">{t('requestItems')}</legend>

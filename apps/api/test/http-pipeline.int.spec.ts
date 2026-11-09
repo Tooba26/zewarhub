@@ -147,6 +147,9 @@ describe('HTTP pipeline in production mode', () => {
         SMS_PROVIDER: 'none',
         PASSWORD_BREACH_CHECK: 'hibp',
         MALWARE_SCANNER: 'clamd',
+        WEBSITE_CHECKS: 'live',
+        CAPTCHA_PROVIDER: 'turnstile',
+        TURNSTILE_SECRET_KEY: 'test-secret',
       },
     );
     try {

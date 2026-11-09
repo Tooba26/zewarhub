@@ -536,7 +536,7 @@ export function ApplicationWizard({
                         onChange={() => {
                           setForm((current) => ({ ...current, hasPhysicalShop: choice }));
                         }}
-                        className="accent-accent"
+                        className="accent-accent size-6 shrink-0"
                       />
                       {t(choice === 'yes' ? 'shopYes' : 'shopNo')}
                     </label>
@@ -818,7 +818,7 @@ function ReviewGroup({
   children: ReactNode;
 }) {
   return (
-    <section className="border-rule bg-surface rounded-xl border p-4">
+    <section className="glass rounded-2xl p-5">
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-semibold">{title}</h3>
         <Button variant="ghost" size="sm" onClick={onEdit} aria-label={`${editLabel}: ${title}`}>

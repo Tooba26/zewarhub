@@ -74,6 +74,11 @@ const envSchema = z
         ctx.addIssue({ code: 'custom', message: (error as Error).message });
       }
     }),
+    /** `live` checks sellers' websites over the internet; `fixtures` answers from rules (development only). */
+    WEBSITE_CHECKS: z.enum(['live', 'fixtures']).default('live'),
+    /** `turnstile` protects the public report form with Cloudflare Turnstile; `mock` is for development. */
+    CAPTCHA_PROVIDER: z.enum(['mock', 'turnstile']).default('mock'),
+    TURNSTILE_SECRET_KEY: z.string().min(1).optional(),
     /** Off only in tests that need many sign-ins. Never off in production. */
     AUTH_RATE_LIMIT: z.enum(['on', 'off']).default('on'),
   })
@@ -105,6 +110,20 @@ const envSchema = z
         code: 'custom',
         path: ['PASSWORD_BREACH_CHECK'],
         message: 'must be hibp in production',
+      });
+    }
+    if (env.WEBSITE_CHECKS !== 'live') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['WEBSITE_CHECKS'],
+        message: 'must be live in production',
+      });
+    }
+    if (env.CAPTCHA_PROVIDER !== 'turnstile' || !env.TURNSTILE_SECRET_KEY) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['CAPTCHA_PROVIDER'],
+        message: 'must be turnstile, with TURNSTILE_SECRET_KEY, in production',
       });
     }
     if (env.AUTH_RATE_LIMIT === 'off') {

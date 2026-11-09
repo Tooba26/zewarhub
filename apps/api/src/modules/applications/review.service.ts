@@ -3,6 +3,11 @@ import {
   QUEUE_FILTERS,
   staffTransitions,
   type QueueCounts,
+  type RiskAssessment,
+  type RiskBand,
+  type RiskReason,
+  type StoreMatch,
+  type WebsiteCheck,
   type ReviewCase,
   type ReviewNote,
   type ReviewQueueItem,
@@ -17,7 +22,40 @@ import { FieldCrypto } from '../../platform/crypto/field-crypto.js';
 import { AppException } from '../../platform/errors/app.exception.js';
 import { TenantDb, type TenantTx } from '../../platform/tenancy/tenant-db.js';
 import { sealContext } from './applications.service.js';
+import { appealView } from './appeals.service.js';
 import { StoreWorkflow, type HumanActor } from './workflow.js';
+
+const BAND_ORDER: Record<RiskBand, number> = { HIGH: 0, MEDIUM: 1, LOW: 2 };
+
+type AssessmentRow = {
+  id: string;
+  version: number;
+  ruleVersion: number;
+  score: number;
+  band: RiskBand;
+  matches: unknown;
+  website: unknown;
+  createdAt: Date;
+  reasons: { ruleId: string; points: number; evidence: unknown }[];
+};
+
+function assessmentView(row: AssessmentRow): RiskAssessment {
+  return {
+    id: row.id,
+    version: row.version,
+    ruleVersion: row.ruleVersion,
+    score: row.score,
+    band: row.band,
+    reasons: row.reasons.map((r) => ({
+      rule: r.ruleId as RiskReason['rule'],
+      points: r.points,
+      evidence: r.evidence as Record<string, unknown>,
+    })),
+    matches: row.matches as StoreMatch[],
+    website: (row.website as WebsiteCheck | null) ?? null,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
 
 const notFound = () => new AppException('NOT_FOUND', 404, 'Not found');
 const staffRole = (principal: Principal): 'REVIEWER' | 'ADMIN' =>
@@ -64,6 +102,11 @@ export class ReviewService {
                 take: 1,
                 include: { reviewer: { select: { id: true, name: true } } },
               },
+              riskAssessments: {
+                orderBy: { version: 'desc' },
+                take: 1,
+                select: { score: true, band: true },
+              },
             },
           }),
           tx.store.groupBy({ by: ['status'], _count: { _all: true } }),
@@ -74,9 +117,14 @@ export class ReviewService {
         for (const row of grouped) {
           if (row.status in counts) counts[row.status as keyof QueueCounts] = row._count._all;
         }
+        const sorted = [...stores].sort(
+          (a, b) =>
+            BAND_ORDER[a.riskAssessments[0]?.band ?? 'LOW'] -
+            BAND_ORDER[b.riskAssessments[0]?.band ?? 'LOW'],
+        );
         return {
           counts,
-          items: stores.map((store) => ({
+          items: sorted.map((store) => ({
             storeId: store.id,
             storeName: store.name,
             storeTypes: store.application?.storeTypes.length
@@ -88,6 +136,7 @@ export class ReviewService {
             submittedAt: store.submissions[0]?.submittedAt.toISOString() ?? null,
             since: store.statusChangedAt.toISOString(),
             assignee: store.assignments[0] ? member(store.assignments[0].reviewer) : null,
+            risk: store.riskAssessments[0] ?? null,
           })),
         };
       },
@@ -132,6 +181,14 @@ export class ReviewService {
             { path: 'items', message: 'List at least one thing the seller must provide.' },
           ]);
         }
+        const report = input.reportId
+          ? await tx.storeReport.findFirst({ where: { id: input.reportId, storeId } })
+          : null;
+        if (input.reportId && (!report || input.to !== 'SUSPENDED')) {
+          throw new AppException('VALIDATION_FAILED', 400, 'Invalid report', undefined, [
+            { path: 'reportId', message: 'Link only a report about this store, when suspending.' },
+          ]);
+        }
         await this.workflow.change(tx, {
           storeId,
           from: store.status,
@@ -140,6 +197,34 @@ export class ReviewService {
           reason: input.reason,
           requestId,
         });
+
+        if (input.to === 'SUSPENDED') {
+          await tx.suspension.create({
+            data: {
+              storeId,
+              reason: input.reason?.trim() ?? '',
+              reportId: report?.id ?? null,
+              suspendedBy: principal.userId,
+            },
+          });
+          if (report?.status === 'OPEN') {
+            await tx.storeReport.update({
+              where: { id: report.id },
+              data: {
+                status: 'ACTIONED',
+                resolutionNote: input.reason?.trim() ?? null,
+                resolvedBy: principal.userId,
+                resolvedAt: new Date(),
+              },
+            });
+          }
+        }
+        if (store.status === 'SUSPENDED') {
+          await tx.suspension.updateMany({
+            where: { storeId, liftedAt: null },
+            data: { liftedAt: new Date(), liftedBy: principal.userId },
+          });
+        }
 
         if (input.to === 'MORE_INFO_REQUIRED') {
           await tx.informationRequest.create({
@@ -273,6 +358,9 @@ export class ReviewService {
           take: 1,
           include: { reviewer: { select: { id: true, name: true } } },
         },
+        riskAssessments: { orderBy: { version: 'desc' }, take: 1, include: { reasons: true } },
+        reports: { orderBy: { createdAt: 'desc' }, take: 20 },
+        appeals: { orderBy: { createdAt: 'desc' }, take: 1 },
       },
     });
     if (!store) throw notFound();
@@ -341,6 +429,21 @@ export class ReviewService {
         createdAt: note.createdAt.toISOString(),
       })),
       assignee: store.assignments[0] ? member(store.assignments[0].reviewer) : null,
+      risk: store.riskAssessments[0] ? assessmentView(store.riskAssessments[0]) : null,
+      reports: store.reports.map((r) => ({
+        id: r.id,
+        storeId: r.storeId,
+        storeName: store.name,
+        storeStatus: store.status,
+        category: r.category,
+        details: r.details,
+        reporterEmail: r.reporterEmail,
+        status: r.status,
+        resolutionNote: r.resolutionNote,
+        createdAt: r.createdAt.toISOString(),
+        resolvedAt: r.resolvedAt?.toISOString() ?? null,
+      })),
+      appeal: store.appeals[0] ? appealView(store.appeals[0]) : null,
       actions: ownStore
         ? []
         : staffTransitions(store.status, staffRole(principal)).map((t) => ({

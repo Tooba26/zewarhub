@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { Appeal, RiskAssessment, RiskBand, StoreReport } from './screening.js';
 import { storeStatusSchema, storeTypeSchema, type StoreStatus } from './stores.js';
 
 // ---- The status workflow ------------------------------------------------------------------------
@@ -238,6 +239,9 @@ export interface Application {
   openRequest: InformationRequest | null;
   history: StatusEvent[];
   submittedAt: string | null;
+  /** The appeal against the latest rejection or suspension, if one was made. */
+  appeal: Appeal | null;
+  canAppeal: boolean;
 }
 
 // ---- Staff review -------------------------------------------------------------------------------
@@ -248,6 +252,8 @@ export const staffTransitionSchema = z
     reason: z.string().trim().min(5).max(2000).optional(),
     /** For a request for more information: what the seller must fix. */
     items: z.array(z.string().max(60)).max(30).optional(),
+    /** For a suspension: the public report that led to it, if any. */
+    reportId: z.uuid().optional(),
   })
   .strict();
 export type StaffTransition = z.infer<typeof staffTransitionSchema>;
@@ -289,6 +295,7 @@ export interface ReviewQueueItem {
   /** When the store reached its current status. The queue is oldest first. */
   since: string;
   assignee: StaffMember | null;
+  risk: { score: number; band: RiskBand } | null;
 }
 
 export interface QueueCounts {
@@ -344,6 +351,10 @@ export interface ReviewCase {
   requests: InformationRequest[];
   notes: ReviewNote[];
   assignee: StaffMember | null;
+  /** The latest screening. Informs reviewers; never decides. */
+  risk: RiskAssessment | null;
+  reports: StoreReport[];
+  appeal: Appeal | null;
   /** Transitions the viewer may make now. */
   actions: { to: StoreStatus; reason: boolean }[];
 }
