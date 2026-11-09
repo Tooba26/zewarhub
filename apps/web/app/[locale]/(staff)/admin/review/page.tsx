@@ -9,7 +9,7 @@ import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { LinkButton } from '@/components/ui/button';
 import { Case, Figure, GemChip } from '@/components/ui/content';
-import { EmptyState, StatusBadge } from '@/components/ui/feedback';
+import { Badge, EmptyState, StatusBadge } from '@/components/ui/feedback';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
 import { daysSince, formatDate, formatNumber } from '@/lib/format';
@@ -28,9 +28,10 @@ export default async function ReviewQueuePage({ searchParams }: Props) {
   const status: StoreStatus = (QUEUE_FILTERS as readonly string[]).includes(requested ?? '')
     ? (requested as StoreStatus)
     : 'SUBMITTED';
-  const [t, seller, locale, queue] = await Promise.all([
+  const [t, seller, screening, locale, queue] = await Promise.all([
     getTranslations('admin'),
     getTranslations('seller'),
+    getTranslations('screening'),
     getLocale(),
     serverApi<{ items: ReviewQueueItem[]; counts: QueueCounts }>(
       `/v1/admin/review-queue?status=${status}`,
@@ -93,6 +94,22 @@ export default async function ReviewQueuePage({ searchParams }: Props) {
                     <StatusBadge status={STATUS_KEYS[item.status]}>
                       {seller(`status.${STATUS_KEYS[item.status]}`)}
                     </StatusBadge>
+                    {item.risk ? (
+                      <Badge
+                        tone={
+                          item.risk.band === 'HIGH'
+                            ? 'danger'
+                            : item.risk.band === 'MEDIUM'
+                              ? 'warning'
+                              : 'success'
+                        }
+                      >
+                        {screening('bandScore', {
+                          band: screening(`bands.${item.risk.band}`),
+                          score: item.risk.score,
+                        })}
+                      </Badge>
+                    ) : null}
                     {item.submissionNumber ? (
                       <span className="t-small text-muted">
                         {t('submission', { number: item.submissionNumber })}

@@ -38,6 +38,7 @@ Branch on `code`, which is stable, rather than the message text.
 | `METHOD_NOT_ALLOWED`     | 405    | Wrong HTTP method                                       |
 | `CONFLICT`               | 409    | Conflicts with the current state                        |
 | `APPLICATION_INCOMPLETE` | 422    | Submission refused; `errors` lists what is still needed |
+| `CAPTCHA_FAILED`         | 400    | The report form check did not pass                      |
 | `PAYLOAD_TOO_LARGE`      | 413    | Body too large                                          |
 | `RATE_LIMITED`           | 429    | Too many requests                                       |
 | `DEPENDENCY_UNAVAILABLE` | 503    | A required service is down                              |
@@ -82,6 +83,16 @@ Every route declares who may call it. Store routes check the member's role; anyo
 | `GET /v1/admin/stores/:storeId/review`                      | Reviewer or admin, with two-step verification | One case: latest submission, document checks, history, requests, notes and the actions the viewer may take                                                   |
 | `POST /v1/admin/stores/:storeId/transitions`                | Reviewer or admin; decisions need an admin    | Change the status: `{ to, reason?, items? }`. See the workflow table in the plan, section 6. Anything else is refused with 409                               |
 | `POST /v1/admin/stores/:storeId/notes`                      | Reviewer or admin, with two-step verification | Add an internal note. Sellers never see notes                                                                                                                |
+| `POST /v1/admin/stores/:storeId/screening`                  | Reviewer or admin, with two-step verification | Run screening again now; adds an assessment version. The case view shows the latest                                                                         |
+| `GET /v1/stores/:storeId/domain-verification`               | `application.read` (owners)                   | The DNS record and file that prove the submitted website is the store's. Empty without a website                                                            |
+| `POST /v1/stores/:storeId/domain-verification/check`        | `application.manage`                          | Look for the proof now. At most every 10 seconds                                                                                                             |
+| `POST /v1/stores/:storeId/appeals`                          | `application.manage`                          | Appeal the latest rejection or suspension. One appeal per decision                                                                                          |
+| `GET /v1/admin/appeals?status=`                             | Reviewer or admin, with two-step verification | Appeals by status                                                                                                                                            |
+| `POST /v1/admin/appeals/:appealId/decide`                   | Admin, with two-step verification             | Grant (reopens the review) or deny, with a response the seller sees                                                                                         |
+| `GET /v1/public/stores/:storeId`                            | Public                                        | An approved store, or a suspended one shown only as unavailable. Anything else is 404                                                                       |
+| `POST /v1/public/stores/:storeId/reports`                   | Public; CAPTCHA, 5 per hour per address       | Report a store. Goes to staff only and changes nothing by itself                                                                                            |
+| `GET /v1/admin/reports?status=`                             | Reviewer or admin, with two-step verification | Reports by status                                                                                                                                            |
+| `POST /v1/admin/reports/:reportId/resolve`                  | Reviewer or admin, with two-step verification | Close a report as actioned or dismissed, with a note                                                                                                         |
 | `POST /v1/admin/stores/:storeId/sensitive/:field/reveal`    | Reviewer or admin, with two-step verification | Show a full CNIC or NTN, with a required reason. Audited                                                                                                     |
 
 Role presets are defined in `packages/contracts/src/stores.ts`. Owners have every permission, managers have everything except staff and bank details, catalog staff manage products and stock, and analysts read reports.

@@ -886,6 +886,19 @@
   }
 }
 
+/* Risk score ring: fills with the score, in the panel's gem colour. The number is always shown too. */
+.risk-ring {
+  background: conic-gradient(
+    var(--gem) calc(var(--score) * 1%),
+    color-mix(in srgb, var(--gem) 14%, transparent) 0
+  );
+  box-shadow: 0 10px 28px -14px var(--gem);
+}
+
+.risk-points {
+  background: color-mix(in srgb, var(--gem) 16%, transparent);
+}
+
 /* Review queue filters: each chip wears its status gem, and the chosen one glows softly. */
 .queue-chip {
   transition:

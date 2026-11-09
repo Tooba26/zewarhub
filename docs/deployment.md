@@ -40,6 +40,10 @@ docker build -f infra/docker/web.Dockerfile -t zewarhub-web .
 | `PASSWORD_BREACH_CHECK`  | API          | Must be `hibp`. Needs outbound HTTPS to `api.pwnedpasswords.com`. Only a 5-character hash prefix is sent        |
 | `AUTH_RATE_LIMIT`        | API          | Leave unset. Production refuses `off`                                                                           |
 | `FIELD_ENCRYPTION_KEYS`  | API          | `1:<base64 32 bytes>`, for example `1:$(openssl rand -base64 32)`. See "Field encryption keys" below            |
+| `WEBSITE_CHECKS`         | API, worker  | Must be `live`. Needs outbound HTTPS and DNS. Production refuses `fixtures`                                    |
+| `CAPTCHA_PROVIDER`       | API          | Must be `turnstile`, with `TURNSTILE_SECRET_KEY`. Production refuses `mock`                                    |
+| `TURNSTILE_SECRET_KEY`   | API          | From the Cloudflare Turnstile dashboard                                                                         |
+| `TURNSTILE_SITE_KEY`     | Web          | The matching public site key. The report form then loads Turnstile, and the page policy allows it               |
 | `BLIND_INDEX_KEY`        | API          | Base64, at least 32 bytes, for example `openssl rand -base64 32`. Never rotate it casually: see below           |
 
 | `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | API, worker | Any S3-compatible provider. Use a key limited to the three buckets |

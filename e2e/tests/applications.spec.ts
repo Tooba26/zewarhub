@@ -1,42 +1,13 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type APIRequestContext, type Browser, type Page } from '@playwright/test';
-import {
-  latestMessage,
-  signIn,
-  signUpAndVerify,
-  staffMember,
-  uniqueEmail,
-  verifyPhone,
-} from './accounts.js';
-
-const ORIGIN = process.env['E2E_BASE_URL'] ?? 'http://localhost:3000';
-const PDF = Buffer.from('%PDF-1.7\n1 0 obj << /Type /Catalog >> endobj\ntrailer\n%%EOF\n');
+import { expect, test, type Browser, type Page } from '@playwright/test';
+import { latestMessage, signIn, signUpAndVerify, staffMember, uniqueEmail } from './accounts.js';
+import { fillByApi, PDF, sellerWithStore } from './stores-api.js';
 
 async function expectAccessible(page: Page) {
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target.join(' ') ?? ''}`)).toEqual([]);
-}
-
-/** A seller with a verified phone and a new draft store. Returns the store's address. */
-async function sellerWithStore(page: Page, label: string, storeName: string) {
-  const email = uniqueEmail(label);
-  await signUpAndVerify(page, email, 'Ayesha Khan');
-  await signIn(page, email);
-  await expect(page).toHaveURL(/\/en\/seller$/);
-  await verifyPhone(page);
-  await page.goto('/en/seller');
-  await page.getByLabel('Store name').fill(storeName);
-  await page.getByRole('button', { name: 'Start store' }).click();
-  await page
-    .getByRole('link', { name: /Continue application/ })
-    .first()
-    .click();
-  await expect(page.getByRole('heading', { name: 'Store application' })).toBeVisible();
-  const storeId = /stores\/([0-9a-f-]{36})\//.exec(page.url())?.[1] ?? '';
-  expect(storeId).not.toBe('');
-  return { email, storeId };
 }
 
 async function uploadInWizard(page: Page, name: string) {
@@ -53,59 +24,6 @@ async function uploadInWizard(page: Page, name: string) {
 async function newContext(browser: Browser) {
   const context = await browser.newContext();
   return { context, page: await context.newPage() };
-}
-
-const write = (request: APIRequestContext, method: 'post' | 'patch', path: string, data: object) =>
-  request[method](`/api${path}`, { data, headers: { origin: ORIGIN } });
-
-/** Fills a whole application through the API, for tests that look at what comes after. */
-async function fillByApi(request: APIRequestContext, storeId: string) {
-  const documents: { kind: string; fileId: string }[] = [];
-  for (const kind of ['CNIC_FRONT', 'CNIC_BACK', 'PROOF_OF_ADDRESS']) {
-    const ticket = (await (
-      await write(request, 'post', `/v1/stores/${storeId}/files`, {
-        purpose: 'VERIFICATION_DOCUMENT',
-        fileName: `${kind.toLowerCase()}.pdf`,
-        contentType: 'application/pdf',
-        sizeBytes: PDF.length,
-      })
-    ).json()) as { fileId: string; url: string; fields: Record<string, string> };
-    const form = new FormData();
-    for (const [key, value] of Object.entries(ticket.fields)) form.append(key, value);
-    form.append('file', new Blob([PDF], { type: 'application/pdf' }));
-    expect((await fetch(ticket.url, { method: 'POST', body: form })).ok).toBe(true);
-    await write(request, 'post', `/v1/stores/${storeId}/files/${ticket.fileId}/complete`, {});
-    await expect
-      .poll(
-        async () =>
-          (
-            (await (
-              await request.get(`/api/v1/stores/${storeId}/files/${ticket.fileId}`)
-            ).json()) as {
-              status: string;
-            }
-          ).status,
-        { timeout: 30_000 },
-      )
-      .toBe('CLEAN');
-    documents.push({ kind, fileId: ticket.fileId });
-  }
-  const saved = await write(request, 'patch', `/v1/stores/${storeId}/application`, {
-    version: 0,
-    storeTypes: ['FINE_JEWELLERY'],
-    legalName: 'Zarqa Gold House',
-    businessKind: 'SOLE_PROPRIETOR',
-    description: 'Hand-finished 22K bridal sets from a family workshop in Karachi.',
-    province: 'SINDH',
-    city: 'Karachi',
-    addressLine: 'Shop 4, Zainab Market',
-    hasPhysicalShop: true,
-    contactPhone: '+922134567890',
-    contactEmail: 'shop@zarqa.example',
-    cnic: '42101-1234567-3',
-    documents,
-  });
-  expect(saved.status()).toBe(200);
 }
 
 /** The status badge beside the case's title, not the older entries in its history. */

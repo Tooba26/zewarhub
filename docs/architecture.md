@@ -68,6 +68,12 @@ The database enforces the same rule. A trigger on `stores` refuses any status ch
 
 Each change writes the event, updates the status only if it is still the one read (so two reviewers cannot both claim a case), writes the audit log, and puts the owner's email on the outbox, all in one transaction.
 
+## Screening
+
+Screening runs in the worker after every submission (a `store.screen` outbox event), when a seller proves their domain while under review, and when staff ask. It gathers what the store shares with other stores, checks a submitted website, and writes a new, versioned risk assessment with reasons and evidence. It reads across stores through `TenantDb.system()`, which is audited.
+
+It cannot change a status. It has no access to the workflow: a lint rule forbids importing from the applications module, a test checks the same, and the database trigger refuses status changes without a person. Website checks run outside transactions, and every outbound connection is checked against private and metadata address ranges after DNS resolution, on each redirect.
+
 ## Health checks
 
 | Endpoint                               | Meaning            | Depends on         |

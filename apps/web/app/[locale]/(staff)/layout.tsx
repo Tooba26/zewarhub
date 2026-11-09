@@ -33,6 +33,8 @@ export default async function StaffLayout({ children }: { children: ReactNode })
 
   const items: NavItem[] = [
     { label: t('navQueue'), href: '/admin/review', icon: 'queue' },
+    { label: t('navReports'), href: '/admin/reports', icon: 'flags' },
+    { label: t('navAppeals'), href: '/admin/appeals', icon: 'appeals' },
     { label: t('navSeller'), href: '/seller', icon: 'overview' },
   ];
 

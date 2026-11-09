@@ -40,6 +40,14 @@ describe('buildCsp', () => {
   it('allows eval only in development', () => {
     expect(buildCsp('abc', true)).toContain('unsafe-eval');
   });
+
+  it('allows Cloudflare Turnstile only when a CAPTCHA is configured', () => {
+    expect(buildCsp('abc', false)).toContain("frame-src 'none'");
+    expect(buildCsp('abc', false)).not.toContain('challenges.cloudflare.com');
+    const withCaptcha = buildCsp('abc', false, undefined, true);
+    expect(withCaptcha).toContain('frame-src https://challenges.cloudflare.com');
+    expect(withCaptcha).toMatch(/script-src[^;]*https:\/\/challenges\.cloudflare\.com/);
+  });
 });
 
 describe('fetchApiStatus', () => {

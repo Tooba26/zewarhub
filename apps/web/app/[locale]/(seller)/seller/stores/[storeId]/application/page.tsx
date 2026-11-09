@@ -1,4 +1,9 @@
-import type { Application, FileSummary, StoreStatus } from '@zewarhub/contracts';
+import type {
+  Application,
+  DomainVerification,
+  FileSummary,
+  StoreStatus,
+} from '@zewarhub/contracts';
 import { CircleCheck, Clock, MessageCircleQuestion, type LucideIcon } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -11,6 +16,7 @@ import { formatDate } from '@/lib/format';
 import { serverApi, ServerApiError } from '@/lib/server-api';
 import { STATUS_GEM } from '@/lib/store-status';
 import { ApplicationWizard } from './application-wizard';
+import { AppealForm, DomainProof } from './seller-extras';
 import { RequestItems } from '@/components/applications/request-items';
 
 type Props = { params: Promise<{ storeId: string }> };
@@ -42,13 +48,21 @@ const STATUS_ICON: Partial<Record<StoreStatus, LucideIcon>> = {
 
 export default async function ApplicationPage({ params }: Props) {
   const { storeId } = await params;
-  const [t, locale] = await Promise.all([getTranslations('application'), getLocale()]);
+  const [t, screening, locale] = await Promise.all([
+    getTranslations('application'),
+    getTranslations('screening'),
+    getLocale(),
+  ]);
   let app: Application;
   let files: FileSummary[];
+  let proof: DomainVerification | null;
   try {
-    [app, files] = await Promise.all([
+    [app, files, proof] = await Promise.all([
       serverApi<Application>(`/v1/stores/${storeId}/application`),
       serverApi<FileSummary[]>(`/v1/stores/${storeId}/files`),
+      serverApi<DomainVerification | null>(`/v1/stores/${storeId}/domain-verification`).catch(
+        () => null,
+      ),
     ]);
   } catch (error) {
     // Only owners can open the application; everyone else sees the same as a missing page.
@@ -157,6 +171,23 @@ export default async function ApplicationPage({ params }: Props) {
           </section>
         </>
       )}
+
+      {app.canAppeal ? <AppealForm storeId={storeId} /> : null}
+      {app.appeal ? (
+        <Case gem={app.appeal.status === 'DENIED' ? 'ruby' : 'amethyst'} className="flex flex-col gap-2">
+          <h2 className="t-heading">{screening(`sellerAppeal.${app.appeal.status}`)}</h2>
+          <blockquote className="border-gold border-s-4 ps-4 whitespace-pre-line">
+            {app.appeal.message}
+          </blockquote>
+          {app.appeal.response ? (
+            <Alert tone={app.appeal.status === 'GRANTED' ? 'success' : 'info'} title={screening('responseFromZewarHub')}>
+              <p className="whitespace-pre-line">{app.appeal.response}</p>
+            </Alert>
+          ) : null}
+        </Case>
+      ) : null}
+
+      {proof && 'domain' in proof ? <DomainProof storeId={storeId} initial={proof} /> : null}
 
       {app.history.length > 0 ? (
         <section className="flex flex-col gap-3">

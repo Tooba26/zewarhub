@@ -4,11 +4,13 @@ import {
   BarChart3,
   ChevronsLeft,
   ClipboardCheck,
+  Flag,
   Inbox,
   LayoutDashboard,
   Menu,
   Package,
   Receipt,
+  Scale,
   ShieldCheck,
   X,
   type LucideIcon,
@@ -31,6 +33,8 @@ const ICONS = {
   application: ClipboardCheck,
   security: ShieldCheck,
   queue: Inbox,
+  flags: Flag,
+  appeals: Scale,
 } satisfies Record<string, LucideIcon>;
 
 export type NavIcon = keyof typeof ICONS;
