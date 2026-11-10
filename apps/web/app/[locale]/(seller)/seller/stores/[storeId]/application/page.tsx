@@ -175,7 +175,7 @@ export default async function ApplicationPage({ params }: Props) {
       {app.canAppeal ? <AppealForm storeId={storeId} /> : null}
       {app.appeal ? (
         <Case
-          gem={app.appeal.status === 'DENIED' ? 'ruby' : 'amethyst'}
+          gem={app.appeal.status === 'DENIED' ? 'ruby' : 'rose'}
           className="flex flex-col gap-2"
         >
           <h2 className="t-heading">{screening(`sellerAppeal.${app.appeal.status}`)}</h2>
