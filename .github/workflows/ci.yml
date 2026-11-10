@@ -55,10 +55,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # The full stack (ClamAV signatures, three app images, browsers) needs more disk than the runner
+      # has spare. Below about 2% free, SeaweedFS stops accepting writes and every upload fails.
+      - name: Free disk space for the container stack
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
       - run: npm install --global pnpm@${{ env.PNPM_VERSION }}
       - run: pnpm install --frozen-lockfile
       - run: cp .env.example .env
       - run: pnpm stack:up:e2e
+      - run: df -h /
       - run: pnpm job:ping
       - run: pnpm --filter @zewarhub/e2e exec playwright install --with-deps chromium
       - run: pnpm test:e2e

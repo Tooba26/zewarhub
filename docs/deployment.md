@@ -103,6 +103,20 @@ Rate limits key on the client address that Express derives from `X-Forwarded-For
    ```
    This is recorded in the audit log and signs the person out. Staff tools stay closed until they turn on two-step verification.
 
+## Continuous integration and delivery
+
+Every push and pull request runs `.github/workflows/ci.yml`: formatting, lint, types, unit tests and builds; integration tests against real PostgreSQL, Valkey, SeaweedFS and Mailpit; malware scanning against real ClamAV; the browser suite on the full Compose stack; a dependency audit; and a secret scan of the whole history.
+
+When CI passes on `main`, `.github/workflows/release.yml` builds the three images and publishes them to the GitHub container registry, each with a build provenance attestation and a software bill of materials:
+
+| Image                              | Tags                                                       |
+| ---------------------------------- | ---------------------------------------------------------- |
+| `ghcr.io/<owner>/zewarhub-api`     | commit SHA, `main`, and `1.2.3` / `1.2` for a `v1.2.3` tag |
+| `ghcr.io/<owner>/zewarhub-migrate` | Same                                                       |
+| `ghcr.io/<owner>/zewarhub-web`     | Same                                                       |
+
+Deploy by commit SHA, never by `main`, so a release is exactly what CI tested. The rollout to a server is added in M11, once hosting is chosen; until then a release follows [Each release](#each-release) by hand. Dependabot proposes dependency, action and base image updates weekly, and each goes through CI like any change.
+
 ## Each release
 
 1. Run the migrate image and wait for it to succeed.
