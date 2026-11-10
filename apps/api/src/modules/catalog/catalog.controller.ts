@@ -34,6 +34,7 @@ import {
   type Stock,
   type StockMovement,
   type StockMovementInput,
+  type StoreType,
   type UpdateProduct,
 } from '@zewarhub/contracts';
 import { z } from 'zod';
@@ -168,7 +169,20 @@ export class ProductsController {
 @ApiTags('Catalog')
 @Controller({ path: 'stores/:storeId', version: '1' })
 export class InventoryController {
-  constructor(private readonly inventory: InventoryService) {}
+  constructor(
+    private readonly inventory: InventoryService,
+    private readonly products: ProductsService,
+  ) {}
+
+  @RequirePermission('store.read')
+  @Get('product-types')
+  @ApiOperation({ summary: 'The product types this store may list, from its application' })
+  productTypes(
+    @CurrentPrincipal() principal: Principal,
+    @CurrentStore() access: StoreAccess,
+  ): Promise<StoreType[]> {
+    return this.products.types(principal, access);
+  }
 
   @RequirePermission('inventory.write')
   @Post('variants/:variantId/stock-movements')

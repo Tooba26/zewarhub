@@ -74,6 +74,12 @@ Screening runs in the worker after every submission (a `store.screen` outbox eve
 
 It cannot change a status. It has no access to the workflow: a lint rule forbids importing from the applications module, a test checks the same, and the database trigger refuses status changes without a person. Website checks run outside transactions, and every outbound connection is checked against private and metadata address ranges after DNS resolution, on each redirect.
 
+## Catalog
+
+Products belong to one store and have exactly one type. Every child row (variants, details, stock, collection links) repeats the store ID and is tied to its parent by a composite foreign key, so rows cannot cross stores even through a bug. Row-level security applies to all of them.
+
+The stock ledger is the source of truth: a database trigger refuses any change to a stock level that lacks a matching ledger entry in the same transaction, and the ledger cannot be edited. Low-stock alerts go through the outbox to the notifications queue.
+
 ## Health checks
 
 | Endpoint                               | Meaning            | Depends on         |

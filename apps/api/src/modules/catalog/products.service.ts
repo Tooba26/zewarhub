@@ -246,6 +246,14 @@ export class ProductsService {
     });
   }
 
+  /** The product types this store may list: those it applied with. */
+  async types(principal: Principal, access: StoreAccess): Promise<StoreType[]> {
+    const { storeId } = access;
+    return this.tenantDb.run({ userId: principal.userId, storeId }, async (tx) => {
+      return (await storeTypesOf(tx, storeId)).types;
+    });
+  }
+
   async get(principal: Principal, access: StoreAccess, productId: string): Promise<Product> {
     const { storeId } = access;
     return this.tenantDb.run({ userId: principal.userId, storeId }, async (tx) => {
