@@ -41,7 +41,7 @@ describe('auth emails, from sign-up to inbox', () => {
 
   beforeAll(async () => {
     app = await createTestApp();
-    useTestEnv({ WORKER_HEALTH_PORT: '45902' });
+    useTestEnv({ WORKER_HEALTH_PORT: '0' });
     worker = await Test.createTestingModule({ imports: [WorkerModule] }).compile();
     await worker.init();
   });

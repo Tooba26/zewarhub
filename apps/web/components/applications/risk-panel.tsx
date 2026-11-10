@@ -135,7 +135,7 @@ export function RiskPanel({ risk, action }: { risk: RiskAssessment | null; actio
   const locale = useLocale();
   if (!risk) {
     return (
-      <Case gem="sapphire" className="flex flex-col gap-3">
+      <Case gem="jade" className="flex flex-col gap-3">
         <div className="flex items-center gap-3">
           <GemChip icon={Radar} />
           <h2 className="t-heading">{t('title')}</h2>

@@ -33,7 +33,7 @@ describe('outbox to worker pipeline', () => {
   let outbox: OutboxService;
 
   beforeAll(async () => {
-    useTestEnv({ WORKER_HEALTH_PORT: '45901' });
+    useTestEnv({ WORKER_HEALTH_PORT: '0' });
     const moduleRef = await Test.createTestingModule({ imports: [WorkerModule] }).compile();
     worker = moduleRef;
     await worker.init();
@@ -113,7 +113,7 @@ describe('outbox relay failure handling', () => {
 
   beforeAll(async () => {
     // A long poll interval leaves this suite in control of when batches run.
-    useTestEnv({ WORKER_HEALTH_PORT: '45902', OUTBOX_POLL_INTERVAL_MS: '3600000' });
+    useTestEnv({ WORKER_HEALTH_PORT: '0', OUTBOX_POLL_INTERVAL_MS: '3600000' });
     worker = await Test.createTestingModule({ imports: [WorkerModule] }).compile();
     await worker.init();
     prisma = worker.get(PrismaService);

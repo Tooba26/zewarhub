@@ -47,36 +47,46 @@
 
 :root {
   color-scheme: light;
-  /* Pearl: warm enough for gold, cool enough for amethyst, so both brand colours sit on it. */
-  --canvas: #f6f1f3;
+  /*
+   * Kundan: the colours of a Kundan set. Emerald and rose quartz are complements at opposite
+   * lightness, so they contrast fully yet stay calm. Gold is the metal, used thinly. In light mode
+   * emerald leads and rose highlights; in dark mode rose leads, so the accent always stands out.
+   */
+  --canvas: #f2f6f3;
   --surface: rgb(255 255 255 / 0.62);
   --surface-solid: #fffcfb;
-  --sunken: rgb(66 27 74 / 0.06);
-  --ink: #241728;
-  --ink-muted: #594c5f;
-  --rule: rgb(66 27 74 / 0.13);
-  --rule-strong: #85758a;
+  --sunken: rgb(15 70 52 / 0.06);
+  --ink: #0e1f19;
+  --ink-muted: #4a5c55;
+  --rule: rgb(15 70 52 / 0.14);
+  --rule-strong: #6f8a80;
   --glass-edge: rgb(255 255 255 / 0.75);
-  --glass-shade: rgb(66 27 74 / 0.08);
+  --glass-shade: rgb(15 70 52 / 0.12);
   --glass-blur: blur(18px) saturate(1.5);
-  --ambient-1: rgb(207 166 79 / 0.24);
-  --ambient-2: rgb(129 82 184 / 0.18);
-  --ambient-3: rgb(192 57 91 / 0.1);
-  --accent: #421b4a;
-  --accent-hover: #5a2a63;
-  --on-accent: #fbf6ea;
-  --gold: #b08d3c;
-  --gold-text: #6f520e;
-  --focus: #7a5a12;
-  --chart: #6b3a78;
-  --highlight: rgb(176 141 60 / 0.2);
-  --btn2-bg: #421b4a;
-  --btn2-ink: #fbf6ea;
-  --btn2-edge: #6b3a78;
-  --glass: rgb(246 241 243 / 0.62);
-  --band: #2b1530;
-  --on-band: #f8f1e2;
-  --on-band-muted: #d5c9d8;
+  --ambient-1: rgb(15 107 79 / 0.16);
+  --ambient-2: rgb(243 157 190 / 0.32);
+  --ambient-3: rgb(201 162 74 / 0.16);
+  --accent: #0f6b4f;
+  --accent-hover: #0b5a42;
+  --on-accent: #ffffff;
+  --gold: #c9a24a;
+  --gold-text: #6a4f0c;
+  --focus: #0b5a42;
+  --chart: #0f6b4f;
+  --rose: #f39dbe;
+  --rose-text: #9b2457;
+  --highlight: rgb(243 157 190 / 0.3);
+  --btn1-bg: linear-gradient(135deg, #157a5c, #0f6b4f 55%, #0a573f);
+  --btn1-ink: #ffffff;
+  --btn1-edge: #0a573f;
+  --btn1-glow: rgb(15 107 79 / 0.35);
+  --btn2-bg: rgb(255 255 255 / 0.5);
+  --btn2-ink: #0e1f19;
+  --btn2-edge: #c2577f;
+  --glass: rgb(242 246 243 / 0.62);
+  --band: #0a2a20;
+  --on-band: #f3f8f5;
+  --on-band-muted: #cfe0d8;
   --success: #1f5c3f;
   --success-soft: #e3efe6;
   --warning: #6f4400;
@@ -141,35 +151,41 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --canvas: #140d17;
-    --surface: rgb(46 32 52 / 0.55);
-    --surface-solid: #221827;
+    --canvas: #07160f;
+    --surface: rgb(22 52 40 / 0.55);
+    --surface-solid: #0f241b;
     --sunken: rgb(255 255 255 / 0.05);
-    --ink: #f4eee2;
-    --ink-muted: #c3b8c8;
+    --ink: #eef6f1;
+    --ink-muted: #a9c0b6;
     --rule: rgb(255 255 255 / 0.1);
-    --rule-strong: #8d8193;
+    --rule-strong: #7f978d;
     --glass-edge: rgb(255 255 255 / 0.1);
     --glass-shade: rgb(0 0 0 / 0.35);
     --glass-blur: blur(18px) saturate(1.3);
-    --ambient-1: rgb(207 166 79 / 0.13);
-    --ambient-2: rgb(129 82 184 / 0.22);
-    --ambient-3: rgb(192 57 91 / 0.1);
-    --accent: #e2c888;
-    --accent-hover: #efdaa6;
-    --on-accent: #241509;
+    --ambient-1: rgb(15 107 79 / 0.38);
+    --ambient-2: rgb(243 157 190 / 0.12);
+    --ambient-3: rgb(201 162 74 / 0.1);
+    --accent: #f39dbe;
+    --accent-hover: #f7b8d0;
+    --on-accent: #2a0a17;
     --gold: #cda95a;
     --gold-text: #ddbd76;
-    --focus: #e2c888;
-    --chart: #a98438;
-    --highlight: rgb(226 200 136 / 0.16);
-    --btn2-bg: rgb(226 200 136 / 0.1);
-    --btn2-ink: #f4eee2;
-    --btn2-edge: rgb(226 200 136 / 0.5);
-    --glass: rgb(20 13 23 / 0.62);
-    --band: #0f0a11;
-    --on-band: #f4eee2;
-    --on-band-muted: #c9bfce;
+    --focus: #f39dbe;
+    --chart: #f39dbe;
+    --rose: #f39dbe;
+    --rose-text: #f7b8d0;
+    --btn1-bg: linear-gradient(135deg, #f9c4d8, #f39dbe 55%, #e27fa6);
+    --btn1-ink: #2a0a17;
+    --btn1-edge: #e27fa6;
+    --btn1-glow: rgb(243 157 190 / 0.35);
+    --highlight: rgb(243 157 190 / 0.16);
+    --btn2-bg: rgb(255 255 255 / 0.05);
+    --btn2-ink: #eef6f1;
+    --btn2-edge: rgb(52 168 128 / 0.7);
+    --glass: rgb(7 22 15 / 0.62);
+    --band: #04110b;
+    --on-band: #eef6f1;
+    --on-band-muted: #c4d8cf;
     --success: #93d3ae;
     --success-soft: #17301f;
     --warning: #e8c274;
@@ -183,35 +199,41 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --canvas: #140d17;
-  --surface: rgb(46 32 52 / 0.55);
-  --surface-solid: #221827;
+  --canvas: #07160f;
+  --surface: rgb(22 52 40 / 0.55);
+  --surface-solid: #0f241b;
   --sunken: rgb(255 255 255 / 0.05);
-  --ink: #f4eee2;
-  --ink-muted: #c3b8c8;
+  --ink: #eef6f1;
+  --ink-muted: #a9c0b6;
   --rule: rgb(255 255 255 / 0.1);
-  --rule-strong: #8d8193;
+  --rule-strong: #7f978d;
   --glass-edge: rgb(255 255 255 / 0.1);
   --glass-shade: rgb(0 0 0 / 0.35);
   --glass-blur: blur(18px) saturate(1.3);
-  --ambient-1: rgb(207 166 79 / 0.13);
-  --ambient-2: rgb(129 82 184 / 0.22);
-  --ambient-3: rgb(192 57 91 / 0.1);
-  --accent: #e2c888;
-  --accent-hover: #efdaa6;
-  --on-accent: #241509;
+  --ambient-1: rgb(15 107 79 / 0.38);
+  --ambient-2: rgb(243 157 190 / 0.12);
+  --ambient-3: rgb(201 162 74 / 0.1);
+  --accent: #f39dbe;
+  --accent-hover: #f7b8d0;
+  --on-accent: #2a0a17;
   --gold: #cda95a;
   --gold-text: #ddbd76;
-  --focus: #e2c888;
-  --chart: #a98438;
-  --highlight: rgb(226 200 136 / 0.16);
-  --btn2-bg: rgb(226 200 136 / 0.1);
-  --btn2-ink: #f4eee2;
-  --btn2-edge: rgb(226 200 136 / 0.5);
-  --glass: rgb(20 13 23 / 0.62);
-  --band: #0f0a11;
-  --on-band: #f4eee2;
-  --on-band-muted: #c9bfce;
+  --focus: #f39dbe;
+  --chart: #f39dbe;
+  --rose: #f39dbe;
+  --rose-text: #f7b8d0;
+  --btn1-bg: linear-gradient(135deg, #f9c4d8, #f39dbe 55%, #e27fa6);
+  --btn1-ink: #2a0a17;
+  --btn1-edge: #e27fa6;
+  --btn1-glow: rgb(243 157 190 / 0.35);
+  --highlight: rgb(243 157 190 / 0.16);
+  --btn2-bg: rgb(255 255 255 / 0.05);
+  --btn2-ink: #eef6f1;
+  --btn2-edge: rgb(52 168 128 / 0.7);
+  --glass: rgb(7 22 15 / 0.62);
+  --band: #04110b;
+  --on-band: #eef6f1;
+  --on-band-muted: #c4d8cf;
   --success: #93d3ae;
   --success-soft: #17301f;
   --warning: #e8c274;
@@ -265,8 +287,8 @@
   }
 
   ::selection {
-    background: var(--gold);
-    color: #1b1009;
+    background: var(--rose);
+    color: #1d0611;
   }
 }
 
@@ -334,28 +356,29 @@
    * so the interface feels like the trade it serves. Text always stays in ink colours.
    */
   /* The default for every case and chip; a gem class on an element or its parent overrides it. */
+  /* All five stay inside the Kundan family: the metal, the two main stones, and two kin. */
   :root {
-    --gem: #cfa64f;
+    --gem: #c9a24a;
   }
 
   .gem-gold {
-    --gem: #cfa64f;
+    --gem: #c9a24a;
   }
 
   .gem-ruby {
-    --gem: #c0395b;
+    --gem: #c4365f;
   }
 
   .gem-emerald {
-    --gem: #1f9a73;
+    --gem: #0f7a5a;
   }
 
-  .gem-sapphire {
-    --gem: #3567a8;
+  .gem-jade {
+    --gem: #2a8a80;
   }
 
-  .gem-amethyst {
-    --gem: #8152b8;
+  .gem-rose {
+    --gem: #e0789f;
   }
 
   .glass {
@@ -538,13 +561,13 @@
   .aurora::before {
     inset-block-start: -14rem;
     inset-inline-end: -10rem;
-    background: radial-gradient(circle, #cfa64f, transparent 65%);
+    background: radial-gradient(circle, #0f7a5a, transparent 65%);
   }
 
   .aurora::after {
     inset-block-start: 30%;
     inset-inline-start: -16rem;
-    background: radial-gradient(circle, #8152b8, transparent 65%);
+    background: radial-gradient(circle, #f39dbe, transparent 65%);
     animation-duration: 34s;
     animation-direction: alternate-reverse;
   }
@@ -691,18 +714,19 @@
   }
 
   .btn-primary {
-    color: #241509;
-    background: linear-gradient(135deg, #ecd490, #cfa64f 55%, #bb9440);
-    border-color: #a67e2e;
+    color: var(--btn1-ink);
+    background: var(--btn1-bg);
+    border-color: var(--btn1-edge);
     box-shadow:
-      inset 0 1px rgb(255 255 255 / 0.5),
-      0 2px 10px rgb(120 86 20 / 0.28);
+      inset 0 1px rgb(255 255 255 / 0.35),
+      0 6px 16px -6px var(--btn1-glow);
   }
 
   .btn-secondary {
     color: var(--btn2-ink);
     background: var(--btn2-bg);
     border-color: var(--btn2-edge);
+    backdrop-filter: blur(8px);
   }
 
   /* See-through, for use over the dark hero and other rich backgrounds. */
@@ -762,23 +786,25 @@
     overflow: hidden;
     margin: 0.75rem clamp(0.5rem, 1.5vw, 1rem);
     border-radius: clamp(1.5rem, 3vw, 2.25rem);
-    box-shadow: 0 30px 60px -36px rgb(47 22 54 / 0.7);
-    color: #f8f1e2;
+    box-shadow: 0 30px 60px -36px rgb(5 33 26 / 0.75);
+    color: #f3f8f5;
     background:
-      radial-gradient(60rem 34rem at 78% 40%, rgb(207 166 79 / 0.3), transparent 65%),
-      radial-gradient(40rem 30rem at 8% 100%, rgb(176 42 74 / 0.22), transparent 70%),
-      linear-gradient(160deg, #2f1636, #1b0d20);
+      radial-gradient(60rem 34rem at 78% 40%, rgb(201 162 74 / 0.26), transparent 65%),
+      radial-gradient(40rem 30rem at 8% 100%, rgb(40 160 118 / 0.32), transparent 70%),
+      linear-gradient(160deg, #0f4d3a, #05211a);
   }
 
   :root:lang(ur) .hero {
     background:
-      radial-gradient(60rem 34rem at 22% 40%, rgb(207 166 79 / 0.3), transparent 65%),
-      radial-gradient(40rem 30rem at 92% 100%, rgb(176 42 74 / 0.22), transparent 70%),
-      linear-gradient(200deg, #2f1636, #1b0d20);
+      radial-gradient(60rem 34rem at 22% 40%, rgb(201 162 74 / 0.26), transparent 65%),
+      radial-gradient(40rem 30rem at 92% 100%, rgb(40 160 118 / 0.32), transparent 70%),
+      linear-gradient(200deg, #0f4d3a, #05211a);
   }
 
+  /* The rose in the headline: the second stone, on the emerald velvet. Rose stays crisp: blended
+   * into green, complements cancel to grey, so it is never used as a glow on the velvet. */
   .foil-text {
-    color: #e6cb85;
+    color: #f7b3cc;
   }
 
   .lattice-gold {
@@ -793,8 +819,8 @@
   /* The dark velvet a piece sits on, in its case. */
   .velvet {
     background:
-      radial-gradient(circle at 50% 42%, rgb(207 166 79 / 0.26), transparent 66%),
-      linear-gradient(160deg, #38203f, #1e1023);
+      radial-gradient(circle at 50% 42%, rgb(201 162 74 / 0.28), transparent 66%),
+      linear-gradient(160deg, #11553f, #062419);
   }
 
   .data-row:hover {
@@ -837,7 +863,7 @@
   }
 
   dialog.sheet::backdrop {
-    background: rgb(18 10 20 / 0.45);
+    background: rgb(4 17 11 / 0.45);
     backdrop-filter: blur(6px);
     animation: fade-in 200ms linear;
   }
@@ -862,7 +888,7 @@
   }
 
   dialog.drawer::backdrop {
-    background: rgb(18 10 20 / 0.45);
+    background: rgb(4 17 11 / 0.45);
     backdrop-filter: blur(6px);
     animation: fade-in 200ms linear;
   }
