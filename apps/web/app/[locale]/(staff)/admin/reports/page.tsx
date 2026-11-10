@@ -45,7 +45,7 @@ export default async function ReportsPage({ searchParams }: Props) {
         options={REPORT_STATUSES.map((value) => ({
           value,
           label: t(`reportStatus.${value}`),
-          gem: value === 'OPEN' ? 'ruby' : value === 'ACTIONED' ? 'gold' : 'sapphire',
+          gem: value === 'OPEN' ? 'ruby' : value === 'ACTIONED' ? 'gold' : 'jade',
           count: value === 'OPEN' ? data.open : null,
         }))}
       />
@@ -56,7 +56,7 @@ export default async function ReportsPage({ searchParams }: Props) {
           {data.items.map((report) => (
             <li key={report.id}>
               <Case
-                gem={report.status === 'OPEN' ? 'ruby' : 'sapphire'}
+                gem={report.status === 'OPEN' ? 'ruby' : 'jade'}
                 className="flex h-full flex-col gap-3"
               >
                 <div className="flex items-start gap-3">

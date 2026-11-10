@@ -28,7 +28,7 @@ export default function HomePage() {
             <h1 className="t-display rise" style={delay(80)}>
               {t('titleLead')} <span className="foil-text">{t('titleFoil')}</span>
             </h1>
-            <p className="t-lead rise max-w-xl text-[#d9cedc]" style={delay(160)}>
+            <p className="t-lead rise max-w-xl text-[#cfe0d8]" style={delay(160)}>
               {t('lead')}
             </p>
             <div className="rise flex flex-wrap gap-3" style={delay(240)}>
@@ -74,7 +74,7 @@ export default function HomePage() {
       <section className="hero">
         <Reveal className="relative mx-auto flex w-full max-w-4xl flex-col items-center gap-5 px-4 py-20 text-center sm:px-6">
           <p className="t-title">{t('promise')}</p>
-          <p className="text-[#d9cedc]">{t('promiseNote')}</p>
+          <p className="text-[#cfe0d8]">{t('promiseNote')}</p>
           <LinkButton href="/how-it-works" variant="glass">
             {t('ctaReview')}
           </LinkButton>

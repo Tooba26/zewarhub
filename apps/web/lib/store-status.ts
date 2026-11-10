@@ -15,9 +15,9 @@ export const STATUS_KEYS = {
 
 /** Each status has its own gem tone, so a glance at a card says where a store stands. */
 export const STATUS_GEM = {
-  DRAFT: 'amethyst',
-  SUBMITTED: 'sapphire',
-  UNDER_REVIEW: 'sapphire',
+  DRAFT: 'rose',
+  SUBMITTED: 'jade',
+  UNDER_REVIEW: 'jade',
   MORE_INFO_REQUIRED: 'gold',
   APPROVED: 'emerald',
   REJECTED: 'ruby',

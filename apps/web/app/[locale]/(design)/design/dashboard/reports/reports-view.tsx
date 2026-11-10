@@ -157,14 +157,14 @@ export function ReportsView() {
         <StatTile
           label={t('statAverage')}
           icon={Gem}
-          gem="amethyst"
+          gem="rose"
           value={<Figure>{formatMoney(summary.average, locale)}</Figure>}
           note={t('statPeriodNote')}
         />
         <StatTile
           label={t('statOrders')}
           icon={ShoppingBag}
-          gem="sapphire"
+          gem="jade"
           value={<Figure>{formatNumber(summary.orders, locale)}</Figure>}
           note={t('statPeriodNote')}
         />
@@ -193,7 +193,7 @@ export function ReportsView() {
               </tbody>
             </DataTable>
           ) : (
-            <Case gem="amethyst" className="p-5">
+            <Case gem="rose" className="p-5">
               <div className="relative">
                 <ColumnChart key={range} data={series} label={t('salesOverTime')} />
               </div>

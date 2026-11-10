@@ -95,7 +95,7 @@ export function TwoFactorCard({ enabled, email }: { enabled: boolean; email: str
   const status = enabled || stage.name === 'done';
 
   return (
-    <Card title={t('twoFactorTitle')} gem="sapphire" icon={ShieldCheck}>
+    <Card title={t('twoFactorTitle')} gem="jade" icon={ShieldCheck}>
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone={status ? 'success' : 'warning'} icon={status ? ShieldCheck : undefined}>
           {status ? t('twoFactorOnBadge') : t('twoFactorOffBadge')}
@@ -244,7 +244,7 @@ export function ChangePasswordCard() {
   }
 
   return (
-    <Card title={t('passwordTitle')} gem="amethyst" icon={KeyRound}>
+    <Card title={t('passwordTitle')} gem="rose" icon={KeyRound}>
       <FormError code={error} />
       {done ? <Alert tone="success" title={t('passwordChanged')} /> : null}
       <ClientForm onSubmit={submit} noValidate className="flex flex-col gap-4">

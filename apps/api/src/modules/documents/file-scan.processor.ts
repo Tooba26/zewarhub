@@ -93,8 +93,10 @@ export class FileScanProcessor extends WorkerHost {
 
     const target = documentKey(storeId, fileId);
     await this.storage.write('private', target, content, detected);
-    const { count } = await this.tenantDb.run({ storeId }, (tx) =>
-      tx.storedFile.updateMany({
+    const dhash = detected.startsWith('image/') ? await this.fingerprint(fileId, content) : null;
+    // The fingerprint is saved with the status, so screening never sees a clean photo without one.
+    const count = await this.tenantDb.run({ storeId }, async (tx) => {
+      const updated = await tx.storedFile.updateMany({
         // Only if the store has not removed it in the meantime.
         where: { id: fileId, deletedAt: null },
         data: {
@@ -105,14 +107,20 @@ export class FileScanProcessor extends WorkerHost {
           storageKey: target,
           scannedAt: new Date(),
         },
-      }),
-    );
+      });
+      if (updated.count > 0 && dhash !== null) {
+        await tx.imageFingerprint.createMany({
+          data: [{ fileId, storeId, dhash }],
+          skipDuplicates: true,
+        });
+      }
+      return updated.count;
+    });
     await this.storage.remove('quarantine', source);
     if (count === 0) {
       await this.storage.remove('private', target);
       return { outcome: 'removed' };
     }
-    if (detected.startsWith('image/')) await this.fingerprint(storeId, fileId, content);
     this.logger.log({ fileId, storeId }, 'Upload passed checks');
     return { outcome: 'clean' };
   }
@@ -121,17 +129,12 @@ export class FileScanProcessor extends WorkerHost {
    * A perceptual hash, so screening can spot the same identity photo on another store. A picture
    * that cannot be decoded still passed every safety check, so it stays clean, just unhashed.
    */
-  private async fingerprint(storeId: string, fileId: string, content: Uint8Array) {
+  private async fingerprint(fileId: string, content: Uint8Array): Promise<bigint | null> {
     try {
-      const dhash = await differenceHash(content);
-      await this.tenantDb.run({ storeId }, (tx) =>
-        tx.imageFingerprint.createMany({
-          data: [{ fileId, storeId, dhash }],
-          skipDuplicates: true,
-        }),
-      );
+      return await differenceHash(content);
     } catch (error) {
       this.logger.warn({ err: error, fileId }, 'Could not fingerprint image');
+      return null;
     }
   }
 }

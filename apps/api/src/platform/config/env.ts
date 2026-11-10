@@ -19,7 +19,7 @@ const envSchema = z
       .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
       .default('info'),
     API_PORT: z.coerce.number().int().min(1).max(65535).default(4000),
-    WORKER_HEALTH_PORT: z.coerce.number().int().min(1).max(65535).default(4001),
+    WORKER_HEALTH_PORT: z.coerce.number().int().min(0).max(65535).default(4001),
     /** Number of reverse proxies in front of the API. Client IPs for rate limits depend on it. */
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
     DATABASE_URL: postgresUrl,
