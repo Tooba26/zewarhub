@@ -55,8 +55,8 @@ function actionKey(from: StoreStatus, to: StoreStatus): ActionKey {
 }
 
 const ACTION_LOOK: Record<ActionKey, { icon: LucideIcon; variant: ButtonVariant; gem: Gem }> = {
-  claim: { icon: ScanSearch, variant: 'primary', gem: 'sapphire' },
-  reopen: { icon: RotateCcw, variant: 'secondary', gem: 'sapphire' },
+  claim: { icon: ScanSearch, variant: 'primary', gem: 'jade' },
+  reopen: { icon: RotateCcw, variant: 'secondary', gem: 'jade' },
   request: { icon: MessageCircleQuestion, variant: 'secondary', gem: 'gold' },
   approve: { icon: CircleCheck, variant: 'primary', gem: 'emerald' },
   reject: { icon: CircleX, variant: 'danger', gem: 'ruby' },
@@ -278,7 +278,7 @@ export function NotesPanel({ storeId, notes }: { storeId: string; notes: ReviewN
   }
 
   return (
-    <Case gem="amethyst" className="flex flex-col gap-4">
+    <Case gem="rose" className="flex flex-col gap-4">
       <div className="flex items-start gap-3">
         <GemChip icon={NotebookPen} />
         <div>

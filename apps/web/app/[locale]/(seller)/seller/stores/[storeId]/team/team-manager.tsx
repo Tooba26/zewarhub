@@ -111,7 +111,7 @@ export function TeamManager({
 
       {canManage ? (
         <div className="grid gap-5 xl:grid-cols-2">
-          <Case gem="amethyst" className="flex flex-col gap-4">
+          <Case gem="rose" className="flex flex-col gap-4">
             <h2 className="t-heading">{t('inviteTitle')}</h2>
             <p className="text-muted">{t('inviteBody')}</p>
             {sentTo ? <Alert tone="success" title={t('inviteSent', { email: sentTo })} /> : null}
@@ -145,7 +145,7 @@ export function TeamManager({
             </ClientForm>
           </Case>
 
-          <Case gem="sapphire" className="flex flex-col gap-4">
+          <Case gem="jade" className="flex flex-col gap-4">
             <h2 className="t-heading">{t('pendingTitle')}</h2>
             {invitations.length === 0 ? (
               <p className="text-muted">{t('pendingEmpty')}</p>

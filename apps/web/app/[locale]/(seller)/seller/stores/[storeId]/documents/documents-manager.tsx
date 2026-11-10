@@ -159,7 +159,7 @@ export function DocumentsManager({
           }}
           onDrop={onDrop}
           className={cn(
-            'case case-sheen gem-amethyst flex cursor-pointer flex-col items-center gap-3 border-2 border-dashed p-8 text-center',
+            'case case-sheen gem-rose flex cursor-pointer flex-col items-center gap-3 border-2 border-dashed p-8 text-center',
             dragging && 'border-gold',
           )}
         >
@@ -211,11 +211,7 @@ export function DocumentsManager({
             <li key={file.id}>
               <Case
                 gem={
-                  file.status === 'CLEAN'
-                    ? 'emerald'
-                    : file.status === 'REJECTED'
-                      ? 'ruby'
-                      : 'sapphire'
+                  file.status === 'CLEAN' ? 'emerald' : file.status === 'REJECTED' ? 'ruby' : 'jade'
                 }
                 className="flex h-full flex-col gap-3"
               >

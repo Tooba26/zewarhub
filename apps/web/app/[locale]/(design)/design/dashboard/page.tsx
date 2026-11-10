@@ -39,7 +39,7 @@ export default async function OverviewPage() {
         <StatTile
           label={t('statOrders')}
           icon={ShoppingBag}
-          gem="sapphire"
+          gem="jade"
           value={
             <Figure>
               <CountUp value={summary.orders} format="number" />
@@ -50,7 +50,7 @@ export default async function OverviewPage() {
         <StatTile
           label={t('statAverage')}
           icon={Gem}
-          gem="amethyst"
+          gem="rose"
           value={
             <Figure>
               <CountUp value={summary.average} format="money" />
@@ -83,7 +83,7 @@ export default async function OverviewPage() {
               <ArrowRight aria-hidden className="mirror-rtl size-4" />
             </Link>
           </div>
-          <Case gem="sapphire" className="p-3">
+          <Case gem="jade" className="p-3">
             <ul className="relative flex flex-col">
               {orders.slice(0, 4).map((order) => (
                 <li

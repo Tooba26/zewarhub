@@ -111,7 +111,7 @@ export default async function SellerHomePage() {
       ) : null}
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Case gem="amethyst" className="flex flex-col items-start gap-3">
+        <Case gem="rose" className="flex flex-col items-start gap-3">
           <GemChip icon={Store} />
           <h2 className="t-heading">{stores.length > 0 ? t('startAnother') : t('startTitle')}</h2>
           <p className="text-muted">{t('startBody')}</p>
@@ -119,7 +119,7 @@ export default async function SellerHomePage() {
         </Case>
         <Case
           sheen
-          gem={user.twoFactorEnabled ? 'emerald' : 'sapphire'}
+          gem={user.twoFactorEnabled ? 'emerald' : 'jade'}
           className="flex flex-col items-start gap-3"
         >
           <GemChip icon={user.twoFactorEnabled ? ShieldCheck : ShieldAlert} />

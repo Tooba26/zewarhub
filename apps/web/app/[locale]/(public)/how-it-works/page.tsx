@@ -11,8 +11,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const steps = [
-  { icon: ClipboardList, gem: 'sapphire', title: 'stepApplyTitle', body: 'stepApplyBody' },
-  { icon: SearchCheck, gem: 'amethyst', title: 'stepCheckTitle', body: 'stepCheckBody' },
+  { icon: ClipboardList, gem: 'jade', title: 'stepApplyTitle', body: 'stepApplyBody' },
+  { icon: SearchCheck, gem: 'rose', title: 'stepCheckTitle', body: 'stepCheckBody' },
   { icon: UserCheck, gem: 'emerald', title: 'stepDecideTitle', body: 'stepDecideBody' },
 ] as const;
 
@@ -43,7 +43,7 @@ export default function HowItWorksPage() {
       <section className="hero">
         <div className="relative mx-auto flex w-full max-w-4xl flex-col items-center gap-4 px-4 py-16 text-center sm:px-6">
           <p className="t-title">{t('promise')}</p>
-          <p className="text-[#d9cedc]">{t('promiseNote')}</p>
+          <p className="text-[#cfe0d8]">{t('promiseNote')}</p>
         </div>
       </section>
     </main>
