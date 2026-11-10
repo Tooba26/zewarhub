@@ -107,7 +107,7 @@ Rate limits key on the client address that Express derives from `X-Forwarded-For
 
 Every push and pull request runs `.github/workflows/ci.yml`: formatting, lint, types, unit tests and builds; integration tests against real PostgreSQL, Valkey, SeaweedFS and Mailpit; malware scanning against real ClamAV; the browser suite on the full Compose stack; a dependency audit; and a secret scan of the whole history.
 
-When CI passes on `main`, `.github/workflows/release.yml` builds the three images and publishes them to the GitHub container registry, each with a build provenance attestation and a software bill of materials:
+When CI passes on `main`, `.github/workflows/release.yml` builds the three images and publishes them to the GitHub container registry, each carrying its build provenance and a software bill of materials:
 
 | Image                              | Tags                                                       |
 | ---------------------------------- | ---------------------------------------------------------- |
