@@ -214,6 +214,8 @@ model Store {
   reports         StoreReport[]
   suspensions     Suspension[]
   appeals         StoreAppeal[]
+  products        Product[]
+  collections     Collection[]
 
   @@map("stores")
 }
@@ -641,4 +643,244 @@ model StoreAppeal {
   @@index([status, createdAt])
   @@index([storeId, createdAt])
   @@map("store_appeals")
+}
+
+// ---- Catalog (M6) -----------------------------------------------------------------------------
+// Child rows carry store_id too, tied to their parent's store by composite foreign keys, so a row
+// can never point at another store's product. Row-level security is in the SQL migration.
+
+enum ProductStatus {
+  DRAFT
+  PUBLISHED
+  UNPUBLISHED
+  ARCHIVED
+}
+
+enum Metal {
+  GOLD
+  SILVER
+  PLATINUM
+  PALLADIUM
+}
+
+enum BaseMaterial {
+  BRASS
+  COPPER
+  GERMAN_SILVER
+  ZINC_ALLOY
+  STAINLESS_STEEL
+  OTHER
+}
+
+enum Plating {
+  NONE
+  GOLD
+  ROSE_GOLD
+  SILVER
+  RHODIUM
+  OTHER
+}
+
+enum MovementReason {
+  RECEIVED
+  SOLD
+  RETURNED
+  DAMAGED
+  ADJUSTMENT
+}
+
+/// Global and read-only for the application. Seeded by migrations.
+model Category {
+  id           String      @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  slug         String      @unique
+  nameEn       String      @map("name_en")
+  nameUr       String      @map("name_ur")
+  productTypes StoreType[] @map("product_types")
+  position     Int
+
+  products Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id            String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  storeId       String        @map("store_id") @db.Uuid
+  productType   StoreType     @map("product_type")
+  status        ProductStatus @default(DRAFT)
+  version       Int           @default(0)
+  titleEn       String        @map("title_en")
+  titleUr       String?       @map("title_ur")
+  descriptionEn String?       @map("description_en")
+  descriptionUr String?       @map("description_ur")
+  categoryId    String?       @map("category_id") @db.Uuid
+  tags          String[]      @default([])
+  createdBy     String        @map("created_by") @db.Uuid
+  updatedBy     String        @map("updated_by") @db.Uuid
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+  publishedAt   DateTime?     @map("published_at") @db.Timestamptz(6)
+
+  store       Store                     @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  category    Category?                 @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  variants    ProductVariant[]
+  jewellery   ProductJewelleryDetails?
+  gemstones   ProductGemstone[]
+  artificial  ProductArtificialDetails?
+  artifact    ProductArtifactDetails?
+  collections CollectionProduct[]
+
+  @@unique([id, storeId])
+  @@index([storeId, status, id])
+  @@map("products")
+}
+
+model ProductVariant {
+  id            String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  productId     String   @map("product_id") @db.Uuid
+  storeId       String   @map("store_id") @db.Uuid
+  label         String?
+  sku           String?
+  /// Paisa. Zero is allowed in a draft; publishing needs a price.
+  priceMinor    BigInt   @default(0) @map("price_minor")
+  currency      String   @default("PKR") @db.Char(3)
+  size          String?
+  grossWeightMg Int?     @map("gross_weight_mg")
+  netWeightMg   Int?     @map("net_weight_mg")
+  position      Int
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  product   Product             @relation(fields: [productId, storeId], references: [id, storeId], onDelete: Cascade)
+  inventory InventoryLevel?
+  movements InventoryMovement[]
+
+  @@unique([id, storeId])
+  /// SKUs are stored in upper case, so this also matches regardless of case.
+  @@unique([storeId, sku])
+  @@index([productId, position])
+  @@map("product_variants")
+}
+
+model ProductJewelleryDetails {
+  productId String  @id @map("product_id") @db.Uuid
+  storeId   String  @map("store_id") @db.Uuid
+  metal     Metal?
+  /// Millesimal fineness: 22K is 916.
+  fineness  Int?
+  hallmark  String?
+
+  product Product @relation(fields: [productId, storeId], references: [id, storeId], onDelete: Cascade)
+
+  @@unique([productId, storeId])
+  @@map("product_jewellery_details")
+}
+
+model ProductGemstone {
+  id           String @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  productId    String @map("product_id") @db.Uuid
+  storeId      String @map("store_id") @db.Uuid
+  kind         String
+  count        Int
+  /// One carat is 100 points.
+  weightPoints Int?   @map("weight_points")
+  position     Int
+
+  product Product @relation(fields: [productId, storeId], references: [id, storeId], onDelete: Cascade)
+
+  @@index([productId, position])
+  @@map("product_gemstones")
+}
+
+model ProductArtificialDetails {
+  productId    String        @id @map("product_id") @db.Uuid
+  storeId      String        @map("store_id") @db.Uuid
+  baseMaterial BaseMaterial? @map("base_material")
+  plating      Plating?
+  stones       String?
+
+  product Product @relation(fields: [productId, storeId], references: [id, storeId], onDelete: Cascade)
+
+  @@unique([productId, storeId])
+  @@map("product_artificial_details")
+}
+
+model ProductArtifactDetails {
+  productId String  @id @map("product_id") @db.Uuid
+  storeId   String  @map("store_id") @db.Uuid
+  material  String?
+  lengthMm  Int?    @map("length_mm")
+  widthMm   Int?    @map("width_mm")
+  heightMm  Int?    @map("height_mm")
+  maker     String?
+  technique String?
+
+  product Product @relation(fields: [productId, storeId], references: [id, storeId], onDelete: Cascade)
+
+  @@unique([productId, storeId])
+  @@map("product_artifact_details")
+}
+
+model Collection {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  storeId   String   @map("store_id") @db.Uuid
+  name      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  store    Store               @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  products CollectionProduct[]
+
+  @@unique([id, storeId])
+  @@unique([storeId, name])
+  @@map("collections")
+}
+
+model CollectionProduct {
+  collectionId String @map("collection_id") @db.Uuid
+  productId    String @map("product_id") @db.Uuid
+  storeId      String @map("store_id") @db.Uuid
+
+  collection Collection @relation(fields: [collectionId, storeId], references: [id, storeId], onDelete: Cascade)
+  product    Product    @relation(fields: [productId, storeId], references: [id, storeId], onDelete: Cascade)
+
+  @@id([collectionId, productId])
+  @@index([productId])
+  @@map("collection_products")
+}
+
+/// The current level per variant. Changed only together with a movement in the ledger.
+model InventoryLevel {
+  variantId    String   @id @map("variant_id") @db.Uuid
+  storeId      String   @map("store_id") @db.Uuid
+  onHand       Int      @default(0) @map("on_hand")
+  /// Held for unpaid orders once checkout exists.
+  reserved     Int      @default(0)
+  lowThreshold Int?     @map("low_threshold")
+  /// Set when an alert went out for the current dip, so one dip sends one alert.
+  lowAlerted   Boolean  @default(false) @map("low_alerted")
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  variant ProductVariant @relation(fields: [variantId, storeId], references: [id, storeId], onDelete: Cascade)
+
+  @@unique([variantId, storeId])
+  @@index([storeId])
+  @@map("inventory_levels")
+}
+
+/// Append-only. A variant with movements cannot be deleted, so the history always adds up.
+model InventoryMovement {
+  id          String         @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  variantId   String         @map("variant_id") @db.Uuid
+  storeId     String         @map("store_id") @db.Uuid
+  delta       Int
+  reason      MovementReason
+  note        String?
+  onHandAfter Int            @map("on_hand_after")
+  actorUserId String         @map("actor_user_id") @db.Uuid
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  variant ProductVariant @relation(fields: [variantId, storeId], references: [id, storeId], onDelete: Restrict)
+
+  @@index([variantId, createdAt])
+  @@index([storeId, createdAt])
+  @@map("inventory_movements")
 }
