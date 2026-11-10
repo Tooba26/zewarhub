@@ -121,7 +121,7 @@ export default async function ReviewCasePage({ params }: Props) {
         <div className="flex min-w-0 flex-col gap-6">
           {review.appeal ? (
             <Case
-              gem={review.appeal.status === 'OPEN' ? 'amethyst' : 'sapphire'}
+              gem={review.appeal.status === 'OPEN' ? 'rose' : 'jade'}
               className="flex flex-col gap-3"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -212,7 +212,7 @@ export default async function ReviewCasePage({ params }: Props) {
                 {review.reports.map((report) => (
                   <li key={report.id}>
                     <Case
-                      gem={report.status === 'OPEN' ? 'ruby' : 'sapphire'}
+                      gem={report.status === 'OPEN' ? 'ruby' : 'jade'}
                       className="flex flex-col gap-2"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">

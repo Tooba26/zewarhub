@@ -143,7 +143,7 @@ export function RegisterWizard() {
       <aside className="hero hidden flex-col justify-between gap-8 p-10 lg:flex">
         <div>
           <p className="t-title">{t('asideTitle')}</p>
-          <p className="mt-3 max-w-sm text-[#d9cedc]">{t('asideBody')}</p>
+          <p className="mt-3 max-w-sm text-[#cfe0d8]">{t('asideBody')}</p>
         </div>
         <Rosette className="mx-auto w-full max-w-xs" />
       </aside>

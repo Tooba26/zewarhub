@@ -15,8 +15,8 @@ export default function GlobalError({ reset }: { reset: () => void }) {
           placeItems: 'center',
           textAlign: 'center',
           padding: '1rem',
-          background: '#f8f4ec',
-          color: '#241728',
+          background: '#f2f6f3',
+          color: '#0e1f19',
           fontFamily: 'Georgia, serif',
         }}
       >

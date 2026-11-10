@@ -74,7 +74,7 @@ export default async function PublicStorePage({ params }: Props) {
           </div>
         </Case>
       ) : (
-        <Case gem="sapphire" className="flex flex-col items-start gap-3">
+        <Case gem="jade" className="flex flex-col items-start gap-3">
           <GemChip icon={Moon} />
           <h1 className="t-title break-words">{store.name}</h1>
           <p className="text-muted">{t('unavailable')}</p>

@@ -66,8 +66,8 @@ const STEP_ICONS: Record<Step, LucideIcon> = {
 };
 const STEP_GEMS: Record<Step, Gem> = {
   business: 'gold',
-  location: 'sapphire',
-  online: 'amethyst',
+  location: 'jade',
+  online: 'rose',
   identity: 'emerald',
   documents: 'ruby',
   review: 'gold',
