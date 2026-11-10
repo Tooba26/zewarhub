@@ -12,7 +12,7 @@ export function Figure({ children, className }: { children: ReactNode; className
   );
 }
 
-export type Gem = 'gold' | 'ruby' | 'emerald' | 'sapphire' | 'amethyst';
+export type Gem = 'gold' | 'ruby' | 'emerald' | 'jade' | 'rose';
 
 export function Case({
   sheen = false,
