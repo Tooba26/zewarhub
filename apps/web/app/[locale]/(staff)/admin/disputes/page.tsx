@@ -59,7 +59,7 @@ export default async function DisputesPage({ searchParams }: Props) {
                 gem={d.status === 'OPEN' ? 'ruby' : 'jade'}
                 className="flex h-full flex-col gap-4 sm:flex-row"
               >
-                <div className="velvet flex aspect-square w-full shrink-0 items-center justify-center overflow-hidden rounded-2xl sm:w-44">
+                <div className="velvet flex aspect-square w-full shrink-0 items-center justify-center self-start overflow-hidden rounded-2xl sm:w-44">
                   {d.previewUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element -- short-lived storage links
                     <img src={d.previewUrl} alt="" className="h-full w-full object-cover" />
