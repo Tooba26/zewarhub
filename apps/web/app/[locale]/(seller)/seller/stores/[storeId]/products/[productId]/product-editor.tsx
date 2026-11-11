@@ -4,6 +4,7 @@ import type {
   Category,
   Collection,
   FieldError,
+  MediaItem,
   Product,
   ProductAction,
   PublishCheckKey,
@@ -17,6 +18,7 @@ import {
   Circle,
   CloudCheck,
   Gem as GemIcon,
+  Images,
   LoaderCircle,
   Rocket,
   Ruler,
@@ -48,11 +50,13 @@ import {
   type ProductForm,
   type Step,
 } from '@/lib/product-form';
+import { MediaPanel } from './media-panel';
 import { BasicsSection, DetailsSection, VariantsSection } from './product-sections';
 import { StockPanel } from './stock-panel';
 
 const STEP_ICONS: Record<Step, LucideIcon> = {
   basics: Tag,
+  media: Images,
   details: GemIcon,
   variants: Ruler,
   stock: Boxes,
@@ -61,6 +65,7 @@ const STEP_ICONS: Record<Step, LucideIcon> = {
 
 const STEP_GEMS: Record<Step, Gem> = {
   basics: 'emerald',
+  media: 'ruby',
   details: 'gold',
   variants: 'jade',
   stock: 'rose',
@@ -75,6 +80,8 @@ const CHECK_STEP: Record<PublishCheckKey, Step | null> = {
   CATEGORY: 'basics',
   VARIANTS: 'variants',
   DETAILS: 'details',
+  IMAGES: 'media',
+  AI_DISCLOSURE: 'media',
 };
 
 type SaveState = 'saved' | 'pending' | 'saving' | 'invalid' | 'error' | 'conflict' | 'blocked';
@@ -212,6 +219,19 @@ export function ProductEditor({
     return undefined;
   }, [saveState, save]);
 
+  /** Media changes do not touch the product's version, but they change its publish checks. */
+  const mediaChanged = useCallback(
+    (media: MediaItem[]) => {
+      setProduct((current) => ({ ...current, media }));
+      void apiRequest<Product>(`/v1/stores/${storeId}/products/${product.id}`)
+        .then((fresh) => {
+          setProduct((current) => ({ ...current, media: fresh.media, checks: fresh.checks }));
+        })
+        .catch(() => undefined);
+    },
+    [storeId, product.id],
+  );
+
   function goTo(next: Step) {
     setStep(next);
     requestAnimationFrame(() => heading.current?.focus());
@@ -244,6 +264,7 @@ export function ProductEditor({
   const status = PRODUCT_STATUS_STYLE[product.status];
   const stepDone: Record<Step, boolean> = {
     basics: !failing.some((c) => CHECK_STEP[c.key] === 'basics'),
+    media: !failing.some((c) => CHECK_STEP[c.key] === 'media'),
     details: !failing.some((c) => c.key === 'DETAILS'),
     variants: !failing.some((c) => c.key === 'VARIANTS'),
     stock: product.variants.some((v) => v.stock.onHand > 0),
@@ -304,7 +325,7 @@ export function ProductEditor({
       ) : null}
       {!canEdit ? <Alert tone="info" title={t('readOnly')} /> : null}
 
-      <ol className="grid grid-cols-5 gap-1.5" aria-label={t('stepsLabel')}>
+      <ol className="grid grid-cols-3 gap-1.5 sm:grid-cols-6" aria-label={t('stepsLabel')}>
         {STEPS.map((key, position) => {
           const Icon = STEP_ICONS[key];
           return (
@@ -393,6 +414,15 @@ export function ProductEditor({
             />
           ) : null}
         </fieldset>
+        {step === 'media' ? (
+          <MediaPanel
+            storeId={storeId}
+            productId={product.id}
+            initial={product.media}
+            editable={editable}
+            onChange={mediaChanged}
+          />
+        ) : null}
         {step === 'stock' ? (
           <StockPanel
             storeId={storeId}
@@ -452,7 +482,6 @@ export function ProductEditor({
                 );
               })}
             </ul>
-            <p className="t-small text-muted">{t('imagesLater')}</p>
 
             {product.warnings.length > 0 ? (
               <Alert tone="warning" title={t('warningsTitle')}>

@@ -40,16 +40,30 @@ function isProblem(value: unknown): value is ProblemDetails {
  */
 export async function apiRequest<T>(
   path: string,
-  init: { method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE'; body?: unknown } = {},
+  init: {
+    method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
+    body?: unknown;
+    /** A body sent as is, such as a CSV file, instead of JSON. */
+    raw?: { body: string; contentType: string };
+  } = {},
 ): Promise<T> {
   const url = `/api${path}`;
+  const hasBody = init.body !== undefined || init.raw !== undefined;
   let response: Response;
   try {
     response = await fetch(url, {
-      method: init.method ?? (init.body === undefined ? 'GET' : 'POST'),
+      method: init.method ?? (hasBody ? 'POST' : 'GET'),
       credentials: 'same-origin',
-      headers: init.body === undefined ? {} : { 'content-type': 'application/json' },
-      ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
+      headers: init.raw
+        ? { 'content-type': init.raw.contentType }
+        : init.body === undefined
+          ? {}
+          : { 'content-type': 'application/json' },
+      ...(init.raw
+        ? { body: init.raw.body }
+        : init.body === undefined
+          ? {}
+          : { body: JSON.stringify(init.body) }),
     });
   } catch {
     throw new ApiError(fallbackProblem(0, url));

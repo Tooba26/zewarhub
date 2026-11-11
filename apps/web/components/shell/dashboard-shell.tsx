@@ -12,6 +12,7 @@ import {
   Receipt,
   Scale,
   ShieldCheck,
+  Sparkles,
   X,
   type LucideIcon,
 } from 'lucide-react';
@@ -35,6 +36,7 @@ const ICONS = {
   queue: Inbox,
   flags: Flag,
   appeals: Scale,
+  disputes: Sparkles,
 } satisfies Record<string, LucideIcon>;
 
 export type NavIcon = keyof typeof ICONS;

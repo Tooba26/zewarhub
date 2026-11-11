@@ -9,11 +9,19 @@ import {
   type StoreSummary,
   type StoreType,
 } from '@zewarhub/contracts';
-import { ArrowLeft, ArrowRight, PackageOpen, Search, TriangleAlert } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  FileSpreadsheet,
+  PackageOpen,
+  Search,
+  TriangleAlert,
+} from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { JewelArt } from '@/components/brand/brand';
 import { Case, Figure, GemChip } from '@/components/ui/content';
+import { LinkButton } from '@/components/ui/button';
 import { Badge, EmptyState } from '@/components/ui/feedback';
 import { Link } from '@/i18n/navigation';
 import { artFor, PRODUCT_STATUS_STYLE, TYPE_GEM } from '@/lib/catalog';
@@ -78,7 +86,15 @@ export default async function ProductsPage({ params, searchParams }: Props) {
             {store.status === 'APPROVED' ? t('leadApproved') : t('leadPending')}
           </p>
         </div>
-        {canEdit ? <NewProduct storeId={storeId} types={types} /> : null}
+        {canEdit ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <LinkButton variant="secondary" href={`/seller/stores/${storeId}/products/import`}>
+              <FileSpreadsheet aria-hidden className="size-4" />
+              {t('importCsv')}
+            </LinkButton>
+            <NewProduct storeId={storeId} types={types} />
+          </div>
+        ) : null}
       </div>
 
       {low.length > 0 ? (
@@ -187,15 +203,24 @@ export default async function ProductsPage({ params, searchParams }: Props) {
               <li key={product.id}>
                 <Link
                   href={`/seller/stores/${storeId}/products/${product.id}`}
-                  className="block h-full rounded-3xl"
+                  className="group block h-full rounded-3xl"
                 >
                   <Case
                     sheen
                     gem={TYPE_GEM[product.productType]}
                     className="flex h-full flex-col p-0"
                   >
-                    <div className="velvet relative flex justify-center p-5">
-                      <JewelArt kind={artFor(product.productType, slug)} className="max-w-28" />
+                    <div className="velvet relative flex aspect-[4/3] items-center justify-center overflow-hidden">
+                      {product.coverUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- short-lived storage links
+                        <img
+                          src={product.coverUrl}
+                          alt=""
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                      ) : (
+                        <JewelArt kind={artFor(product.productType, slug)} className="max-w-28" />
+                      )}
                       <span className="absolute start-3 top-3">
                         <Badge tone={style.tone} icon={style.icon}>
                           {t(`statuses.${product.status}`)}

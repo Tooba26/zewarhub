@@ -91,6 +91,12 @@ describe('content security policy for uploads', () => {
     expect(connect.split(' ')).toEqual(["'self'", 'http://localhost:58333']);
   });
 
+  it('shows photos and videos from the storage origin only', () => {
+    const csp = buildCsp('abc', false, 'http://localhost:58333/some/path');
+    expect(/img-src ([^;]+)/.exec(csp)?.[1]).toBe("'self' data: blob: http://localhost:58333");
+    expect(/media-src ([^;]+)/.exec(csp)?.[1]).toBe("'self' http://localhost:58333");
+  });
+
   it('allows nothing extra when no storage origin is configured', () => {
     expect(/connect-src ([^;]+)/.exec(buildCsp('abc', false))?.[1]).toBe("'self'");
   });
