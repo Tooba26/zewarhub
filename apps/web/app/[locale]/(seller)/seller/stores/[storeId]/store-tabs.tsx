@@ -1,11 +1,12 @@
 'use client';
 
-import { ClipboardCheck, FileText, Users, type LucideIcon } from 'lucide-react';
+import { ClipboardCheck, FileText, Package, Users, type LucideIcon } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/navigation';
 
-export type StoreTab = 'application' | 'team' | 'documents';
+export type StoreTab = 'products' | 'application' | 'team' | 'documents';
 
 const ICONS: Record<StoreTab, LucideIcon> = {
+  products: Package,
   application: ClipboardCheck,
   team: Users,
   documents: FileText,
@@ -27,7 +28,8 @@ export function StoreTabs({
         {tabs.map(({ key, label: text }) => {
           const href = `/seller/stores/${storeId}/${key}`;
           const Icon = ICONS[key];
-          const active = pathname === href;
+          // A product page keeps the Products tab marked, so people always know where they are.
+          const active = pathname === href || pathname.startsWith(`${href}/`);
           return (
             <li key={key}>
               <Link

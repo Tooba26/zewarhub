@@ -83,7 +83,7 @@ What works today, updated at the end of each milestone.
 | Documents locked while an application is with ZewarHub          | Working     | Integration and browser tests                                                       |
 | Two reviewers claiming at once: only one succeeds               | Working     | Integration test                                                                    |
 | Re-encrypting old values after a key rotation                   | **Pending** | Old key versions keep decrypting; a re-encryption job is needed before removing one |
-| Approved stores listing products                                | **Pending** | Catalogue arrives in M6                                                             |
+| Approved stores listing products                                | Working     | See the catalog section (M6)                                                        |
 
 ## Screening and safety (M5)
 
@@ -106,6 +106,28 @@ What works today, updated at the end of each milestone.
 | Product image matching and web image search                                                  | **Pending**            | Product images arrive in M7; web search needs a provider key                                                   |
 | Re-screening other stores when a new match appears                                           | **Pending**            | Only the store being screened gets a new assessment; staff can run screening again                             |
 
+## Catalog (M6)
+
+| Feature                                                                                                                   | Status      | Evidence                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------- |
+| Products of three types, each with its own details (metal and purity, base material and plating, material and dimensions) | Working     | Integration and browser tests                                                      |
+| Variants with store-unique SKUs (any case), prices in paisa, weights in milligrams with tola shown                        | Working     | Integration test; unit tests of conversions                                        |
+| English and Urdu names and descriptions; categories in both languages                                                     | Working     | Browser tests in both languages                                                    |
+| Collections and tags                                                                                                      | Working     | Integration test                                                                   |
+| Drafts save as you type, refusing to overwrite someone else's newer change                                                | Working     | Integration test of stale versions; browser test                                   |
+| Publishing blocked until the store is approved, by the API and by a database trigger                                      | Working     | Integration and browser tests                                                      |
+| Publish checklist that links to what is missing                                                                           | Working     | Browser test                                                                       |
+| Published products must stay complete                                                                                     | Working     | Integration test                                                                   |
+| Unpublish, archive, restore, delete drafts                                                                                | Working     | Integration test                                                                   |
+| Warnings for misleading words (karat claims on artificial jewellery, antique claims) in English and Urdu                  | Working     | Unit tests; integration test. Warnings never block                                 |
+| Stock ledger: append-only, never below zero, the database refuses unledgered changes                                      | Working     | Integration tests, including concurrent updates and direct database writes         |
+| Low-stock alerts by email, once per dip, to owners and managers in their language                                         | Working     | Integration test of re-arming; browser test with the real email                    |
+| Every table holding store data has row-level security                                                                     | Working     | Integration test over the whole schema                                             |
+| Product photos and AI disclosure in the publish checks                                                                    | **Pending** | Media arrives in M7                                                                |
+| Tola size as a platform setting                                                                                           | **Pending** | Fixed at 11.664 g for display until metal rates in M10                             |
+| Paging through the product list, 30 at a time                                                                             | Working     | The API pages with a cursor; the list links to the next 30 and back to the newest  |
+| Reviewers seeing listing warnings                                                                                         | **Pending** | Warnings are computed for every product; a staff view of products is not built yet |
+
 ## Later milestones
 
 | Milestone | Feature area                                                        | Status              |
@@ -115,7 +137,7 @@ What works today, updated at the end of each milestone.
 | M3        | Uploads and private documents                                       | Approved 2026-11-09 |
 | M4        | Store application and admin review                                  | Approved 2026-11-09 |
 | M5        | Screening, risk scoring, reports, suspensions, appeals              | Approved 2026-11-10 |
-| M6        | Catalog for all three product types                                 | Pending             |
+| M6        | Catalog for all three product types                                 | Awaiting approval   |
 | M7        | Media pipeline, AI disclosure, CSV import                           | Pending             |
 | M8        | Order model, analytics, exports                                     | Pending             |
 | M9        | AI assistant and content suggestions                                | Pending             |

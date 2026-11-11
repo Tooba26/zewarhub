@@ -85,6 +85,20 @@ export const appealEmailPayloadSchema = z.object({
 });
 export type AppealEmailPayload = z.infer<typeof appealEmailPayloadSchema>;
 
+/** Tells owners and managers that a variant has fallen to its low-stock level. */
+export const lowStockEmailPayloadSchema = z.object({
+  to: z.email(),
+  name: z.string().max(200),
+  locale: z.enum(['en', 'ur']),
+  storeName: z.string().max(100),
+  productTitle: z.string().max(140),
+  variant: z.string().max(100),
+  onHand: z.number().int(),
+  lowThreshold: z.number().int(),
+  url: z.url(),
+});
+export type LowStockEmailPayload = z.infer<typeof lowStockEmailPayloadSchema>;
+
 /** Every outbox event type, its target queue and its payload schema. */
 export const OUTBOX_EVENTS = {
   'system.ping': { queue: 'system', payload: systemPingPayloadSchema },
@@ -95,6 +109,7 @@ export const OUTBOX_EVENTS = {
   'store.status-email': { queue: 'notifications', payload: storeStatusEmailPayloadSchema },
   'store.appeal-email': { queue: 'notifications', payload: appealEmailPayloadSchema },
   'store.screen': { queue: 'screening', payload: storeScreenPayloadSchema },
+  'inventory.low-stock': { queue: 'notifications', payload: lowStockEmailPayloadSchema },
 } as const satisfies Record<string, { queue: QueueName; payload: z.ZodType }>;
 
 export type OutboxEventType = keyof typeof OUTBOX_EVENTS;

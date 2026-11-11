@@ -3,6 +3,7 @@ import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { StandardSchemaValidationPipe } from '@nestjs/common';
 import { AdminModule } from './modules/admin/admin.module.js';
 import { ApplicationsModule } from './modules/applications/applications.module.js';
+import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { DocumentsModule } from './modules/documents/documents.module.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
 import { ReportsModule } from './modules/reports/reports.module.js';
@@ -34,6 +35,7 @@ import { OutboxModule } from './platform/outbox/outbox.module.js';
     DocumentsModule,
     AdminModule,
     ApplicationsModule,
+    CatalogModule,
     ScreeningModule,
     ReportsModule,
   ],
