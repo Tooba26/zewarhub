@@ -180,7 +180,9 @@ test.describe('products', () => {
     await expectAccessible(page);
     await page.getByRole('button', { name: 'آگے' }).click();
     await expect(page.getByRole('heading', { name: 'تصاویر اور ویڈیوز' })).toBeVisible();
-    await expect(page.getByText('کیا انہیں بنانے میں AI استعمال ہوا؟')).toBeVisible();
+    await expect(
+      page.getByRole('group', { name: 'کیا انہیں بنانے میں AI استعمال ہوا؟' }),
+    ).toBeVisible();
     await expectAccessible(page);
     await page.getByRole('button', { name: 'آگے' }).click();
     await expect(page.getByRole('heading', { name: 'یہ کس چیز سے بنی ہے' })).toBeVisible();

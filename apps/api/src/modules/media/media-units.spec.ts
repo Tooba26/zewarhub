@@ -180,16 +180,21 @@ describe('image processing', () => {
     ]);
   });
 
-  it('refuses pictures that are too small, too large or not pictures at all', async () => {
-    expect(await processImage(await photo(299, 800).png().toBuffer())).toEqual({
-      ok: false,
-      reason: 'TOO_SMALL',
-    });
-    expect(await processImage(await photo(8000, 5001).jpeg().toBuffer())).toEqual({
-      ok: false,
-      reason: 'TOO_MANY_PIXELS',
-    });
-    const broken = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(200)]);
-    expect(await processImage(broken)).toEqual({ ok: false, reason: 'UNREADABLE' });
-  });
+  // Making a 40-megapixel picture takes several seconds on a shared CI runner.
+  it(
+    'refuses pictures that are too small, too large or not pictures at all',
+    { timeout: 60_000 },
+    async () => {
+      expect(await processImage(await photo(299, 800).png().toBuffer())).toEqual({
+        ok: false,
+        reason: 'TOO_SMALL',
+      });
+      expect(await processImage(await photo(8000, 5001).jpeg().toBuffer())).toEqual({
+        ok: false,
+        reason: 'TOO_MANY_PIXELS',
+      });
+      const broken = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(200)]);
+      expect(await processImage(broken)).toEqual({ ok: false, reason: 'UNREADABLE' });
+    },
+  );
 });
