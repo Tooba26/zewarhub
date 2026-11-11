@@ -51,6 +51,10 @@ const envSchema = z
     S3_BUCKET_PUBLIC: z.string().min(3),
     /** `clamd` scans with ClamAV. `eicar-only` recognises only the EICAR test file: development only. */
     MALWARE_SCANNER: z.enum(['clamd', 'eicar-only']).default('eicar-only'),
+    /** An ML service that scores photos for AI generation. Metadata checks always run. */
+    AI_MEDIA_DETECTOR: z.enum(['none', 'mock']).default('none'),
+    FFMPEG_PATH: z.string().min(1).default('ffmpeg'),
+    FFPROBE_PATH: z.string().min(1).default('ffprobe'),
     CLAMD_HOST: z.string().default('localhost'),
     CLAMD_PORT: z.coerce.number().int().min(1).max(65535).default(3310),
     /** How long a document download link works. */
@@ -96,6 +100,13 @@ const envSchema = z
         code: 'custom',
         path: ['S3_SECRET_ACCESS_KEY'],
         message: 'contains a development placeholder, which is not allowed in production',
+      });
+    }
+    if (env.AI_MEDIA_DETECTOR === 'mock') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['AI_MEDIA_DETECTOR'],
+        message: 'mock is for development and tests only',
       });
     }
     if (env.SMS_PROVIDER === 'dev-mailbox') {

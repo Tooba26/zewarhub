@@ -7,6 +7,7 @@ import {
   publishChecks,
   type CreateProduct,
   type FieldError,
+  type MediaItem,
   type Product,
   type ProductAction,
   type ProductListQuery,
@@ -20,7 +21,9 @@ import { Prisma } from '../../generated/prisma/client.js';
 import type { Principal, StoreAccess } from '../../platform/auth/access.decorators.js';
 import { AuditService } from '../../platform/audit/audit.service.js';
 import { AppException } from '../../platform/errors/app.exception.js';
+import { StorageService } from '../../platform/storage/storage.service.js';
 import { TenantDb, type TenantTx } from '../../platform/tenancy/tenant-db.js';
+import { LIVE_MEDIA, MediaView } from '../media/media-view.js';
 
 const PAGE_SIZE = 30;
 
@@ -34,6 +37,7 @@ export const PRODUCT_INCLUDE = {
   artificial: true,
   artifact: true,
   collections: { select: { collectionId: true } },
+  media: LIVE_MEDIA,
 } satisfies Prisma.ProductInclude;
 
 type ProductRow = Prisma.ProductGetPayload<{ include: typeof PRODUCT_INCLUDE }>;
@@ -60,7 +64,7 @@ const invalid = (errors: FieldError[]) =>
   new AppException('VALIDATION_FAILED', 400, 'Invalid product', undefined, errors);
 
 /** The store types a product may take: those the store applied with, or its original type. */
-async function storeTypesOf(tx: TenantTx, storeId: string) {
+export async function storeTypesOf(tx: TenantTx, storeId: string) {
   const store = await tx.store.findUniqueOrThrow({
     where: { id: storeId },
     select: { status: true, storeType: true, application: { select: { storeTypes: true } } },
@@ -85,7 +89,11 @@ export function stockOf(
   };
 }
 
-export function productView(row: ProductRow, storeStatus: StoreStatus): Product {
+export function productView(
+  row: ProductRow,
+  storeStatus: StoreStatus,
+  media: MediaItem[],
+): Product {
   const jewellery = {
     metal: row.jewellery?.metal ?? null,
     fineness: row.jewellery?.fineness ?? null,
@@ -139,6 +147,7 @@ export function productView(row: ProductRow, storeStatus: StoreStatus): Product 
     artificial,
     artifact,
     variants,
+    media,
     checks: publishChecks(
       {
         productType: row.productType,
@@ -149,6 +158,11 @@ export function productView(row: ProductRow, storeStatus: StoreStatus): Product 
         artificial,
         artifact,
         variants,
+        media: row.media.map((m) => ({
+          kind: m.kind,
+          status: m.status,
+          aiDisclosure: m.aiDisclosure,
+        })),
       },
       storeStatus,
     ),
@@ -183,7 +197,14 @@ export class ProductsService {
   constructor(
     private readonly tenantDb: TenantDb,
     private readonly audit: AuditService,
+    private readonly mediaView: MediaView,
+    private readonly storage: StorageService,
   ) {}
+
+  /** The product as the editor sees it, with fresh media links. */
+  async view(row: ProductRow, storeStatus: StoreStatus): Promise<Product> {
+    return productView(row, storeStatus, await this.mediaView.items(row.media));
+  }
 
   async list(
     principal: Principal,
@@ -210,7 +231,15 @@ export class ProductsService {
         },
         orderBy: { id: 'desc' },
         take: PAGE_SIZE + 1,
-        include: { variants: { include: { inventory: true } } },
+        include: {
+          variants: { include: { inventory: true } },
+          media: {
+            where: { removedAt: null, kind: 'IMAGE', status: 'READY' },
+            orderBy: { position: 'asc' },
+            take: 1,
+            include: { renditions: { where: { name: 'thumb' } } },
+          },
+        },
       });
       const grouped = await tx.product.groupBy({
         by: ['status'],
@@ -221,8 +250,9 @@ export class ProductsService {
       for (const g of grouped) counts[g.status] = g._count._all;
 
       const page = rows.slice(0, PAGE_SIZE);
+      const covers = await Promise.all(page.map((row) => this.mediaView.cover(row.media)));
       return {
-        items: page.map((row) => {
+        items: page.map((row, index) => {
           const prices = row.variants.map((v) => Number(v.priceMinor));
           const stocks = row.variants.map((v) => stockOf(v.inventory));
           return {
@@ -237,6 +267,7 @@ export class ProductsService {
             priceMaxMinor: prices.length > 0 ? Math.max(...prices) : 0,
             onHand: stocks.reduce((sum, s) => sum + s.onHand, 0),
             lowStock: stocks.some((s) => s.low),
+            coverUrl: covers[index] ?? null,
             updatedAt: row.updatedAt.toISOString(),
           };
         }),
@@ -258,7 +289,7 @@ export class ProductsService {
     const { storeId } = access;
     return this.tenantDb.run({ userId: principal.userId, storeId }, async (tx) => {
       const { status } = await storeTypesOf(tx, storeId);
-      return productView(await this.load(tx, storeId, productId), status);
+      return this.view(await this.load(tx, storeId, productId), status);
     });
   }
 
@@ -296,7 +327,7 @@ export class ProductsService {
         },
         tx,
       );
-      return productView(await this.load(tx, storeId, id), store.status);
+      return this.view(await this.load(tx, storeId, id), store.status);
     });
   }
 
@@ -368,7 +399,7 @@ export class ProductsService {
       }
 
       const row = await this.load(tx, storeId, productId);
-      const view = productView(row, store.status);
+      const view = await this.view(row, store.status);
       // A live product must stay complete. Unpublish first to make bigger changes.
       if (view.status === 'PUBLISHED') {
         const failing = view.checks.filter((c) => !c.ok && c.key !== 'STORE_APPROVED');
@@ -415,7 +446,7 @@ export class ProductsService {
           );
         }
         if (action === 'publish') {
-          const failing = productView(current, store.status).checks.filter((c) => !c.ok);
+          const failing = productView(current, store.status, []).checks.filter((c) => !c.ok);
           if (failing.length > 0)
             throw publishBlocked(
               failing.map((c) => c.key),
@@ -441,7 +472,7 @@ export class ProductsService {
           },
           tx,
         );
-        return productView(await this.load(tx, storeId, productId), store.status);
+        return this.view(await this.load(tx, storeId, productId), store.status);
       });
     } catch (error) {
       // The trigger refused it: the store stopped being approved between the check and the write.
@@ -452,7 +483,7 @@ export class ProductsService {
 
   async remove(principal: Principal, access: StoreAccess, productId: string): Promise<void> {
     const { storeId } = access;
-    await this.tenantDb.run({ userId: principal.userId, storeId }, async (tx) => {
+    const keys = await this.tenantDb.run({ userId: principal.userId, storeId }, async (tx) => {
       const current = await this.load(tx, storeId, productId);
       if (current.status !== 'DRAFT' || current.variants.some((v) => v._count.movements > 0)) {
         throw new AppException(
@@ -462,6 +493,10 @@ export class ProductsService {
           'Only drafts without stock history can be deleted. Archive this product instead.',
         );
       }
+      const renditions = await tx.mediaRendition.findMany({
+        where: { storeId, media: { productId } },
+        select: { storageKey: true },
+      });
       await tx.product.deleteMany({ where: { id: productId, storeId } });
       await this.audit.record(
         {
@@ -472,7 +507,10 @@ export class ProductsService {
         },
         tx,
       );
+      return renditions.map((r) => r.storageKey);
     });
+    // After the commit: a failed delete leaves an unreachable file, never a broken product.
+    await Promise.allSettled(keys.map((key) => this.storage.remove('private', key)));
   }
 
   async load(tx: TenantTx, storeId: string, productId: string): Promise<ProductRow> {

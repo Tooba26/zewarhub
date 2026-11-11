@@ -99,6 +99,12 @@ export const lowStockEmailPayloadSchema = z.object({
 });
 export type LowStockEmailPayload = z.infer<typeof lowStockEmailPayloadSchema>;
 
+export const mediaUploadedPayloadSchema = z.object({
+  mediaId: z.uuid(),
+  storeId: z.uuid(),
+});
+export type MediaUploadedPayload = z.infer<typeof mediaUploadedPayloadSchema>;
+
 /** Every outbox event type, its target queue and its payload schema. */
 export const OUTBOX_EVENTS = {
   'system.ping': { queue: 'system', payload: systemPingPayloadSchema },
@@ -106,6 +112,7 @@ export const OUTBOX_EVENTS = {
   'auth.reset-password': { queue: 'notifications', payload: authEmailPayloadSchema },
   'store.staff-invitation': { queue: 'notifications', payload: staffInvitationPayloadSchema },
   'file.uploaded': { queue: 'media', payload: fileUploadedPayloadSchema },
+  'media.uploaded': { queue: 'media', payload: mediaUploadedPayloadSchema },
   'store.status-email': { queue: 'notifications', payload: storeStatusEmailPayloadSchema },
   'store.appeal-email': { queue: 'notifications', payload: appealEmailPayloadSchema },
   'store.screen': { queue: 'screening', payload: storeScreenPayloadSchema },

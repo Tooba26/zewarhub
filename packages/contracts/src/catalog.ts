@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { mediaItemSchema, type AiDisclosure, type MediaKind, type MediaStatus } from './media.js';
 import { storeTypeSchema, type StoreStatus, type StoreType } from './stores.js';
 
 // ---- Units ------------------------------------------------------------------------------------
@@ -233,6 +234,8 @@ export const PUBLISH_CHECKS = [
   'CATEGORY',
   'VARIANTS',
   'DETAILS',
+  'IMAGES',
+  'AI_DISCLOSURE',
 ] as const;
 export type PublishCheckKey = (typeof PUBLISH_CHECKS)[number];
 
@@ -268,6 +271,7 @@ export const productSchema = z.object({
   artificial: artificialDetailsSchema,
   artifact: artifactDetailsSchema,
   variants: z.array(variantSchema),
+  media: z.array(mediaItemSchema),
   checks: z.array(publishCheckSchema),
   warnings: z.array(listingWarningSchema),
   actions: z.array(productActionSchema),
@@ -288,6 +292,8 @@ export const productSummarySchema = z.object({
   priceMaxMinor: z.number().int(),
   onHand: z.number().int(),
   lowStock: z.boolean(),
+  /** A short-lived link to the first ready photo, if there is one. */
+  coverUrl: z.string().nullable(),
   updatedAt: z.iso.datetime(),
 });
 export type ProductSummary = z.infer<typeof productSummarySchema>;
@@ -380,13 +386,15 @@ export interface ProductForChecks {
   artificial: ArtificialDetails;
   artifact: ArtifactDetails;
   variants: Pick<VariantInput, 'sku' | 'priceMinor' | 'netWeightMg'>[];
+  /** Media the store has not removed. */
+  media: { kind: MediaKind; status: MediaStatus; aiDisclosure: AiDisclosure | null }[];
 }
 
 export const MIN_DESCRIPTION = 20;
 
 /**
- * What must be true to publish (plan section 7). Images and AI disclosure join this list with
- * media in M7. Listing warnings are separate: they never block.
+ * What must be true to publish (plan section 7): at least one processed photo, and an AI disclosure
+ * on every piece of media. Listing warnings are separate: they never block.
  */
 export function publishChecks(product: ProductForChecks, storeStatus: StoreStatus): PublishCheck[] {
   const { variants } = product;
@@ -409,6 +417,14 @@ export function publishChecks(product: ProductForChecks, storeStatus: StoreStatu
       ok: variants.length > 0 && variants.every((v) => v.sku !== null && v.priceMinor > 0),
     },
     { key: 'DETAILS', ok: details[product.productType] },
+    {
+      key: 'IMAGES',
+      ok: product.media.some((m) => m.kind === 'IMAGE' && m.status === 'READY'),
+    },
+    {
+      key: 'AI_DISCLOSURE',
+      ok: product.media.every((m) => m.status === 'REJECTED' || m.aiDisclosure !== null),
+    },
   ];
 }
 

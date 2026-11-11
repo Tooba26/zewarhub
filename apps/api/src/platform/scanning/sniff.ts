@@ -18,3 +18,30 @@ export function sniffDocumentType(bytes: Uint8Array): DocumentType | null {
   if (ascii(0, 'RIFF') && ascii(8, 'WEBP')) return 'image/webp';
   return null;
 }
+
+export type SniffedMedia =
+  'image/jpeg' | 'image/png' | 'image/webp' | 'video/mp4' | 'video/quicktime' | 'video/webm';
+
+/** The real type of a product photo or video, from its first bytes. */
+export function sniffMediaType(bytes: Uint8Array): SniffedMedia | null {
+  const image = sniffDocumentType(bytes);
+  if (image && image !== 'application/pdf') return image;
+  const ascii = (offset: number, text: string) =>
+    bytes.length >= offset + text.length &&
+    Array.from(text).every((ch, i) => bytes[offset + i] === ch.charCodeAt(0));
+  // ISO base media files start with a size and an 'ftyp' box naming the brand.
+  if (ascii(4, 'ftyp')) return ascii(8, 'qt  ') ? 'video/quicktime' : 'video/mp4';
+  // Matroska's EBML header; WebM names itself as the document type near the start.
+  if (bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3) {
+    const head = Buffer.from(bytes.subarray(0, 64)).toString('latin1');
+    return head.includes('webm') ? 'video/webm' : null;
+  }
+  return null;
+}
+
+/** MP4 and QuickTime are the same container family, and phones label them loosely. */
+export function sameMediaFamily(declared: string, detected: SniffedMedia): boolean {
+  if (declared === detected) return true;
+  const iso = ['video/mp4', 'video/quicktime'];
+  return iso.includes(declared) && iso.includes(detected);
+}

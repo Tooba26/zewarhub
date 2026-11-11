@@ -216,6 +216,9 @@ model Store {
   appeals         StoreAppeal[]
   products        Product[]
   collections     Collection[]
+  media           MediaAsset[]
+  aiDisputes      AiDisclosureDispute[]
+  csvImports      CsvImport[]
 
   @@map("stores")
 }
@@ -552,9 +555,16 @@ model DomainVerification {
 
 /// A 64-bit perceptual hash of an image, to spot the same picture across stores even after light
 /// edits or re-saving.
+enum FingerprintKind {
+  DOCUMENT
+  PRODUCT
+}
+
 model ImageFingerprint {
-  fileId    String   @id @map("file_id") @db.Uuid
-  storeId   String   @map("store_id") @db.Uuid
+  /// A stored file for identity documents, or a media asset for product photos.
+  fileId    String          @id @map("file_id") @db.Uuid
+  storeId   String          @map("store_id") @db.Uuid
+  kind      FingerprintKind @default(DOCUMENT)
   dhash     BigInt
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
@@ -729,6 +739,7 @@ model Product {
   artificial  ProductArtificialDetails?
   artifact    ProductArtifactDetails?
   collections CollectionProduct[]
+  media       MediaAsset[]
 
   @@unique([id, storeId])
   @@index([storeId, status, id])
@@ -883,4 +894,178 @@ model InventoryMovement {
   @@index([variantId, createdAt])
   @@index([storeId, createdAt])
   @@map("inventory_movements")
+}
+
+// ---- Media (M7) -----------------------------------------------------------------------------------
+
+enum MediaKind {
+  IMAGE
+  VIDEO
+}
+
+enum MediaStatus {
+  AWAITING_UPLOAD
+  PROCESSING
+  READY
+  REJECTED
+  FAILED
+}
+
+/// What the seller says about AI. Required on every upload, with no default.
+enum AiDisclosure {
+  NOT_AI
+  AI_EDITED
+  AI_GENERATED
+}
+
+enum DisputeStatus {
+  OPEN
+  UPHELD
+  DISMISSED
+}
+
+model MediaAsset {
+  id           String       @id @db.Uuid
+  storeId      String       @map("store_id") @db.Uuid
+  productId    String       @map("product_id") @db.Uuid
+  uploadedBy   String       @map("uploaded_by") @db.Uuid
+  kind         MediaKind
+  status       MediaStatus  @default(AWAITING_UPLOAD)
+  rejectReason String?      @map("reject_reason")
+  fileName     String       @map("file_name")
+  declaredType String       @map("declared_type")
+  detectedType String?      @map("detected_type")
+  sizeBytes    Int          @map("size_bytes")
+  sha256       String?
+  width        Int?
+  height       Int?
+  durationMs   Int?         @map("duration_ms")
+  position     Int
+  aiDisclosure AiDisclosure @map("ai_disclosure")
+  altEn        String?      @map("alt_en")
+  altUr        String?      @map("alt_ur")
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  processedAt  DateTime?    @map("processed_at") @db.Timestamptz(6)
+  /// Removed by the store. Stored bytes are deleted; the row stays for disputes and the audit trail.
+  removedAt    DateTime?    @map("removed_at") @db.Timestamptz(6)
+
+  store      Store                 @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  product    Product               @relation(fields: [productId, storeId], references: [id, storeId], onDelete: Cascade)
+  renditions MediaRendition[]
+  signals    MediaAiSignal[]
+  disputes   AiDisclosureDispute[]
+
+  @@unique([id, storeId])
+  @@index([productId, position])
+  @@map("media_assets")
+}
+
+model MediaRendition {
+  mediaId     String @map("media_id") @db.Uuid
+  storeId     String @map("store_id") @db.Uuid
+  /// thumb, medium, large, video or poster.
+  name        String
+  storageKey  String @map("storage_key")
+  contentType String @map("content_type")
+  width       Int?
+  height      Int?
+  sizeBytes   Int    @map("size_bytes")
+
+  media MediaAsset @relation(fields: [mediaId, storeId], references: [id, storeId], onDelete: Cascade)
+
+  @@id([mediaId, name])
+  @@map("media_renditions")
+}
+
+/// Read from the original file before it is re-encoded. Signals only: detection is not proof.
+model MediaAiSignal {
+  id        String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  mediaId   String        @map("media_id") @db.Uuid
+  storeId   String        @map("store_id") @db.Uuid
+  kind      String
+  suggests  AiDisclosure?
+  detail    String
+  score     Float?
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  media MediaAsset @relation(fields: [mediaId, storeId], references: [id, storeId], onDelete: Cascade)
+
+  @@index([mediaId])
+  @@map("media_ai_signals")
+}
+
+model AiDisclosureDispute {
+  id         String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  storeId    String        @map("store_id") @db.Uuid
+  mediaId    String        @map("media_id") @db.Uuid
+  declared   AiDisclosure
+  suggested  AiDisclosure
+  status     DisputeStatus @default(OPEN)
+  openedAt   DateTime      @default(now()) @map("opened_at") @db.Timestamptz(6)
+  resolvedAt DateTime?     @map("resolved_at") @db.Timestamptz(6)
+  resolvedBy String?       @map("resolved_by") @db.Uuid
+  note       String?
+  /// Set by staff when a dispute is upheld; it becomes the media's disclosure.
+  corrected  AiDisclosure?
+
+  store Store      @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  media MediaAsset @relation(fields: [mediaId, storeId], references: [id, storeId], onDelete: Cascade)
+
+  @@index([status, openedAt])
+  @@index([mediaId])
+  @@map("ai_disclosure_disputes")
+}
+
+// ---- CSV import (M7) ------------------------------------------------------------------------------
+
+enum CsvImportStatus {
+  VALIDATED
+  COMMITTED
+}
+
+enum CsvRowStatus {
+  VALID
+  INVALID
+  EXISTING
+  CREATED
+  SKIPPED
+}
+
+model CsvImport {
+  id              String          @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  storeId         String          @map("store_id") @db.Uuid
+  createdBy       String          @map("created_by") @db.Uuid
+  fileName        String          @map("file_name")
+  status          CsvImportStatus @default(VALIDATED)
+  totalRows       Int             @map("total_rows")
+  createdProducts Int             @default(0) @map("created_products")
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  committedAt     DateTime?       @map("committed_at") @db.Timestamptz(6)
+
+  store Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  rows  CsvImportRow[]
+
+  @@unique([id, storeId])
+  @@index([storeId, createdAt])
+  @@map("csv_imports")
+}
+
+model CsvImportRow {
+  importId   String       @map("import_id") @db.Uuid
+  storeId    String       @map("store_id") @db.Uuid
+  rowNumber  Int          @map("row_number")
+  productRef String       @map("product_ref")
+  sku        String?
+  status     CsvRowStatus
+  /// The row as read, column by column, for the error file.
+  raw        Json
+  /// The checked values, used when the import is saved.
+  parsed     Json?
+  errors     Json         @default("[]")
+  productId  String?      @map("product_id") @db.Uuid
+
+  csvImport CsvImport @relation(fields: [importId, storeId], references: [id, storeId], onDelete: Cascade)
+
+  @@id([importId, rowNumber])
+  @@map("csv_import_rows")
 }

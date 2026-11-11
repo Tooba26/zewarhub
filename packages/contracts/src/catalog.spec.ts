@@ -27,6 +27,7 @@ const ring: ProductForChecks = {
     technique: null,
   },
   variants: [{ sku: 'RNG-1', priceMinor: 41_200_000, netWeightMg: 4_210 }],
+  media: [{ kind: 'IMAGE', status: 'READY', aiDisclosure: 'NOT_AI' }],
 };
 
 const failing = (checks: ReturnType<typeof publishChecks>) =>
@@ -51,6 +52,31 @@ describe('publish checks', () => {
     expect(failing(publishChecks(noWeight, 'APPROVED'))).toEqual(['DETAILS']);
     const noPurity = { ...ring, jewellery: { ...ring.jewellery, fineness: null } };
     expect(failing(publishChecks(noPurity, 'APPROVED'))).toEqual(['DETAILS']);
+  });
+
+  it('need at least one processed photo; a video or a photo still processing is not enough', () => {
+    expect(failing(publishChecks({ ...ring, media: [] }, 'APPROVED'))).toEqual(['IMAGES']);
+    const pending: ProductForChecks = {
+      ...ring,
+      media: [
+        { kind: 'IMAGE', status: 'PROCESSING', aiDisclosure: 'NOT_AI' },
+        { kind: 'VIDEO', status: 'READY', aiDisclosure: 'NOT_AI' },
+      ],
+    };
+    expect(failing(publishChecks(pending, 'APPROVED'))).toEqual(['IMAGES']);
+  });
+
+  it('need an AI disclosure on all media except rejected uploads', () => {
+    const missing: ProductForChecks = {
+      ...ring,
+      media: [...ring.media, { kind: 'IMAGE', status: 'READY', aiDisclosure: null }],
+    };
+    expect(failing(publishChecks(missing, 'APPROVED'))).toEqual(['AI_DISCLOSURE']);
+    const rejected: ProductForChecks = {
+      ...ring,
+      media: [...ring.media, { kind: 'IMAGE', status: 'REJECTED', aiDisclosure: null }],
+    };
+    expect(failing(publishChecks(rejected, 'APPROVED'))).toEqual([]);
   });
 
   it('need a SKU and a price on every variant', () => {
