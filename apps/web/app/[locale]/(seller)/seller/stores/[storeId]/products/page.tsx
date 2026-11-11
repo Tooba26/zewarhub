@@ -9,7 +9,7 @@ import {
   type StoreSummary,
   type StoreType,
 } from '@zewarhub/contracts';
-import { PackageOpen, Search, TriangleAlert } from 'lucide-react';
+import { ArrowLeft, ArrowRight, PackageOpen, Search, TriangleAlert } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { JewelArt } from '@/components/brand/brand';
@@ -22,9 +22,11 @@ import { formatMoney, formatNumber } from '@/lib/format';
 import { serverApi } from '@/lib/server-api';
 import { NewProduct } from './new-product';
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 type Props = {
   params: Promise<{ storeId: string }>;
-  searchParams: Promise<{ status?: string; q?: string }>;
+  searchParams: Promise<{ status?: string; q?: string; cursor?: string }>;
 };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -41,6 +43,9 @@ export default async function ProductsPage({ params, searchParams }: Props) {
   const search = new URLSearchParams();
   if (status) search.set('status', status);
   if (q) search.set('q', q);
+  const cursor =
+    typeof query.cursor === 'string' && UUID.test(query.cursor) ? query.cursor : undefined;
+  if (cursor) search.set('cursor', cursor);
 
   const [t, locale, page, categories, store, low, types] = await Promise.all([
     getTranslations('catalog'),
@@ -55,10 +60,11 @@ export default async function ProductsPage({ params, searchParams }: Props) {
   const slugOf = new Map(categories.map((c) => [c.id, c.slug]));
   const total = PRODUCT_STATUSES.reduce((sum, s) => sum + page.counts[s], 0);
   const title = (en: string, ur: string | null) => (locale === 'ur' && ur ? ur : en);
-  const filterHref = (next: ProductStatus | undefined) => {
+  const filterHref = (next: ProductStatus | undefined, after?: string) => {
     const params = new URLSearchParams();
     if (next) params.set('status', next);
     if (q) params.set('q', q);
+    if (after) params.set('cursor', after);
     const text = params.toString();
     return `/seller/stores/${storeId}/products${text ? `?${text}` : ''}`;
   };
@@ -221,7 +227,22 @@ export default async function ProductsPage({ params, searchParams }: Props) {
           })}
         </ul>
       )}
-      {page.nextCursor ? <p className="t-small text-muted">{t('showingFirst')}</p> : null}
+      {cursor || page.nextCursor ? (
+        <nav aria-label={t('pagesLabel')} className="flex flex-wrap items-center gap-3">
+          {cursor ? (
+            <Link href={filterHref(status)} className="btn btn-secondary">
+              <ArrowLeft aria-hidden className="size-4 rtl:rotate-180" />
+              {t('newestPage')}
+            </Link>
+          ) : null}
+          {page.nextCursor ? (
+            <Link href={filterHref(status, page.nextCursor)} className="btn btn-secondary">
+              {t('nextPage')}
+              <ArrowRight aria-hidden className="size-4 rtl:rotate-180" />
+            </Link>
+          ) : null}
+        </nav>
+      ) : null}
     </div>
   );
 }

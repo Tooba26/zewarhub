@@ -987,7 +987,9 @@
     "variantCount": "{count, plural, one {# قسم} other {# اقسام}}",
     "noPrice": "ابھی قیمت نہیں",
     "inStock": "اسٹاک میں {count}",
-    "showingFirst": "تازہ ترین 30 دکھائی جا رہی ہیں۔ باقی کے لیے تلاش یا فلٹر استعمال کریں۔",
+    "pagesLabel": "مصنوعات کے صفحات",
+    "nextPage": "اگلی 30",
+    "newestPage": "تازہ ترین پر واپس",
     "fields": {
       "titleEn": "نام انگریزی میں",
       "titleUr": "نام اردو میں",

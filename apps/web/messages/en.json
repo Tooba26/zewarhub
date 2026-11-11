@@ -987,7 +987,9 @@
     "variantCount": "{count, plural, one {# variant} other {# variants}}",
     "noPrice": "No price yet",
     "inStock": "{count} in stock",
-    "showingFirst": "Showing the newest 30. Search or filter to find others.",
+    "pagesLabel": "Product pages",
+    "nextPage": "Next 30",
+    "newestPage": "Back to newest",
     "fields": {
       "titleEn": "Name in English",
       "titleUr": "Name in Urdu",
