@@ -206,6 +206,20 @@ What works today, updated at the end of each milestone.
 | Trust score over the criteria that apply, with snapshots on change and hourly refresh | Working     | Unit tests of the scoring; integration and browser tests            |
 | Public store and product pages showing the score, policies and certificates           | **Pending** | M10b                                                                |
 
+## Public pages and enquiries (M10b)
+
+| Feature                                                                                         | Status      | Evidence                                                                       |
+| ----------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------ |
+| Public store page with trust score, policies and paged products                                 | Working     | Integration and browser tests                                                  |
+| Public product page: gallery, details, stock, AI disclosure per photo, certificates with levels | Working     | Integration and browser tests, English and Urdu                                |
+| Only approved stores and published products; nothing from another store                         | Working     | Integration tests                                                              |
+| Enquiry form with CAPTCHA, per-address limit and email or phone required                        | Working     | Integration and browser tests                                                  |
+| Enquiries tab for the store; email to owners and managers without the customer's details        | Working     | Integration and browser tests                                                  |
+| Views counted once per visitor per day, flushed to analytics every five minutes                 | Working     | Integration test from page view to the analytics summary                       |
+| Wishlists                                                                                       | **Pending** | Need customer accounts, after Phase 1                                          |
+| Public bucket and CDN for media                                                                 | **Pending** | Media is served through short-lived signed links; a CDN is a deployment choice |
+| Readable store addresses (slugs)                                                                | **Pending** | Pages use store IDs, as in M5                                                  |
+
 ## Later milestones
 
 | Milestone | Feature area                                                        | Status              |
@@ -219,5 +233,5 @@ What works today, updated at the end of each milestone.
 | M7        | Media pipeline, AI disclosure, CSV import                           | Approved 2026-11-14 |
 | M8        | Order model, analytics, exports                                     | Approved 2026-11-14 |
 | M9        | AI assistant and content suggestions                                | Approved 2026-11-14 |
-| M10       | Public store and product pages, trust score, enquiries, metal rates | Pending             |
+| M10       | Public store and product pages, trust score, enquiries, metal rates | Awaiting approval   |
 | M11       | Hardening, restore drill, release rehearsal                         | Pending             |

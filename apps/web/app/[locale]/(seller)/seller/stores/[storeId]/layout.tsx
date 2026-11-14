@@ -47,6 +47,7 @@ export default async function StoreLayout({ children, params }: Props) {
               ]
             : []),
           { key: 'profile' as const, label: t('profile') },
+          { key: 'enquiries' as const, label: t('enquiries') },
           ...(store.role === 'OWNER'
             ? [
                 { key: 'application' as const, label: t('application') },

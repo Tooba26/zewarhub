@@ -121,6 +121,7 @@ test.describe('products', () => {
       page.getByRole('heading', { level: 1 }).locator('xpath=..').getByText('Published'),
     ).toBeVisible();
     await expectAccessible(page);
+    const productId = /products\/([0-9a-f-]{36})/.exec(page.url())?.[1] ?? '';
 
     // The list shows it live, with the low-stock warning at the top.
     await page.getByRole('link', { name: 'All products' }).click();
@@ -137,6 +138,35 @@ test.describe('products', () => {
       .click();
     await expect(page).toHaveURL(/status=PUBLISHED/);
     await expect(page.getByText(`Polki jhumka ${stamp}`).first()).toBeVisible();
+
+    // The public store page lists it, and its page takes an enquiry.
+    await page.goto(`/en/stores/${seller.storeId}`);
+    await expect(page.getByRole('heading', { name: 'Trust score' })).toBeVisible();
+    await page.getByRole('link', { name: new RegExp(`Polki jhumka ${stamp}`) }).click();
+    await expect(page).toHaveURL(new RegExp(`/stores/${seller.storeId}/products/${productId}`));
+    await expect(
+      page.getByRole('heading', { level: 1, name: `Polki jhumka ${stamp}` }),
+    ).toBeVisible();
+    await expect(page.getByText('In stock')).toBeVisible();
+    await expectAccessible(page);
+    await page.getByLabel('Your name').fill('Sana');
+    await page.getByLabel('Email').fill('sana@example.com');
+    await page
+      .getByLabel('Your question')
+      .fill('Do these come in a lighter weight for daily wear?');
+    await page.getByLabel('I am not a robot (test check)').check();
+    await page.getByRole('button', { name: 'Send question' }).click();
+    await expect(page.getByText('Your question has been sent')).toBeVisible();
+
+    await page.goto(`/ur/stores/${seller.storeId}/products/${productId}`);
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expectAccessible(page);
+
+    await page.goto(`/en/seller/stores/${seller.storeId}/enquiries`);
+    await expect(page.getByText('Do these come in a lighter weight for daily wear?')).toBeVisible();
+    await page.getByRole('button', { name: 'Mark handled' }).click();
+    await expect(page.getByText('Handled', { exact: true })).toBeVisible();
+    await latestMessage(seller.email, /a new enquiry about Polki jhumka/);
   });
 
   test('a store under review can prepare products but not publish them', async ({ page }) => {

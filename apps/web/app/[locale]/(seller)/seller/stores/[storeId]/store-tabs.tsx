@@ -5,6 +5,7 @@ import {
   ChartNoAxesColumn,
   ClipboardCheck,
   FileText,
+  MessagesSquare,
   Package,
   ShieldCheck,
   Users,
@@ -13,13 +14,21 @@ import {
 import { Link, usePathname } from '@/i18n/navigation';
 
 export type StoreTab =
-  'products' | 'analytics' | 'assistant' | 'profile' | 'application' | 'team' | 'documents';
+  | 'products'
+  | 'analytics'
+  | 'assistant'
+  | 'profile'
+  | 'enquiries'
+  | 'application'
+  | 'team'
+  | 'documents';
 
 const ICONS: Record<StoreTab, LucideIcon> = {
   products: Package,
   analytics: ChartNoAxesColumn,
   assistant: Bot,
   profile: ShieldCheck,
+  enquiries: MessagesSquare,
   application: ClipboardCheck,
   team: Users,
   documents: FileText,

@@ -231,6 +231,7 @@ model Store {
   policy          StorePolicy?
   verifications   ProductVerification[]
   trustSnapshots  TrustSnapshot[]
+  enquiries       Enquiry[]
 
   @@map("stores")
 }
@@ -1582,4 +1583,34 @@ model TrustSnapshot {
 
   @@index([storeId, createdAt])
   @@map("trust_snapshots")
+}
+
+// ---- Public pages (M10b) -------------------------------------------------------------------------
+
+enum EnquiryStatus {
+  NEW
+  HANDLED
+}
+
+/// A customer's question from a public product page. Contact details are for the store only.
+model Enquiry {
+  id         String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  storeId    String        @map("store_id") @db.Uuid
+  productId  String        @map("product_id") @db.Uuid
+  variantId  String?       @map("variant_id") @db.Uuid
+  name       String
+  email      String?
+  phone      String?
+  message    String
+  status     EnquiryStatus @default(NEW)
+  /// A keyed hash of the sender's address, to spot floods without keeping the address.
+  sourceHash String        @map("source_hash")
+  handledBy  String?       @map("handled_by") @db.Uuid
+  handledAt  DateTime?     @map("handled_at") @db.Timestamptz(6)
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId, createdAt])
+  @@map("enquiries")
 }

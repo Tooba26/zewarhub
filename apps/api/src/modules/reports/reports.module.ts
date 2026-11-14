@@ -18,5 +18,6 @@ import { ReportsService } from './reports.service.js';
           : new MockCaptcha(),
     },
   ],
+  exports: [CAPTCHA],
 })
 export class ReportsModule {}

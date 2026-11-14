@@ -9,6 +9,7 @@ export * from './imports.js';
 export * from './jobs.js';
 export * from './media.js';
 export * from './screening.js';
+export * from './public.js';
 export * from './stores.js';
 export * from './system.js';
 export * from './trust.js';
