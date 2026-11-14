@@ -147,6 +147,17 @@ export const ratesStaleEmailPayloadSchema = z.object({
 });
 export type RatesStaleEmailPayload = z.infer<typeof ratesStaleEmailPayloadSchema>;
 
+/** Tells owners and managers about a customer's enquiry. Contact details stay in the dashboard. */
+export const enquiryEmailPayloadSchema = z.object({
+  to: z.email(),
+  name: z.string().max(200),
+  locale: z.enum(['en', 'ur']),
+  storeName: z.string().max(100),
+  productTitle: z.string().max(140),
+  url: z.url(),
+});
+export type EnquiryEmailPayload = z.infer<typeof enquiryEmailPayloadSchema>;
+
 /** Every outbox event type, its target queue and its payload schema. */
 export const OUTBOX_EVENTS = {
   'system.ping': { queue: 'system', payload: systemPingPayloadSchema },
@@ -164,6 +175,7 @@ export const OUTBOX_EVENTS = {
   'ai.suggest': { queue: 'ai', payload: aiSuggestPayloadSchema },
   'pricing.reprice': { queue: 'trust', payload: repricePayloadSchema },
   'pricing.rates-stale': { queue: 'notifications', payload: ratesStaleEmailPayloadSchema },
+  'store.enquiry': { queue: 'notifications', payload: enquiryEmailPayloadSchema },
 } as const satisfies Record<string, { queue: QueueName; payload: z.ZodType }>;
 
 export type OutboxEventType = keyof typeof OUTBOX_EVENTS;

@@ -24,6 +24,12 @@ const EXPECTED_PUBLIC_ROUTES = new Set([
   // Approved stores are public, and anyone may report one (rate-limited, with a CAPTCHA).
   'PublicStoresController.get',
   'PublicStoresController.report',
+  // Public store and product pages show only approved stores and published products; enquiries
+  // are rate-limited, with a CAPTCHA.
+  'StorefrontController.store',
+  'StorefrontController.products',
+  'StorefrontController.product',
+  'StorefrontController.enquire',
 ]);
 
 describe('route access declarations', () => {

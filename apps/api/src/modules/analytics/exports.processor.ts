@@ -1,22 +1,27 @@
 import { Readable } from 'node:stream';
 import { InjectQueue, Processor, WorkerHost } from '@nestjs/bullmq';
-import { Logger, type OnApplicationBootstrap } from '@nestjs/common';
+import { Logger, type OnApplicationBootstrap, type OnModuleDestroy } from '@nestjs/common';
 import {
   reportExportPayloadSchema,
   type AnalyticsRange,
   type DataSource,
 } from '@zewarhub/contracts';
 import { Job, Queue } from 'bullmq';
+import { Redis } from 'ioredis';
+import { parseValkeyUrl } from '../../platform/queue/connection.js';
 import { InjectEnv } from '../../platform/config/config.module.js';
 import type { Env } from '../../platform/config/env.js';
 import { StorageService } from '../../platform/storage/storage.service.js';
 import { TenantDb } from '../../platform/tenancy/tenant-db.js';
+import { flushDemand } from '../storefront/demand-flush.js';
 import { dailyCsv, ordersCsv } from './export-files.js';
 import { reportCopy } from './pdf/report-copy.js';
 import { createSummaryPdf } from './pdf/summary-pdf.js';
 import { chooseSource, storeClock, summary } from './report-data.js';
 
 const HOUR_MS = 60 * 60 * 1000;
+/** How often counted views and enquiries reach the reports. */
+const DEMAND_FLUSH_MS = 5 * 60 * 1000;
 /** Expired files removed per cleanup run; the next run takes the rest. */
 const CLEANUP_BATCH = 200;
 
@@ -45,8 +50,13 @@ export function exportFileName(
  * streamed to private storage, so the worker never holds a whole export in memory.
  */
 @Processor('reports', { concurrency: 1 })
-export class ExportsProcessor extends WorkerHost implements OnApplicationBootstrap {
+export class ExportsProcessor
+  extends WorkerHost
+  implements OnApplicationBootstrap, OnModuleDestroy
+{
   private readonly logger = new Logger(ExportsProcessor.name);
+  /** Opened on the first flush, for the counts the API keeps in Valkey. */
+  private valkey: Redis | undefined;
 
   constructor(
     private readonly tenantDb: TenantDb,
@@ -57,6 +67,10 @@ export class ExportsProcessor extends WorkerHost implements OnApplicationBootstr
     super();
   }
 
+  async onModuleDestroy(): Promise<void> {
+    await this.valkey?.quit().catch(() => undefined);
+  }
+
   async onApplicationBootstrap(): Promise<void> {
     // One schedule however many workers run: the scheduler ID is fixed.
     await this.queue.upsertJobScheduler(
@@ -64,10 +78,16 @@ export class ExportsProcessor extends WorkerHost implements OnApplicationBootstr
       { every: HOUR_MS },
       { name: 'report.cleanup', data: {} },
     );
+    await this.queue.upsertJobScheduler(
+      'demand-flush',
+      { every: DEMAND_FLUSH_MS },
+      { name: 'demand.flush', data: {} },
+    );
   }
 
   async process(job: Job): Promise<unknown> {
     if (job.name === 'report.cleanup') return this.cleanup();
+    if (job.name === 'demand.flush') return this.flushDemand();
     if (job.name !== 'report.export') throw new Error(`Unsupported job: ${job.name}`);
     const { exportId, storeId } = reportExportPayloadSchema.parse(job.data);
     try {
@@ -157,6 +177,12 @@ export class ExportsProcessor extends WorkerHost implements OnApplicationBootstr
       }),
     );
     return { status: 'ready' };
+  }
+
+  /** Moves counted views and enquiries into the analytics tables. */
+  async flushDemand(): Promise<{ events: number }> {
+    this.valkey ??= new Redis({ ...parseValkeyUrl(this.env.VALKEY_URL), maxRetriesPerRequest: 2 });
+    return flushDemand(this.valkey, this.tenantDb);
   }
 
   /** Deletes expired files and marks their exports expired. Links to them stop working at once. */

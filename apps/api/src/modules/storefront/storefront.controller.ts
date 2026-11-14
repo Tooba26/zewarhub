@@ -1,0 +1,107 @@
+import { Body, Controller, Get, HttpCode, Param, Post, Put, Query, Req } from '@nestjs/common';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  enquirySchema,
+  enquiryStatusSchema,
+  type Enquiry,
+  type EnquiryInput,
+  type EnquiryStatus,
+  type PublicProduct,
+  type PublicProductList,
+  type PublicStoreDetail,
+} from '@zewarhub/contracts';
+import { z } from 'zod';
+import {
+  CurrentPrincipal,
+  CurrentStore,
+  Public,
+  RequirePermission,
+  type AuthenticatedRequest,
+  type Principal,
+  type StoreAccess,
+} from '../../platform/auth/access.decorators.js';
+import { StorefrontService } from './storefront.service.js';
+
+const uuidParam = z.uuid();
+
+@ApiTags('Public')
+@Controller({ path: 'public/stores/:storeId', version: '1' })
+export class StorefrontController {
+  constructor(private readonly storefront: StorefrontService) {}
+
+  @Public()
+  @Get('detail')
+  @ApiOperation({ summary: 'A store’s public page: trust score, policies and product count' })
+  store(@Param('storeId', { schema: uuidParam }) storeId: string): Promise<PublicStoreDetail> {
+    return this.storefront.store(storeId);
+  }
+
+  @Public()
+  @Get('products')
+  @ApiOperation({ summary: 'Published products, newest first, 24 at a time' })
+  products(
+    @Param('storeId', { schema: uuidParam }) storeId: string,
+    @Query('cursor', { schema: uuidParam.optional() }) cursor?: string,
+  ): Promise<PublicProductList> {
+    return this.storefront.products(storeId, cursor);
+  }
+
+  @Public()
+  @Get('products/:productId')
+  @ApiOperation({
+    summary: 'A published product. Counts one view per visitor per day, without storing who.',
+  })
+  product(
+    @Param('storeId', { schema: uuidParam }) storeId: string,
+    @Param('productId', { schema: uuidParam }) productId: string,
+    @Req() request: AuthenticatedRequest,
+  ): Promise<PublicProduct> {
+    return this.storefront.product(storeId, productId, {
+      ip: request.ip,
+      agent: request.get('user-agent'),
+    });
+  }
+
+  @Public()
+  @Post('products/:productId/enquiries')
+  @HttpCode(202)
+  @ApiOperation({ summary: 'Ask the store about a product. Rate-limited, with a CAPTCHA.' })
+  async enquire(
+    @Param('storeId', { schema: uuidParam }) storeId: string,
+    @Param('productId', { schema: uuidParam }) productId: string,
+    @Body({ schema: enquirySchema }) input: EnquiryInput,
+    @Req() request: AuthenticatedRequest,
+  ): Promise<{ received: true }> {
+    await this.storefront.enquire(storeId, productId, input, request.ip);
+    return { received: true };
+  }
+}
+
+@ApiTags('Stores')
+@Controller({ path: 'stores/:storeId/enquiries', version: '1' })
+export class EnquiriesController {
+  constructor(private readonly storefront: StorefrontService) {}
+
+  @RequirePermission('store.read')
+  @Get()
+  @ApiOperation({ summary: 'Customers’ enquiries, newest first' })
+  list(
+    @CurrentPrincipal() principal: Principal,
+    @CurrentStore() access: StoreAccess,
+  ): Promise<Enquiry[]> {
+    return this.storefront.enquiries(principal, access);
+  }
+
+  @RequirePermission('store.update')
+  @Put(':enquiryId')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Mark an enquiry handled, or new again' })
+  mark(
+    @CurrentPrincipal() principal: Principal,
+    @CurrentStore() access: StoreAccess,
+    @Param('enquiryId', { schema: uuidParam }) enquiryId: string,
+    @Body({ schema: enquiryStatusSchema }) input: { status: EnquiryStatus },
+  ): Promise<void> {
+    return this.storefront.markEnquiry(principal, access, enquiryId, input.status);
+  }
+}

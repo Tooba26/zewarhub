@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { StorefrontModule } from './modules/storefront/storefront.module.js';
 import { TrustModule } from './modules/trust/trust.module.js';
 import { AiModule } from './modules/ai/ai.module.js';
 import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core';
@@ -44,6 +45,7 @@ import { OutboxModule } from './platform/outbox/outbox.module.js';
     AnalyticsModule,
     AiModule,
     TrustModule,
+    StorefrontModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: ProblemFilter },
