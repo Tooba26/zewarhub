@@ -7,6 +7,8 @@ import {
   type RangePreset,
   type DownloadLink,
   type ExportRequest,
+  type Forecast,
+  type ForecastDays,
   type ReportExport,
 } from '@zewarhub/contracts';
 import type { ReportExport as ExportRow } from '../../generated/prisma/client.js';
@@ -18,6 +20,7 @@ import { AppException } from '../../platform/errors/app.exception.js';
 import { OutboxService } from '../../platform/outbox/outbox.service.js';
 import { StorageService } from '../../platform/storage/storage.service.js';
 import { TenantDb } from '../../platform/tenancy/tenant-db.js';
+import { storeForecast } from '../ai/forecast.js';
 import { chooseSource, storeClock, summary } from './report-data.js';
 
 /** Recent exports listed on the page. Older ones stay in the table until they expire. */
@@ -75,6 +78,17 @@ export class AnalyticsService {
       const resolved = typeof range === 'string' ? presetRange(range, clock.today) : range;
       return summary(tx, storeId, clock, resolved, source);
     });
+  }
+
+  forecast(
+    principal: Principal,
+    access: StoreAccess,
+    metric: 'revenue' | 'orders',
+    days: ForecastDays,
+  ): Promise<Forecast> {
+    return this.tenantDb.run({ userId: principal.userId, storeId: access.storeId }, (tx) =>
+      storeForecast(tx, access.storeId, metric, days, this.allowSeed),
+    );
   }
 
   async requestExport(

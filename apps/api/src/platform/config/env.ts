@@ -59,6 +59,20 @@ const envSchema = z
     CLAMD_PORT: z.coerce.number().int().min(1).max(65535).default(3310),
     /** How long a document download link works. */
     DOCUMENT_LINK_SECONDS: z.coerce.number().int().min(1).max(300).default(60),
+    /**
+     * Where AI text comes from. `mock` is deterministic and refused in production; `none` turns AI
+     * features off; `anthropic` calls Claude with ANTHROPIC_API_KEY.
+     */
+    AI_PROVIDER: z.enum(['mock', 'anthropic', 'none']).default('mock'),
+    // Compose passes an empty value when no key is set; that means none.
+    ANTHROPIC_API_KEY: z.preprocess(
+      (v) => (v === '' ? undefined : v),
+      z.string().min(1).optional(),
+    ),
+    AI_MODEL: z.string().min(1).default('claude-opus-5-5'),
+    AI_EFFORT: z.enum(['low', 'medium', 'high', 'xhigh', 'max']).default('medium'),
+    /** Questions, summaries and suggestions a store may ask for per day. */
+    AI_DAILY_REQUESTS: z.coerce.number().int().min(0).max(10_000).default(40),
     /** How long a finished report export can be downloaded before it is deleted. */
     REPORT_EXPORT_TTL_HOURS: z.coerce.number().int().min(1).max(720).default(72),
     /**
@@ -89,7 +103,22 @@ const envSchema = z
     AUTH_RATE_LIMIT: z.enum(['on', 'off']).default('on'),
   })
   .superRefine((env, ctx) => {
+    // Checked everywhere: a Claude provider without a key would fail on the first question.
+    if (env.AI_PROVIDER === 'anthropic' && !env.ANTHROPIC_API_KEY) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['ANTHROPIC_API_KEY'],
+        message: 'is required when AI_PROVIDER is anthropic',
+      });
+    }
     if (env.NODE_ENV !== 'production') return;
+    if (env.AI_PROVIDER === 'mock') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['AI_PROVIDER'],
+        message: 'mock is for development and tests only; use anthropic, or none to turn AI off',
+      });
+    }
     if (env.MALWARE_SCANNER !== 'clamd') {
       ctx.addIssue({
         code: 'custom',

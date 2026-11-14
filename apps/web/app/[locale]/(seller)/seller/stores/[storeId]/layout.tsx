@@ -41,7 +41,10 @@ export default async function StoreLayout({ children, params }: Props) {
         tabs={[
           { key: 'products' as const, label: t('products') },
           ...(roleAllows(store.role, 'analytics.read')
-            ? [{ key: 'analytics' as const, label: t('analytics') }]
+            ? [
+                { key: 'analytics' as const, label: t('analytics') },
+                { key: 'assistant' as const, label: t('assistant') },
+              ]
             : []),
           ...(store.role === 'OWNER'
             ? [

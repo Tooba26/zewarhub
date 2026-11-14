@@ -150,6 +150,7 @@ describe('HTTP pipeline in production mode', () => {
         WEBSITE_CHECKS: 'live',
         CAPTCHA_PROVIDER: 'turnstile',
         TURNSTILE_SECRET_KEY: 'test-secret',
+        AI_PROVIDER: 'none',
       },
     );
     try {
