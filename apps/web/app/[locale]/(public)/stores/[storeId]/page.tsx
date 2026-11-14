@@ -1,18 +1,26 @@
-import type { PublicStore } from '@zewarhub/contracts';
-import { Flag, MapPin, Moon } from 'lucide-react';
+import type { PublicProductList, PublicStoreDetail } from '@zewarhub/contracts';
+import { ArrowRight, Flag, MapPin, Moon, PackageOpen } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { JewelArt } from '@/components/brand/brand';
 import { LinkButton } from '@/components/ui/button';
+import { ProductCard } from '@/components/public/product-card';
+import { TrustCard } from '@/components/public/trust-card';
 import { Case, GemChip } from '@/components/ui/content';
+import { EmptyState } from '@/components/ui/feedback';
 import { serverApi, ServerApiError } from '@/lib/server-api';
 
-type Props = { params: Promise<{ storeId: string }> };
+type Props = {
+  params: Promise<{ storeId: string }>;
+  searchParams: Promise<{ cursor?: string }>;
+};
 
-async function load(storeId: string): Promise<PublicStore> {
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function load(storeId: string): Promise<PublicStoreDetail> {
   try {
-    return await serverApi<PublicStore>(`/v1/public/stores/${storeId}`);
+    return await serverApi<PublicStoreDetail>(`/v1/public/stores/${storeId}/detail`);
   } catch (error) {
     if (error instanceof ServerApiError && (error.status === 404 || error.status === 400)) {
       notFound();
@@ -34,11 +42,12 @@ const ART = {
 } as const;
 
 /**
- * A store's public page. Product listings arrive with the catalogue; for now it introduces the
- * store and lets anyone report it. A suspended store reads as unavailable, with no accusation.
+ * A store's public page: who it is, its trust score with the criteria behind it, its policies and
+ * its published products. A suspended store reads as unavailable, with no accusation.
  */
-export default async function PublicStorePage({ params }: Props) {
+export default async function PublicStorePage({ params, searchParams }: Props) {
   const { storeId } = await params;
+  const { cursor } = await searchParams;
   const [store, t, seller, locale] = await Promise.all([
     load(storeId),
     getTranslations('storePage'),
@@ -46,11 +55,18 @@ export default async function PublicStorePage({ params }: Props) {
     getLocale(),
   ]);
   const first = (store.storeTypes[0] ?? 'FINE_JEWELLERY') as keyof typeof ART;
+  const front = await getTranslations('storefront');
+  const page = store.available
+    ? await serverApi<PublicProductList>(
+        `/v1/public/stores/${storeId}/products${cursor && UUID.test(cursor) ? `?cursor=${cursor}` : ''}`,
+      )
+    : null;
+  const policy = (en: string, ur: string | null) => (locale === 'ur' && ur ? ur : en);
 
   return (
     <main
       id="content"
-      className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-6 px-4 py-12 sm:px-6"
+      className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-12 sm:px-6"
     >
       {store.available ? (
         <Case sheen gem="gold" className="grid p-0 sm:grid-cols-[14rem_1fr]">
@@ -70,7 +86,9 @@ export default async function PublicStorePage({ params }: Props) {
                 {store.city}
               </p>
             ) : null}
-            <p className="t-small text-muted">{t('catalogueSoon')}</p>
+            <p className="t-small text-muted">
+              {front('productCount', { count: store.productCount })}
+            </p>
           </div>
         </Case>
       ) : (
@@ -80,6 +98,68 @@ export default async function PublicStorePage({ params }: Props) {
           <p className="text-muted">{t('unavailable')}</p>
         </Case>
       )}
+      {store.available && store.trust ? <TrustCard trust={store.trust} /> : null}
+
+      {page ? (
+        <section aria-labelledby="products-heading" className="flex flex-col gap-4">
+          <h2 id="products-heading" className="t-heading">
+            {front('productsTitle')}
+          </h2>
+          {page.items.length === 0 ? (
+            <EmptyState
+              icon={PackageOpen}
+              title={front('noProducts')}
+              body={front('noProductsBody')}
+            />
+          ) : (
+            <ul className="grid grid-cols-2 gap-4 md:grid-cols-3">
+              {page.items.map((product) => (
+                <li key={product.id}>
+                  <ProductCard
+                    storeId={store.id}
+                    product={product}
+                    locale={locale}
+                    fromLabel={front('from')}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+          {page.nextCursor ? (
+            <div>
+              <LinkButton
+                href={`/stores/${store.id}?cursor=${page.nextCursor}`}
+                variant="secondary"
+                size="sm"
+              >
+                {front('more')}
+                <ArrowRight aria-hidden className="mirror-rtl size-4" />
+              </LinkButton>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
+
+      {store.policies ? (
+        <section aria-labelledby="policies-heading" className="grid gap-4 md:grid-cols-2">
+          <h2 id="policies-heading" className="sr-only">
+            {front('policiesTitle')}
+          </h2>
+          <Case gem="rose" className="flex flex-col gap-2">
+            <h3 className="t-heading">{front('returnsTitle')}</h3>
+            <p className="whitespace-pre-wrap">
+              {policy(store.policies.returnsEn, store.policies.returnsUr)}
+            </p>
+          </Case>
+          <Case gem="jade" className="flex flex-col gap-2">
+            <h3 className="t-heading">{front('deliveryTitle')}</h3>
+            <p className="whitespace-pre-wrap">
+              {policy(store.policies.deliveryEn, store.policies.deliveryUr)}
+            </p>
+          </Case>
+        </section>
+      ) : null}
+
       <div>
         <LinkButton href={`/stores/${store.id}/report`} variant="ghost" size="sm">
           <Flag aria-hidden className="size-4" />

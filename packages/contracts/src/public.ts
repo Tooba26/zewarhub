@@ -1,7 +1,12 @@
 import { z } from 'zod';
 import type { AiDisclosure } from './media.js';
 import type { PublicStore } from './screening.js';
-import type { StorePolicies, TrustCriterion, VerificationKind, VerificationLevel } from './trust.js';
+import type {
+  StorePolicies,
+  TrustCriterion,
+  VerificationKind,
+  VerificationLevel,
+} from './trust.js';
 
 // ---- Public store and product pages (P1, plan section 11) -----------------------------------------
 

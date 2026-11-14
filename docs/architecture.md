@@ -132,6 +132,10 @@ The model never sees a store ID it could change: the worker runs every tool in t
 
 Formula prices are owned by the server: a variant with a pricing rule is recalculated whenever its product is saved, when its rule changes, and in the background when a new rate arrives, one store at a time. Each change of outcome is stored in `price_calculations`. An hourly job freezes prices on out-of-date rates and tells each store once; another refreshes trust scores in batches. See ADR 0012.
 
+## Public pages and demand
+
+Public pages read one store at a time, in its own row-level-security scope, and show only approved stores and published products. A product view bumps a counter in Valkey (once per visitor per day); every five minutes the worker moves the counts into `demand_events` in one transaction and rebuilds only the daily totals it touched. See ADR 0013.
+
 ## Health checks
 
 | Endpoint                               | Meaning            | Depends on         |
