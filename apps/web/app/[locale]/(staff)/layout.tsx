@@ -36,6 +36,8 @@ export default async function StaffLayout({ children }: { children: ReactNode })
     { label: t('navReports'), href: '/admin/reports', icon: 'flags' },
     { label: t('navAppeals'), href: '/admin/appeals', icon: 'appeals' },
     { label: t('navDisputes'), href: '/admin/disputes', icon: 'disputes' },
+    { label: t('navCertificates'), href: '/admin/verifications', icon: 'certificates' },
+    { label: t('navRates'), href: '/admin/rates', icon: 'rates' },
     { label: t('navSeller'), href: '/seller', icon: 'overview' },
   ];
 

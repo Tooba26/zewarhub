@@ -8,6 +8,7 @@ export const QUEUE_NAMES = [
   'notifications',
   'ai',
   'screening',
+  'trust',
 ] as const;
 export type QueueName = (typeof QUEUE_NAMES)[number];
 
@@ -127,6 +128,25 @@ export const aiSuggestPayloadSchema = z.object({
 });
 export type AiSuggestPayload = z.infer<typeof aiSuggestPayloadSchema>;
 
+/** Recalculates rule-priced variants after a new rate for a metal. */
+export const repricePayloadSchema = z.object({
+  metal: z.enum(['GOLD', 'SILVER', 'PLATINUM', 'PALLADIUM']),
+});
+export type RepricePayload = z.infer<typeof repricePayloadSchema>;
+
+/** Tells owners and managers that formula prices are frozen because a rate is out of date. */
+export const ratesStaleEmailPayloadSchema = z.object({
+  to: z.email(),
+  name: z.string().max(200),
+  locale: z.enum(['en', 'ur']),
+  storeName: z.string().max(100),
+  metal: z.enum(['GOLD', 'SILVER', 'PLATINUM', 'PALLADIUM']),
+  rateDate: z.iso.datetime(),
+  variants: z.number().int().min(1),
+  url: z.url(),
+});
+export type RatesStaleEmailPayload = z.infer<typeof ratesStaleEmailPayloadSchema>;
+
 /** Every outbox event type, its target queue and its payload schema. */
 export const OUTBOX_EVENTS = {
   'system.ping': { queue: 'system', payload: systemPingPayloadSchema },
@@ -142,6 +162,8 @@ export const OUTBOX_EVENTS = {
   'report.export': { queue: 'reports', payload: reportExportPayloadSchema },
   'ai.reply': { queue: 'ai', payload: aiReplyPayloadSchema },
   'ai.suggest': { queue: 'ai', payload: aiSuggestPayloadSchema },
+  'pricing.reprice': { queue: 'trust', payload: repricePayloadSchema },
+  'pricing.rates-stale': { queue: 'notifications', payload: ratesStaleEmailPayloadSchema },
 } as const satisfies Record<string, { queue: QueueName; payload: z.ZodType }>;
 
 export type OutboxEventType = keyof typeof OUTBOX_EVENTS;

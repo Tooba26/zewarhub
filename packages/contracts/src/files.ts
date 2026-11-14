@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** Verification documents in M3. Product media joins in M7. */
-export const FILE_PURPOSES = ['VERIFICATION_DOCUMENT'] as const;
+export const FILE_PURPOSES = ['VERIFICATION_DOCUMENT', 'PRODUCT_VERIFICATION'] as const;
 export const filePurposeSchema = z.enum(FILE_PURPOSES);
 
 /** The only types accepted, by declared type. The worker checks the real type from the bytes. */

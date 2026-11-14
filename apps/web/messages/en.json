@@ -543,7 +543,8 @@
     "lockedHint": "Part of your application under review, so it cannot be removed now.",
     "products": "Products",
     "analytics": "Analytics",
-    "assistant": "Assistant"
+    "assistant": "Assistant",
+    "profile": "Profile"
   },
   "application": {
     "title": "Store application",
@@ -807,7 +808,9 @@
     "linkReportHint": "Optional. The report is closed as actioned.",
     "noReport": "No report",
     "reportOption": "{category}, {date}",
-    "navDisputes": "AI disputes"
+    "navDisputes": "AI disputes",
+    "navRates": "Metal rates",
+    "navCertificates": "Certificates"
   },
   "screening": {
     "title": "Screening",
@@ -1356,7 +1359,8 @@
         "GROUP_HAS_ERRORS": "Another row of this product needs fixing",
         "PARTLY_EXISTS": "Some SKUs of this product are already in your catalog"
       }
-    }
+    },
+    "variantNumber": "Variant {n}"
   },
   "disputes": {
     "title": "AI disclosure disputes",
@@ -1565,5 +1569,158 @@
     "suggestRejected": "You dismissed this draft.",
     "suggestCheck": "Check every detail before publishing: AI can make mistakes, and only facts in your product details may be used.",
     "close": "Close"
+  },
+  "rates": {
+    "title": "Metal rates",
+    "lead": "Prices for pure (999) metal. The newest rate of each metal is the one formula prices use; if it gets older than the allowed age, those prices hold at their last value.",
+    "metals": {
+      "GOLD": "Gold",
+      "SILVER": "Silver",
+      "PLATINUM": "Platinum",
+      "PALLADIUM": "Palladium"
+    },
+    "perTola": "Per tola",
+    "perGram": "Per gram",
+    "perTolaShort": "a tola",
+    "perGramShort": "a gram",
+    "stale": "Out of date since {date}",
+    "fresh": "Entered {date}",
+    "none": "No rate entered yet.",
+    "enterTitle": "Enter a new rate",
+    "enterLead": "For pure metal. A per-tola price is converted using the tola setting below.",
+    "metal": "Metal",
+    "unit": "Entered as",
+    "price": "Price in rupees",
+    "priceHint": "For example 291,600",
+    "priceInvalid": "Enter an amount in rupees, with up to two decimals.",
+    "save": "Save rate",
+    "saved": "Rate saved. Prices that follow it are being recalculated.",
+    "failed": "Something went wrong. Try again in a moment.",
+    "adminsOnly": "Only admins can enter rates.",
+    "settingsTitle": "Settings",
+    "settingsLead": "Changing the tola changes how rates and weights are shown and converted. Stored weights never change.",
+    "tola": "Tola in grams",
+    "tolaHint": "11.664 is used by default; some traders use 11.6638.",
+    "tolaInvalid": "Between 11.000 and 12.000 grams.",
+    "maxAge": "Hours before a rate is out of date",
+    "maxAgeHint": "Formula prices freeze after this, and sellers are told.",
+    "maxAgeInvalid": "A whole number of hours from 1 to 168.",
+    "saveSettings": "Save settings",
+    "settingsSaved": "Settings saved.",
+    "historyTitle": "Recent rates",
+    "colWhen": "Entered",
+    "colEntered": "Entered as",
+    "colBy": "By"
+  },
+  "verifications": {
+    "title": "Certificates and hallmarks",
+    "lead": "Records with a document, waiting for review. Pakistan has no mandatory hallmarking, so record exactly what you checked: the document itself, or confirmation from the issuer.",
+    "empty": "Nothing to review",
+    "emptyBody": "New certificates and hallmarks with documents will appear here.",
+    "kinds": {
+      "CERTIFICATE": "Certificate",
+      "HALLMARK": "Hallmark"
+    },
+    "number": "Number",
+    "issuedOn": "Issued",
+    "added": "Added",
+    "viewDocument": "View document",
+    "note": "Note",
+    "noteHint": "Required when confirming with the issuer or turning a record down.",
+    "noteRequired": "Write at least 5 characters.",
+    "markReviewed": "Document reviewed",
+    "markConfirmed": "Confirmed with issuer",
+    "turnDown": "Turn down",
+    "failed": "Something went wrong. Try again in a moment."
+  },
+  "pricing": {
+    "title": "Price from the metal rate",
+    "lead": "Optional. The price is worked out from the net weight, purity and today's rate, plus your charges.",
+    "loading": "Loading…",
+    "variant": "Variant",
+    "follow": "Work out this price from the metal rate",
+    "making": "Making charge (Rs)",
+    "perGram": "Making per gram (Rs)",
+    "stones": "Stone value (Rs)",
+    "markup": "Markup (%)",
+    "save": "Save and calculate",
+    "invalid": "Enter amounts in rupees and a markup from 0 to 100%.",
+    "failed": "Something went wrong. Try again in a moment.",
+    "status": {
+      "APPLIED": "Price follows today's rate",
+      "FROZEN": "On hold: the rate is out of date",
+      "NO_RATE": "No rate yet for this metal",
+      "MISSING_DETAILS": "Needs metal, purity and net weight"
+    },
+    "metalLine": "{grams} g × {fineness}/1000 × {rate} a gram",
+    "makingLine": "Making charges",
+    "stonesLine": "Stones",
+    "markupLine": "Markup",
+    "totalLine": "Price",
+    "rateFrom": "Rate entered {date}",
+    "note": "Every calculation is kept, so any price can be explained. When the rate is out of date the price stays as it was until a new rate arrives."
+  },
+  "certificates": {
+    "title": "Certificates and hallmarks",
+    "lead": "Add lab certificates or hallmarks. Each one shows customers who checked it.",
+    "none": "None added yet.",
+    "kinds": {
+      "CERTIFICATE": "Certificate",
+      "HALLMARK": "Hallmark"
+    },
+    "levels": {
+      "SELLER_DECLARED": "Declared by seller",
+      "DOCUMENT_REVIEWED": "Document reviewed by ZewarHub",
+      "ISSUER_CONFIRMED": "Confirmed with issuer"
+    },
+    "hasDocument": "document attached",
+    "turnedDown": "Not accepted: {note}",
+    "remove": "Remove {number}",
+    "kind": "Type",
+    "issuer": "Issued by",
+    "issuerHint": "The lab or assay office",
+    "number": "Number",
+    "issuedOn": "Date issued",
+    "document": "Document (optional)",
+    "documentHint": "A PDF or photo of the certificate or hallmark. Staff can review it.",
+    "add": "Add",
+    "uploading": "Uploading…",
+    "checking": "Checking the file…",
+    "incomplete": "Enter who issued it and its number.",
+    "uploadFailed": "The document could not be uploaded or did not pass the checks.",
+    "failed": "Something went wrong. Try again in a moment.",
+    "disclaimer": "Pakistan has no mandatory hallmarking. A record shows only what was checked, and by whom."
+  },
+  "profile": {
+    "title": "Profile",
+    "lead": "Your trust score and the policies customers will see.",
+    "trustTitle": "Trust score",
+    "trustLead": "Counts only what has actually been checked. It appears on your public page.",
+    "trustNotApproved": "Your score starts once the store is approved.",
+    "scoreLabel": "Trust score {score} out of 100",
+    "criteria": {
+      "approved": "Application approved by reviewers",
+      "documentsReviewed": "Identity and business documents reviewed",
+      "emailVerified": "Email address verified",
+      "phoneVerified": "Phone number verified",
+      "websiteVerified": "Website ownership confirmed",
+      "policiesPublished": "Returns and delivery policies published",
+      "aiDisclosures": "AI-media disclosures complete, with no upheld dispute",
+      "timeOnPlatform": "Six months on ZewarHub"
+    },
+    "met": "Met",
+    "notMet": "Not yet",
+    "points": "{points} of {outOf} points",
+    "notGuarantee": "Verification is not a guarantee. The score shows what ZewarHub has checked, not how a sale will go.",
+    "policiesTitle": "Policies",
+    "policiesLead": "Write each in at least {min} characters. Both count towards your trust score.",
+    "returnsEn": "Returns and exchanges (English)",
+    "returnsUr": "Returns and exchanges (Urdu, optional)",
+    "deliveryEn": "Delivery (English)",
+    "deliveryUr": "Delivery (Urdu, optional)",
+    "tooShort": "At least {min} characters.",
+    "save": "Save policies",
+    "saved": "Policies saved.",
+    "failed": "Something went wrong. Try again in a moment."
   }
 }
