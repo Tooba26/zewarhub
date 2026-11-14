@@ -189,6 +189,23 @@ What works today, updated at the end of each milestone.
 | AI switched off with `AI_PROVIDER=none`                                                       | Working                | Integration test                                                                         |
 | Native review of the Urdu prompts and screens                                                 | **Pending**            | To add to the Urdu review sheet                                                          |
 
+## Trust and pricing (M10a)
+
+| Feature                                                                               | Status      | Evidence                                                            |
+| ------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------- |
+| Tola as a platform setting (default 11.664 g) and allowed rate age, audited           | Working     | Integration test; admin page                                        |
+| Metal rates entered per gram or per tola by admins; a history that is never edited    | Working     | Integration tests, including the database refusing edits            |
+| Live rates feed                                                                       | **Pending** | Rates are entered by hand, the plan's development default           |
+| Formula price per fine-jewellery variant, in exact paisa                              | Working     | Unit tests against hand calculations; integration and browser tests |
+| Editor saves keep the rule price; weight, metal or purity edits recalculate it        | Working     | Integration test                                                    |
+| Every calculation stored; prices follow a new rate in the background                  | Working     | Integration test                                                    |
+| Stale rates freeze prices; one email per store per stale rate                         | Working     | Integration test                                                    |
+| Certificates and hallmarks with seller, document-reviewed and issuer-confirmed levels | Working     | Integration test (uploads through the scan pipeline); browser test  |
+| Staff review queue with the audited document link                                     | Working     | Integration test                                                    |
+| Returns and delivery policies                                                         | Working     | Integration and browser tests                                       |
+| Trust score over the criteria that apply, with snapshots on change and hourly refresh | Working     | Unit tests of the scoring; integration and browser tests            |
+| Public store and product pages showing the score, policies and certificates           | **Pending** | M10b                                                                |
+
 ## Later milestones
 
 | Milestone | Feature area                                                        | Status              |
@@ -201,6 +218,6 @@ What works today, updated at the end of each milestone.
 | M6        | Catalog for all three product types                                 | Approved 2026-11-11 |
 | M7        | Media pipeline, AI disclosure, CSV import                           | Approved 2026-11-14 |
 | M8        | Order model, analytics, exports                                     | Approved 2026-11-14 |
-| M9        | AI assistant and content suggestions                                | Awaiting approval   |
+| M9        | AI assistant and content suggestions                                | Approved 2026-11-14 |
 | M10       | Public store and product pages, trust score, enquiries, metal rates | Pending             |
 | M11       | Hardening, restore drill, release rehearsal                         | Pending             |

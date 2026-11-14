@@ -15,6 +15,8 @@ import {
   Sparkles,
   X,
   type LucideIcon,
+  BadgeCheck,
+  Coins,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useRef, useState, type ReactNode } from 'react';
@@ -37,6 +39,8 @@ const ICONS = {
   flags: Flag,
   appeals: Scale,
   disputes: Sparkles,
+  rates: Coins,
+  certificates: BadgeCheck,
 } satisfies Record<string, LucideIcon>;
 
 export type NavIcon = keyof typeof ICONS;

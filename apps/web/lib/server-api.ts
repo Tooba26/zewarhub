@@ -30,5 +30,7 @@ export async function serverApi<T>(path: string): Promise<T> {
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!response.ok) throw new ServerApiError(response.status);
-  return (await response.json()) as T;
+  // A null result arrives as an empty body.
+  const text = await response.text();
+  return (text ? JSON.parse(text) : null) as T;
 }

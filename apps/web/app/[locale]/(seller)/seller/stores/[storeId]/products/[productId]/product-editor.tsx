@@ -40,7 +40,7 @@ import { Case, GemChip, type Gem } from '@/components/ui/content';
 import { Alert, Badge } from '@/components/ui/feedback';
 import { Link, useRouter } from '@/i18n/navigation';
 import { ApiError, apiRequest } from '@/lib/api-client';
-import { PRODUCT_STATUS_STYLE } from '@/lib/catalog';
+import { paisaToRupees, PRODUCT_STATUS_STYLE } from '@/lib/catalog';
 import { cn } from '@/lib/cn';
 import {
   formFromProduct,
@@ -54,6 +54,8 @@ import { MediaPanel } from './media-panel';
 import { BasicsSection, DetailsSection, VariantsSection } from './product-sections';
 import { StockPanel } from './stock-panel';
 import { SuggestPanel } from './suggest-panel';
+import { PricingPanel } from './pricing-panel';
+import { VerificationsPanel } from './verifications-panel';
 
 const STEP_ICONS: Record<Step, LucideIcon> = {
   basics: Tag,
@@ -413,6 +415,9 @@ export function ProductEditor({
               productType={product.productType}
             />
           ) : null}
+          {step === 'details' ? (
+            <VerificationsPanel storeId={storeId} productId={product.id} editable={editable} />
+          ) : null}
           {step === 'variants' ? (
             <VariantsSection
               form={form}
@@ -421,6 +426,29 @@ export function ProductEditor({
               serverErrors={serverErrors}
               productType={product.productType}
               variants={product.variants}
+            />
+          ) : null}
+          {step === 'variants' &&
+          product.productType === 'FINE_JEWELLERY' &&
+          product.variants.length > 0 ? (
+            <PricingPanel
+              storeId={storeId}
+              productId={product.id}
+              editable={editable}
+              labels={Object.fromEntries(
+                product.variants.map((v, i) => [
+                  v.id,
+                  [v.label, v.sku].filter(Boolean).join(' · ') || t('variantNumber', { n: i + 1 }),
+                ]),
+              )}
+              onPriced={(variantId, priceMinor) => {
+                edit((current) => ({
+                  ...current,
+                  variants: current.variants.map((v) =>
+                    v.id === variantId ? { ...v, price: paisaToRupees(priceMinor) } : v,
+                  ),
+                }));
+              }}
             />
           ) : null}
         </fieldset>

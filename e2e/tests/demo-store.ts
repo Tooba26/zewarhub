@@ -6,10 +6,10 @@ import { ORIGIN, sellerWithStore } from './stores-api.js';
 const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
 const CSV = [
-  'product_ref,type,title_en,title_ur,sku,price,metal,purity',
-  'ring,fine,Polki ring,پولکی انگوٹھی,AN-RING-1,85000,GOLD,22K',
-  'set,fine,Bridal set,دلہن سیٹ,AN-SET-1,450000,GOLD,22K',
-  'studs,fine,Silver studs,,AN-STUD-1,6500,SILVER,925',
+  'product_ref,type,title_en,title_ur,sku,price,metal,purity,net_weight_g',
+  'ring,fine,Polki ring,پولکی انگوٹھی,AN-RING-1,85000,GOLD,22K,10',
+  'set,fine,Bridal set,دلہن سیٹ,AN-SET-1,450000,GOLD,22K,45',
+  'studs,fine,Silver studs,,AN-STUD-1,6500,SILVER,925,4',
 ].join('\r\n');
 
 /** Products through the CSV import API, then demo sales through the seed command. */

@@ -6,18 +6,20 @@ import {
   ClipboardCheck,
   FileText,
   Package,
+  ShieldCheck,
   Users,
   type LucideIcon,
 } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/navigation';
 
 export type StoreTab =
-  'products' | 'analytics' | 'assistant' | 'application' | 'team' | 'documents';
+  'products' | 'analytics' | 'assistant' | 'profile' | 'application' | 'team' | 'documents';
 
 const ICONS: Record<StoreTab, LucideIcon> = {
   products: Package,
   analytics: ChartNoAxesColumn,
   assistant: Bot,
+  profile: ShieldCheck,
   application: ClipboardCheck,
   team: Users,
   documents: FileText,

@@ -128,6 +128,10 @@ flowchart LR
 
 The model never sees a store ID it could change: the worker runs every tool in the store of the job. Answers that fail the number check are rewritten once, then replaced by the figures. The forecast is a method in code. Every model call is recorded with its tokens and cost. See ADR 0011.
 
+## Trust and pricing
+
+Formula prices are owned by the server: a variant with a pricing rule is recalculated whenever its product is saved, when its rule changes, and in the background when a new rate arrives, one store at a time. Each change of outcome is stored in `price_calculations`. An hourly job freezes prices on out-of-date rates and tells each store once; another refreshes trust scores in batches. See ADR 0012.
+
 ## Health checks
 
 | Endpoint                               | Meaning            | Depends on         |
