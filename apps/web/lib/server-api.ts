@@ -1,5 +1,5 @@
 import 'server-only';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 
 const TIMEOUT_MS = 5000;
 
@@ -7,6 +7,22 @@ export class ServerApiError extends Error {
   constructor(readonly status: number) {
     super(`API request failed with status ${String(status)}`);
   }
+}
+
+/**
+ * The visitor's address and browser, passed on so the API's rate limits and view counts see the
+ * visitor rather than this server. Only the last address in X-Forwarded-For is used: it is the one
+ * the proxy in front of the web app appended, so a visitor cannot choose it. The API trusts one hop
+ * for it (`TRUST_PROXY_HOPS`), exactly as for browser calls through the web app's `/api` proxy.
+ */
+export async function visitorHeaders(): Promise<Record<string, string>> {
+  const incoming = await headers();
+  const out: Record<string, string> = {};
+  const client = incoming.get('x-forwarded-for')?.split(',').at(-1)?.trim();
+  if (client) out['x-forwarded-for'] = client;
+  const agent = incoming.get('user-agent');
+  if (agent) out['user-agent'] = agent.slice(0, 300);
+  return out;
 }
 
 /**
@@ -25,7 +41,7 @@ export async function serverApi<T>(path: string): Promise<T> {
     .join('; ');
 
   const response = await fetch(new URL(path, apiBaseUrl), {
-    headers: cookieHeader ? { cookie: cookieHeader } : {},
+    headers: { ...(cookieHeader ? { cookie: cookieHeader } : {}), ...(await visitorHeaders()) },
     cache: 'no-store',
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });

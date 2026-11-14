@@ -28,6 +28,9 @@ import { DemandCounter } from './demand-counter.js';
 
 const notFound = () => new AppException('NOT_FOUND', 404, 'Not found');
 
+/** Public page reads one address may make per minute: far above a person, well below a scraper. */
+export const PUBLIC_READS_PER_MINUTE = 240;
+
 /** Enquiries listed in the dashboard, newest first. */
 const ENQUIRY_LIST = 100;
 
@@ -56,6 +59,21 @@ export class StorefrontService {
     @Inject(AUTH_VALKEY) private readonly valkey: Redis,
     @InjectEnv() private readonly env: Env,
   ) {}
+
+  /**
+   * Public pages cost database reads and signed links, so each address gets a generous budget per
+   * minute. The address is kept only as a keyed hash, for that minute.
+   */
+  async throttle(ip: string | undefined): Promise<void> {
+    const source = this.crypto.blindIndex('REPORT_SOURCE', ip ?? 'unknown');
+    const limit = await consumeRateLimit(this.valkey, `ratelimit:public:${source}`, {
+      window: 60,
+      max: PUBLIC_READS_PER_MINUTE,
+    });
+    if (!limit.allowed) {
+      throw new AppException('RATE_LIMITED', 429, 'Too many requests', 'Try again in a minute.');
+    }
+  }
 
   async store(storeId: string): Promise<PublicStoreDetail> {
     return this.tenantDb.run({ storeId }, async (tx) => {

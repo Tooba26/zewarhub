@@ -72,6 +72,16 @@ jobs:
       - run: pnpm job:ping
       - run: pnpm --filter @zewarhub/e2e exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+      # After the browser tests the database holds real stores, products, orders and media: a
+      # meaningful backup to restore, and pages to put under load.
+      - name: Backup and restore drill
+        run: bash scripts/restore-drill.sh
+      - name: Load smoke test
+        run: |
+          read -r STORE PRODUCT <<< "$(docker compose exec -T postgres psql -U zewar_owner -d zewarhub -tAc \
+            "SELECT p.store_id || ' ' || p.id FROM products p JOIN stores s ON s.id = p.store_id
+              WHERE p.status = 'PUBLISHED' AND s.status = 'APPROVED' ORDER BY p.published_at DESC LIMIT 1")"
+          node scripts/load-smoke.mjs --store="$STORE" --product="$PRODUCT" --seconds=45 --concurrency=20
       - name: Compose logs on failure
         if: failure()
         run: docker compose logs --no-color --tail=200

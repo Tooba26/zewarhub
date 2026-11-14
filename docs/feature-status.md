@@ -220,6 +220,21 @@ What works today, updated at the end of each milestone.
 | Public bucket and CDN for media                                                                 | **Pending** | Media is served through short-lived signed links; a CDN is a deployment choice |
 | Readable store addresses (slugs)                                                                | **Pending** | Pages use store IDs, as in M5                                                  |
 
+## Hardening and release (M11)
+
+| Feature                                                                      | Status      | Evidence                                                                     |
+| ---------------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------------------- |
+| Security review of the whole codebase, schema and deployment                 | Done        | [Security review](security-review.md); checks kept as `security.int.spec.ts` |
+| Row-level security on every table with store data; app role cannot bypass it | Working     | Integration test over the live schema                                        |
+| Per-address limit on public page reads, with a calm notice                   | Working     | Integration test; load smoke test                                            |
+| Visitor address and browser passed from server-rendered pages to the API     | Working     | Checked by hand (two browsers count as two views); load smoke test           |
+| Backup and **tested restore**                                                | Working     | `scripts/restore-drill.sh`, run in CI after the browser tests                |
+| Load smoke test with latency and error thresholds                            | Working     | `scripts/load-smoke.mjs`, run in CI; 117 ms worst p95 locally                |
+| Job replay after Valkey data loss                                            | Working     | `outbox:replay`, dry run by default, audited                                 |
+| Deployment from a clean checkout                                             | Working     | CI end-to-end job starts from a fresh checkout every time                    |
+| Operations runbook and release checklist                                     | Done        | [Operations runbook](operations.md)                                          |
+| Independent penetration test                                                 | **Pending** | Recommended before launch                                                    |
+
 ## Later milestones
 
 | Milestone | Feature area                                                        | Status              |
@@ -233,5 +248,5 @@ What works today, updated at the end of each milestone.
 | M7        | Media pipeline, AI disclosure, CSV import                           | Approved 2026-11-14 |
 | M8        | Order model, analytics, exports                                     | Approved 2026-11-14 |
 | M9        | AI assistant and content suggestions                                | Approved 2026-11-14 |
-| M10       | Public store and product pages, trust score, enquiries, metal rates | Awaiting approval   |
-| M11       | Hardening, restore drill, release rehearsal                         | Pending             |
+| M10       | Public store and product pages, trust score, enquiries, metal rates | Approved 2026-11-17 |
+| M11       | Hardening, restore drill, release rehearsal                         | Awaiting approval   |

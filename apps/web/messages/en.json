@@ -1781,7 +1781,9 @@
     "enquirySent": "Your question has been sent",
     "enquirySentBody": "The store will reply to the email or phone number you gave.",
     "enquiryPrivacy": "Only the store sees your contact details. ZewarHub does not use them for marketing.",
-    "mockCaptcha": "I am not a robot (test check)"
+    "mockCaptcha": "I am not a robot (test check)",
+    "busyTitle": "Please slow down a little",
+    "busyBody": "You have opened a lot of pages in the last minute. Wait a moment and try again."
   },
   "enquiries": {
     "title": "Enquiries",

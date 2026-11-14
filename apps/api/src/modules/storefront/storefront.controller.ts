@@ -32,17 +32,23 @@ export class StorefrontController {
   @Public()
   @Get('detail')
   @ApiOperation({ summary: 'A store’s public page: trust score, policies and product count' })
-  store(@Param('storeId', { schema: uuidParam }) storeId: string): Promise<PublicStoreDetail> {
+  async store(
+    @Param('storeId', { schema: uuidParam }) storeId: string,
+    @Req() request: AuthenticatedRequest,
+  ): Promise<PublicStoreDetail> {
+    await this.storefront.throttle(request.ip);
     return this.storefront.store(storeId);
   }
 
   @Public()
   @Get('products')
   @ApiOperation({ summary: 'Published products, newest first, 24 at a time' })
-  products(
+  async products(
     @Param('storeId', { schema: uuidParam }) storeId: string,
+    @Req() request: AuthenticatedRequest,
     @Query('cursor', { schema: uuidParam.optional() }) cursor?: string,
   ): Promise<PublicProductList> {
+    await this.storefront.throttle(request.ip);
     return this.storefront.products(storeId, cursor);
   }
 
@@ -51,11 +57,12 @@ export class StorefrontController {
   @ApiOperation({
     summary: 'A published product. Counts one view per visitor per day, without storing who.',
   })
-  product(
+  async product(
     @Param('storeId', { schema: uuidParam }) storeId: string,
     @Param('productId', { schema: uuidParam }) productId: string,
     @Req() request: AuthenticatedRequest,
   ): Promise<PublicProduct> {
+    await this.storefront.throttle(request.ip);
     return this.storefront.product(storeId, productId, {
       ip: request.ip,
       agent: request.get('user-agent'),
