@@ -5,8 +5,10 @@ import {
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
+import { Upload } from '@aws-sdk/lib-storage';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import type { Readable } from 'node:stream';
 import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import { InjectEnv } from '../config/config.module.js';
 import type { Env } from '../config/env.js';
@@ -96,6 +98,20 @@ export class StorageService implements OnModuleDestroy {
         ContentType: contentType,
       }),
     );
+  }
+
+  /**
+   * Streams a file of unknown length into storage in 5 MB parts, one at a time, so an export of
+   * any size holds about one part in memory.
+   */
+  async upload(bucket: Bucket, key: string, body: Readable, contentType: string): Promise<void> {
+    await new Upload({
+      client: this.internal,
+      params: { Bucket: this.buckets[bucket], Key: key, Body: body, ContentType: contentType },
+      queueSize: 1,
+      partSize: 5 * 1024 * 1024,
+      leavePartsOnError: false,
+    }).done();
   }
 
   async remove(bucket: Bucket, key: string): Promise<void> {

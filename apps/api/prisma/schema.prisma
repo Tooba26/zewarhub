@@ -219,6 +219,11 @@ model Store {
   media           MediaAsset[]
   aiDisputes      AiDisclosureDispute[]
   csvImports      CsvImport[]
+  storeOrders     StoreOrder[]
+  demandEvents    DemandEvent[]
+  dailyMetrics    StoreDailyMetric[]
+  productMetrics  ProductDailyMetric[]
+  reportExports   ReportExport[]
 
   @@map("stores")
 }
@@ -566,7 +571,7 @@ model ImageFingerprint {
   storeId   String          @map("store_id") @db.Uuid
   kind      FingerprintKind @default(DOCUMENT)
   dhash     BigInt
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
 
   store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
 
@@ -1068,4 +1073,233 @@ model CsvImportRow {
 
   @@id([importId, rowNumber])
   @@map("csv_import_rows")
+}
+
+// ---- Commerce and analytics (M8) -----------------------------------------------------------------
+
+enum DataSource {
+  SEED
+  CHECKOUT
+}
+
+enum StoreOrderStatus {
+  PENDING
+  PAID
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+
+enum DemandKind {
+  VIEW
+  WISHLIST
+  ENQUIRY
+}
+
+enum ExportKind {
+  ORDERS_CSV
+  DAILY_CSV
+  SUMMARY_PDF
+}
+
+enum ExportStatus {
+  QUEUED
+  RUNNING
+  READY
+  FAILED
+  EXPIRED
+}
+
+/// A buyer. Platform-level, because one order can span stores; stores never read this table.
+model Customer {
+  id          String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  dataSource  DataSource @map("data_source")
+  userId      String?    @unique @map("user_id") @db.Uuid
+  displayName String     @map("display_name")
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  orders      Order[]
+  storeOrders StoreOrder[]
+
+  @@map("customers")
+}
+
+/// What a customer paid for at once. Each store's share is a store order.
+model Order {
+  id         String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  customerId String     @map("customer_id") @db.Uuid
+  dataSource DataSource @map("data_source")
+  currency   String     @default("PKR") @db.Char(3)
+  totalMinor BigInt     @map("total_minor")
+  placedAt   DateTime   @map("placed_at") @db.Timestamptz(6)
+
+  customer    Customer     @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  storeOrders StoreOrder[]
+  payments    Payment[]
+
+  @@index([customerId])
+  @@map("orders")
+}
+
+model Payment {
+  id          String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  orderId     String        @map("order_id") @db.Uuid
+  dataSource  DataSource    @map("data_source")
+  status      PaymentStatus
+  provider    String
+  amountMinor BigInt        @map("amount_minor")
+  currency    String        @default("PKR") @db.Char(3)
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  paidAt      DateTime?     @map("paid_at") @db.Timestamptz(6)
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@map("payments")
+}
+
+/// One store's part of an order. Commission is copied in when the order is placed.
+model StoreOrder {
+  id              String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  orderId         String           @map("order_id") @db.Uuid
+  storeId         String           @map("store_id") @db.Uuid
+  customerId      String           @map("customer_id") @db.Uuid
+  dataSource      DataSource       @map("data_source")
+  status          StoreOrderStatus
+  currency        String           @default("PKR") @db.Char(3)
+  subtotalMinor   BigInt           @map("subtotal_minor")
+  /// Basis points: 500 is 5%.
+  commissionBps   Int              @map("commission_bps")
+  commissionMinor BigInt           @map("commission_minor")
+  placedAt        DateTime         @map("placed_at") @db.Timestamptz(6)
+  paidAt          DateTime?        @map("paid_at") @db.Timestamptz(6)
+
+  order    Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  store    Store            @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  customer Customer         @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  items    StoreOrderItem[]
+  refunds  Refund[]
+
+  @@unique([id, storeId])
+  @@index([orderId])
+  @@map("store_orders")
+}
+
+/// Title, SKU and price as sold. The product may change or go later; the line does not.
+model StoreOrderItem {
+  id             String  @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  storeOrderId   String  @map("store_order_id") @db.Uuid
+  storeId        String  @map("store_id") @db.Uuid
+  productId      String? @map("product_id") @db.Uuid
+  variantId      String? @map("variant_id") @db.Uuid
+  sku            String?
+  titleEn        String  @map("title_en")
+  titleUr        String? @map("title_ur")
+  unitPriceMinor BigInt  @map("unit_price_minor")
+  quantity       Int
+  lineTotalMinor BigInt  @map("line_total_minor")
+
+  storeOrder StoreOrder @relation(fields: [storeOrderId, storeId], references: [id, storeId], onDelete: Cascade)
+
+  @@index([storeOrderId])
+  @@map("store_order_items")
+}
+
+model Refund {
+  id           String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  storeOrderId String     @map("store_order_id") @db.Uuid
+  storeId      String     @map("store_id") @db.Uuid
+  dataSource   DataSource @map("data_source")
+  amountMinor  BigInt     @map("amount_minor")
+  reason       String?
+  refundedAt   DateTime   @map("refunded_at") @db.Timestamptz(6)
+
+  storeOrder StoreOrder @relation(fields: [storeOrderId, storeId], references: [id, storeId], onDelete: Cascade)
+
+  @@index([storeOrderId])
+  @@map("refunds")
+}
+
+/// Views, wishlists and enquiries. Public pages write these from M10.
+model DemandEvent {
+  id         String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  storeId    String     @map("store_id") @db.Uuid
+  productId  String     @map("product_id") @db.Uuid
+  kind       DemandKind
+  dataSource DataSource @map("data_source")
+  occurredAt DateTime   @map("occurred_at") @db.Timestamptz(6)
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@map("demand_events")
+}
+
+/// Daily totals in the store's own days, rebuilt from the rows above. Reports read only these.
+model StoreDailyMetric {
+  storeId      String     @map("store_id") @db.Uuid
+  dataSource   DataSource @map("data_source")
+  day          DateTime   @db.Date
+  grossMinor   BigInt     @default(0) @map("gross_minor")
+  refundsMinor BigInt     @default(0) @map("refunds_minor")
+  orders       Int        @default(0)
+  itemsSold    Int        @default(0) @map("items_sold")
+  newCustomers Int        @default(0) @map("new_customers")
+  views        Int        @default(0)
+  wishlists    Int        @default(0)
+  enquiries    Int        @default(0)
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@id([storeId, dataSource, day])
+  @@map("store_daily_metrics")
+}
+
+model ProductDailyMetric {
+  storeId    String     @map("store_id") @db.Uuid
+  dataSource DataSource @map("data_source")
+  day        DateTime   @db.Date
+  productId  String     @map("product_id") @db.Uuid
+  units      Int        @default(0)
+  salesMinor BigInt     @default(0) @map("sales_minor")
+  views      Int        @default(0)
+  wishlists  Int        @default(0)
+  enquiries  Int        @default(0)
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@id([storeId, dataSource, day, productId])
+  @@map("product_daily_metrics")
+}
+
+model ReportExport {
+  id          String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  storeId     String       @map("store_id") @db.Uuid
+  requestedBy String       @map("requested_by") @db.Uuid
+  kind        ExportKind
+  locale      String       @default("en")
+  rangeFrom   DateTime     @map("range_from") @db.Date
+  rangeTo     DateTime     @map("range_to") @db.Date
+  dataSource  DataSource?  @map("data_source")
+  status      ExportStatus @default(QUEUED)
+  storageKey  String?      @map("storage_key")
+  fileName    String?      @map("file_name")
+  sizeBytes   Int?         @map("size_bytes")
+  rowCount    Int?         @map("row_count")
+  error       String?
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  completedAt DateTime?    @map("completed_at") @db.Timestamptz(6)
+  expiresAt   DateTime?    @map("expires_at") @db.Timestamptz(6)
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId, createdAt])
+  @@index([status, expiresAt])
+  @@map("report_exports")
 }

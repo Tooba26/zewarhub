@@ -59,6 +59,8 @@ const envSchema = z
     CLAMD_PORT: z.coerce.number().int().min(1).max(65535).default(3310),
     /** How long a document download link works. */
     DOCUMENT_LINK_SECONDS: z.coerce.number().int().min(1).max(300).default(60),
+    /** How long a finished report export can be downloaded before it is deleted. */
+    REPORT_EXPORT_TTL_HOURS: z.coerce.number().int().min(1).max(720).default(72),
     /**
      * Encrypts CNIC, NTN and similar fields: `version:base64` pairs of 32-byte keys. The highest
      * version encrypts; older ones only decrypt. See docs/deployment.md for rotation.

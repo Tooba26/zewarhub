@@ -105,6 +105,13 @@ export const mediaUploadedPayloadSchema = z.object({
 });
 export type MediaUploadedPayload = z.infer<typeof mediaUploadedPayloadSchema>;
 
+/** Builds one requested report file in the background. */
+export const reportExportPayloadSchema = z.object({
+  exportId: z.uuid(),
+  storeId: z.uuid(),
+});
+export type ReportExportPayload = z.infer<typeof reportExportPayloadSchema>;
+
 /** Every outbox event type, its target queue and its payload schema. */
 export const OUTBOX_EVENTS = {
   'system.ping': { queue: 'system', payload: systemPingPayloadSchema },
@@ -117,6 +124,7 @@ export const OUTBOX_EVENTS = {
   'store.appeal-email': { queue: 'notifications', payload: appealEmailPayloadSchema },
   'store.screen': { queue: 'screening', payload: storeScreenPayloadSchema },
   'inventory.low-stock': { queue: 'notifications', payload: lowStockEmailPayloadSchema },
+  'report.export': { queue: 'reports', payload: reportExportPayloadSchema },
 } as const satisfies Record<string, { queue: QueueName; payload: z.ZodType }>;
 
 export type OutboxEventType = keyof typeof OUTBOX_EVENTS;

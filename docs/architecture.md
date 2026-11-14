@@ -99,6 +99,19 @@ Only the re-encoded files are ever shown, through short-lived signed links. The 
 
 CSV imports are checked in full and stored row by row before anything is created. Saving creates one product per transaction and marks its rows, so it can be repeated safely.
 
+## Orders and analytics
+
+```mermaid
+flowchart LR
+  O[(Store orders, items,<br/>refunds, demand events)] -- rebuild a day range in SQL --> R[(Daily rollups per store,<br/>source and local day)]
+  R --> D[Dashboard]
+  R --> P[PDF and daily CSV]
+  O -- keyset batches --> C[Orders CSV] -- 5 MB parts --> S[(Private bucket)]
+  P --> S
+```
+
+Reports read the daily rollups, never the order rows, so a dashboard costs one row per day. Rollups are rebuilt in PostgreSQL for a range of days; the demo seed rebuilds after it writes. Every row carries `SEED` or `CHECKOUT`, and a report reads one or the other. Exports run on the `reports` queue, are streamed to storage, then expire. See ADR 0010.
+
 ## Health checks
 
 | Endpoint                               | Meaning            | Depends on         |

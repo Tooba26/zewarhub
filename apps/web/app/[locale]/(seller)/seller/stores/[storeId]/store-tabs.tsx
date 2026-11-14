@@ -1,12 +1,20 @@
 'use client';
 
-import { ClipboardCheck, FileText, Package, Users, type LucideIcon } from 'lucide-react';
+import {
+  ChartNoAxesColumn,
+  ClipboardCheck,
+  FileText,
+  Package,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 import { Link, usePathname } from '@/i18n/navigation';
 
-export type StoreTab = 'products' | 'application' | 'team' | 'documents';
+export type StoreTab = 'products' | 'analytics' | 'application' | 'team' | 'documents';
 
 const ICONS: Record<StoreTab, LucideIcon> = {
   products: Package,
+  analytics: ChartNoAxesColumn,
   application: ClipboardCheck,
   team: Users,
   documents: FileText,

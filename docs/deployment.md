@@ -52,6 +52,7 @@ docker build -f infra/docker/web.Dockerfile -t zewarhub-web .
 | `MALWARE_SCANNER` | Worker | Must be `clamd`. Production refuses `eicar-only` |
 | `CLAMD_HOST`, `CLAMD_PORT` | Worker | The ClamAV daemon |
 | `DOCUMENT_LINK_SECONDS` | API | How long a document download link works. Default 60 |
+| `REPORT_EXPORT_TTL_HOURS` | API, worker | How long report exports can be downloaded before they are deleted. Default 72 |
 | `STORAGE_PUBLIC_ORIGIN` | Web | The storage origin, allowed in the page's connection policy for uploads |
 
 ### Storage
@@ -153,6 +154,17 @@ Then point a staging copy of the app at the database and confirm `/health/ready`
 **Valkey** holds queues and rate limits, which can be rebuilt. Unpublished work is safe in `outbox_events`, but jobs already published and not yet finished can be lost if Valkey loses data, so keep persistence on. M11 adds a replay procedure.
 
 **Object storage** (used from M3) needs versioning on and, for the private bucket, cross-region replication where available.
+
+## Demo data
+
+Outside production, a store can be filled with demo sales so that reports have something to show:
+
+```sh
+docker compose exec api node dist/scripts/seed-demo.js <storeId> --days=180
+# or, from a checkout: pnpm --filter @zewarhub/api seed:demo <storeId> --days=180
+```
+
+The store needs at least one product with a price. Running it again replaces that store's demo data. Demo rows are marked `SEED`, labelled "Demo data" everywhere, never added to real sales, and the command refuses to run when `NODE_ENV` is `production`.
 
 ## Design gallery
 
