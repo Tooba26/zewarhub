@@ -53,6 +53,10 @@ docker build -f infra/docker/web.Dockerfile -t zewarhub-web .
 | `CLAMD_HOST`, `CLAMD_PORT` | Worker | The ClamAV daemon |
 | `DOCUMENT_LINK_SECONDS` | API | How long a document download link works. Default 60 |
 | `REPORT_EXPORT_TTL_HOURS` | API, worker | How long report exports can be downloaded before they are deleted. Default 72 |
+| `AI_PROVIDER` | API, worker | `anthropic` (needs `ANTHROPIC_API_KEY`) or `none` to switch AI off. Production refuses `mock` |
+| `ANTHROPIC_API_KEY` | Worker | From the Claude Console. The API never calls the model |
+| `AI_MODEL`, `AI_EFFORT` | Worker | Default `claude-opus-5-5` and `medium`. Higher effort costs more tokens |
+| `AI_DAILY_REQUESTS` | API | Questions, summaries and suggestions per store per day. Default 40 |
 | `STORAGE_PUBLIC_ORIGIN` | Web | The storage origin, allowed in the page's connection policy for uploads |
 
 ### Storage

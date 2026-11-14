@@ -53,6 +53,7 @@ import {
 import { MediaPanel } from './media-panel';
 import { BasicsSection, DetailsSection, VariantsSection } from './product-sections';
 import { StockPanel } from './stock-panel';
+import { SuggestPanel } from './suggest-panel';
 
 const STEP_ICONS: Record<Step, LucideIcon> = {
   basics: Tag,
@@ -377,6 +378,15 @@ export function ProductEditor({
         </div>
 
         <fieldset disabled={!editable} className="contents">
+          {step === 'basics' && editable ? (
+            <SuggestPanel
+              storeId={storeId}
+              productId={product.id}
+              onUse={(field, value) => {
+                edit((current) => ({ ...current, [field]: value }));
+              }}
+            />
+          ) : null}
           {step === 'basics' ? (
             <BasicsSection
               form={form}

@@ -112,6 +112,22 @@ flowchart LR
 
 Reports read the daily rollups, never the order rows, so a dashboard costs one row per day. Rollups are rebuilt in PostgreSQL for a range of days; the demo seed rebuilds after it writes. Every row carries `SEED` or `CHECKOUT`, and a report reads one or the other. Exports run on the `reports` queue, are streamed to storage, then expire. See ADR 0010.
 
+## AI features
+
+```mermaid
+flowchart LR
+  P[Page] -- question --> A[API: limit, record] -- ai.reply --> W[Worker]
+  W -- system prompt + tools --> M{{Model via provider port<br/>Claude or mock}}
+  M -- tool call --> T[Read-only tools<br/>in the store's RLS scope]
+  T -- JSON + facts --> M
+  M -- answer --> C{Every number in<br/>the tool results?}
+  C -- yes --> S[(Answer, facts, trace)]
+  C -- no, once --> M
+  C -- no, twice --> F[Notice + real figures] --> S
+```
+
+The model never sees a store ID it could change: the worker runs every tool in the store of the job. Answers that fail the number check are rewritten once, then replaced by the figures. The forecast is a method in code. Every model call is recorded with its tokens and cost. See ADR 0011.
+
 ## Health checks
 
 | Endpoint                               | Meaning            | Depends on         |

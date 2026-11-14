@@ -171,6 +171,24 @@ What works today, updated at the end of each milestone.
 | Ledger entries and payouts                                                      | **Pending** | Arrive with checkout, after Phase 1                                                      |
 | Rebuilding rollups when real sales or demand arrive                             | **Pending** | Nothing writes real rows yet; checkout and public pages (M10) will rebuild their days    |
 
+## AI assistant, summaries, suggestions and forecast (M9)
+
+| Feature                                                                                       | Status                 | Evidence                                                                                 |
+| --------------------------------------------------------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------- |
+| Provider port, Claude adapter (official SDK, refusal fallbacks), deterministic mock           | **Verified with mock** | Adapter unit tests; a real reply needs `ANTHROPIC_API_KEY` and `AI_PROVIDER=anthropic`   |
+| Assistant answers only through seven read-only tools; no write tools                          | Working                | Unit and integration tests                                                               |
+| Store taken from the session, never from the model; extra inputs such as a store ID refused   | Working                | Unit test; integration test asks for another store's figures                             |
+| Every number in an answer checked; one rewrite, then the real figures instead                 | Working                | Unit tests for the checker; integration tests with invented figures, in English and Urdu |
+| Figures shown as structured tables beside the words, demo data labelled                       | Working                | Browser tests                                                                            |
+| Seller text in tool results treated as data, shortened                                        | Working                | Integration test with an instruction hidden in a product title                           |
+| Conversations private to their author within the store                                        | Working                | Integration test                                                                         |
+| Written summary of an analytics period, with the same checks                                  | Working                | Integration and browser tests                                                            |
+| Forecast from a deterministic method in code, labelled with the method                        | Working                | Unit test of the method; integration test that it repeats exactly                        |
+| Content suggestions (titles, descriptions, tags, Urdu) as drafts the seller uses or dismisses | Working                | Integration and browser tests                                                            |
+| Daily request limit per store; tokens and cost recorded for every call                        | Working                | Integration tests; usage rows cannot be changed                                          |
+| AI switched off with `AI_PROVIDER=none`                                                       | Working                | Integration test                                                                         |
+| Native review of the Urdu prompts and screens                                                 | **Pending**            | To add to the Urdu review sheet                                                          |
+
 ## Later milestones
 
 | Milestone | Feature area                                                        | Status              |
@@ -182,7 +200,7 @@ What works today, updated at the end of each milestone.
 | M5        | Screening, risk scoring, reports, suspensions, appeals              | Approved 2026-11-10 |
 | M6        | Catalog for all three product types                                 | Approved 2026-11-11 |
 | M7        | Media pipeline, AI disclosure, CSV import                           | Approved 2026-11-14 |
-| M8        | Order model, analytics, exports                                     | Awaiting approval   |
-| M9        | AI assistant and content suggestions                                | Pending             |
+| M8        | Order model, analytics, exports                                     | Approved 2026-11-14 |
+| M9        | AI assistant and content suggestions                                | Awaiting approval   |
 | M10       | Public store and product pages, trust score, enquiries, metal rates | Pending             |
 | M11       | Hardening, restore drill, release rehearsal                         | Pending             |

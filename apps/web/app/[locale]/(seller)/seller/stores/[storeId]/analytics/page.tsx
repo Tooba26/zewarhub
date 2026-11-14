@@ -1,9 +1,11 @@
 import {
   RANGE_PRESETS,
   roleAllows,
+  type AiUsageToday,
   type AnalyticsKpis,
   type AnalyticsSummary,
   type DemandFigure,
+  type Forecast,
   type ProductFigure,
   type RangePreset,
   type ReportExport,
@@ -35,6 +37,7 @@ import { Link } from '@/i18n/navigation';
 import { formatDay, rupees, trend } from '@/lib/analytics';
 import { formatMoney, formatNumber } from '@/lib/format';
 import { serverApi } from '@/lib/server-api';
+import { ForecastCard, SummaryCard } from './ai-cards';
 import { ExportsPanel } from './exports-panel';
 import { RangePicker } from './range-picker';
 import { TrendChart } from './trend-chart';
@@ -77,9 +80,11 @@ export default async function AnalyticsPage({ params, searchParams }: Props) {
   const search = custom
     ? `from=${query.from ?? ''}&to=${query.to ?? ''}`
     : `preset=${preset ?? '30d'}`;
-  const [summary, exports] = await Promise.all([
+  const [summary, exports, forecast, ai] = await Promise.all([
     serverApi<AnalyticsSummary>(`/v1/stores/${storeId}/analytics?${search}`),
     serverApi<ReportExport[]>(`/v1/stores/${storeId}/analytics/exports`),
+    serverApi<Forecast>(`/v1/stores/${storeId}/analytics/forecast?metric=revenue&days=14`),
+    serverApi<AiUsageToday>(`/v1/stores/${storeId}/ai/usage`),
   ]);
 
   const base = `/seller/stores/${storeId}/analytics`;
@@ -123,6 +128,17 @@ export default async function AnalyticsPage({ params, searchParams }: Props) {
             locale={locale}
             t={t}
           />
+
+          <div className="grid gap-6 xl:grid-cols-2">
+            <SummaryCard
+              key={`${range.from}:${range.to}`}
+              storeId={storeId}
+              from={range.from}
+              to={range.to}
+              enabled={ai.enabled}
+            />
+            <ForecastCard forecast={forecast} />
+          </div>
 
           <div className="grid gap-6 xl:grid-cols-2">
             <TrendChart
