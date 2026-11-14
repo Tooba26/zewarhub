@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { LinkButton } from '@/components/ui/button';
 import { Breadcrumbs, Case, Figure } from '@/components/ui/content';
+import { BusyNotice } from '@/components/public/busy-notice';
 import { Badge, type Tone } from '@/components/ui/feedback';
 import { rupees } from '@/lib/analytics';
 import { formatDate, formatMoney } from '@/lib/format';
@@ -14,10 +15,12 @@ import { Gallery } from './gallery';
 
 type Props = { params: Promise<{ storeId: string; productId: string }> };
 
-async function load(storeId: string, productId: string): Promise<PublicProduct> {
+/** Null when this address has read too fast; the page then shows a calm notice, not an error. */
+async function load(storeId: string, productId: string): Promise<PublicProduct | null> {
   try {
     return await serverApi<PublicProduct>(`/v1/public/stores/${storeId}/products/${productId}`);
   } catch (error) {
+    if (error instanceof ServerApiError && error.status === 429) return null;
     if (error instanceof ServerApiError && (error.status === 404 || error.status === 400))
       notFound();
     throw error;
@@ -27,6 +30,7 @@ async function load(storeId: string, productId: string): Promise<PublicProduct> 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { storeId, productId } = await params;
   const [product, locale] = await Promise.all([load(storeId, productId), getLocale()]);
+  if (!product) return {};
   return { title: locale === 'ur' && product.titleUr ? product.titleUr : product.titleEn };
 }
 
@@ -46,6 +50,7 @@ export default async function PublicProductPage({ params }: Props) {
     getTranslations('catalog'),
     getLocale(),
   ]);
+  if (!product) return <BusyNotice />;
   const ur = locale === 'ur';
   const title = ur && product.titleUr ? product.titleUr : product.titleEn;
   const description = ur && product.descriptionUr ? product.descriptionUr : product.descriptionEn;

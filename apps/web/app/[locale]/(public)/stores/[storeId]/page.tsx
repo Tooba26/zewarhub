@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { JewelArt } from '@/components/brand/brand';
 import { LinkButton } from '@/components/ui/button';
+import { BusyNotice } from '@/components/public/busy-notice';
 import { ProductCard } from '@/components/public/product-card';
 import { TrustCard } from '@/components/public/trust-card';
 import { Case, GemChip } from '@/components/ui/content';
@@ -18,10 +19,12 @@ type Props = {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-async function load(storeId: string): Promise<PublicStoreDetail> {
+/** Null when this address has read too fast; the page then shows a calm notice, not an error. */
+async function load(storeId: string): Promise<PublicStoreDetail | null> {
   try {
     return await serverApi<PublicStoreDetail>(`/v1/public/stores/${storeId}/detail`);
   } catch (error) {
+    if (error instanceof ServerApiError && error.status === 429) return null;
     if (error instanceof ServerApiError && (error.status === 404 || error.status === 400)) {
       notFound();
     }
@@ -32,6 +35,7 @@ async function load(storeId: string): Promise<PublicStoreDetail> {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { storeId } = await params;
   const [store, t] = await Promise.all([load(storeId), getTranslations('storePage')]);
+  if (!store) return { title: t('unavailableTitle') };
   return { title: store.available ? store.name : t('unavailableTitle') };
 }
 
@@ -54,13 +58,20 @@ export default async function PublicStorePage({ params, searchParams }: Props) {
     getTranslations('seller'),
     getLocale(),
   ]);
+  if (!store) return <BusyNotice />;
   const first = (store.storeTypes[0] ?? 'FINE_JEWELLERY') as keyof typeof ART;
   const front = await getTranslations('storefront');
-  const page = store.available
-    ? await serverApi<PublicProductList>(
+  let page: PublicProductList | null = null;
+  if (store.available) {
+    try {
+      page = await serverApi<PublicProductList>(
         `/v1/public/stores/${storeId}/products${cursor && UUID.test(cursor) ? `?cursor=${cursor}` : ''}`,
-      )
-    : null;
+      );
+    } catch (error) {
+      if (error instanceof ServerApiError && error.status === 429) return <BusyNotice />;
+      throw error;
+    }
+  }
   const policy = (en: string, ur: string | null) => (locale === 'ur' && ur ? ur : en);
 
   return (

@@ -90,6 +90,8 @@ Run ClamAV's daemon next to the worker, with 2 GB of memory. Signature updates (
 
 Rate limits key on the client address that Express derives from `X-Forwarded-For`, trusting exactly `TRUST_PROXY_HOPS` proxies. Set it to the number of proxies that **append** to that header in front of the API, including the web app's `/api` proxy. A value that is too high lets clients forge their address and escape the limits. A value that is too low puts all users behind one address.
 
+Put a proxy or load balancer in front of the **web** app that sets `X-Forwarded-For`. Server-rendered public pages pass on the last address it appended (and the visitor's browser string), so the API's limits and view counts see each visitor; with nothing in front of the web app, visitors could choose that address.
+
 ## First deployment
 
 1. Create the database, and an owner role for it.
@@ -153,9 +155,9 @@ pg_restore --no-owner --dbname="$RESTORE_DATABASE_URL" zewarhub-YYYY-MM-DD.dump
 
 Then point a staging copy of the app at the database and confirm `/health/ready` returns 200 before switching production traffic.
 
-**Rehearse a restore at least quarterly.** An untested backup can't be relied on.
+**Rehearse a restore at least quarterly** with `bash scripts/restore-drill.sh` against a copy of production (see the [operations runbook](operations.md#backups-and-the-restore-drill)). CI runs the same drill on every pull request. An untested backup can't be relied on.
 
-**Valkey** holds queues and rate limits, which can be rebuilt. Unpublished work is safe in `outbox_events`, but jobs already published and not yet finished can be lost if Valkey loses data, so keep persistence on. M11 adds a replay procedure.
+**Valkey** holds queues and rate limits, which can be rebuilt. Unpublished work is safe in `outbox_events`, but jobs already published and not yet finished can be lost if Valkey loses data, so keep persistence on. To replay them, see the [operations runbook](operations.md#background-jobs).
 
 **Object storage** (used from M3) needs versioning on and, for the private bucket, cross-region replication where available.
 

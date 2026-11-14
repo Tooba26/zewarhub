@@ -4,7 +4,7 @@ A multi-vendor marketplace where verified stores sell fine jewellery, artificial
 
 Phase 1 covers the seller side and the admin tools behind it. See the [approved plan](docs/PHASE-1-PLAN.md) and [what works today](docs/feature-status.md).
 
-**Current state: M0, foundation.** There are no seller features yet.
+**Current state: Phase 1 complete (M0 to M11).** Stores apply and are reviewed, sell fine jewellery, artificial jewellery and handmade art from a full catalogue with media, read their analytics and ask an AI assistant, price from metal rates, and appear on public pages that take enquiries. Checkout and payments are Phase 2.
 
 ## Requirements
 
@@ -69,6 +69,9 @@ Run `docker compose stop web api worker` first if the full stack is up, as it us
 | `pnpm db:migrate`                                          | Create and apply a migration in development                                                                               |
 | `pnpm db:deploy`                                           | Apply existing migrations                                                                                                 |
 | `pnpm openapi:export`                                      | Regenerate `docs/api/openapi.json`                                                                                        |
+| `bash scripts/restore-drill.sh`                            | Back up the running database, restore it into a copy and check the copy                                                   |
+| `node scripts/load-smoke.mjs --store=<id> --product=<id>`  | A short burst of public traffic with latency and error thresholds                                                         |
+| `pnpm --filter @zewarhub/api outbox:replay --since=<time>` | Replay background jobs after Valkey lost data (dry run unless `--apply`)                                                  |
 
 ## Repository layout
 
@@ -86,6 +89,8 @@ docs              Plan, architecture, deployment, API docs and decision records
 
 - [Architecture](docs/architecture.md)
 - [Deployment, backup and restore](docs/deployment.md)
+- [Operations runbook](docs/operations.md)
+- [Security review](docs/security-review.md)
 - [API](docs/api.md)
 - [Feature status](docs/feature-status.md)
 - [Decision records](docs/adr/)
