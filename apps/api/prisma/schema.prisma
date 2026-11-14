@@ -227,6 +227,10 @@ model Store {
   aiThreads       AssistantThread[]
   aiGenerations   AiGeneration[]
   aiUsage         AiUsage[]
+  pricingRules    PricingRule[]
+  policy          StorePolicy?
+  verifications   ProductVerification[]
+  trustSnapshots  TrustSnapshot[]
 
   @@map("stores")
 }
@@ -269,6 +273,7 @@ model StaffInvitation {
 
 enum FilePurpose {
   VERIFICATION_DOCUMENT
+  PRODUCT_VERIFICATION
 }
 
 enum FileStatus {
@@ -1414,4 +1419,167 @@ model AiUsage {
 
   @@index([storeId, createdAt])
   @@map("ai_usage")
+}
+
+// ---- Trust and pricing (M10) ---------------------------------------------------------------------
+
+enum RateUnit {
+  GRAM
+  TOLA
+}
+
+enum RateSource {
+  MANUAL
+  API
+}
+
+enum QuoteStatus {
+  APPLIED
+  FROZEN
+  NO_RATE
+  MISSING_DETAILS
+}
+
+enum VerificationKind {
+  CERTIFICATE
+  HALLMARK
+}
+
+enum VerificationLevel {
+  SELLER_DECLARED
+  DOCUMENT_REVIEWED
+  ISSUER_CONFIRMED
+}
+
+/// Values staff can change without a release, such as the tola.
+model PlatformSetting {
+  key       String   @id
+  value     Json
+  updatedBy String?  @map("updated_by") @db.Uuid
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  @@map("platform_settings")
+}
+
+/// A price for pure metal. Append-only: the newest per metal is current.
+model MetalRate {
+  id           String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  metal        Metal
+  /// Paisa per gram of 999 metal.
+  perGramMinor BigInt     @map("per_gram_minor")
+  enteredUnit  RateUnit   @map("entered_unit")
+  enteredMinor BigInt     @map("entered_minor")
+  /// The tola in force when a per-tola price was converted.
+  tolaMg       Int        @map("tola_mg")
+  source       RateSource @default(MANUAL)
+  enteredBy    String?    @map("entered_by") @db.Uuid
+  effectiveAt  DateTime   @default(now()) @map("effective_at") @db.Timestamptz(6)
+
+  calculations PriceCalculation[]
+
+  @@index([metal, effectiveAt])
+  @@map("metal_rates")
+}
+
+/// How a variant's price follows the metal rate. Fine jewellery only.
+model PricingRule {
+  variantId          String   @id @map("variant_id") @db.Uuid
+  storeId            String   @map("store_id") @db.Uuid
+  enabled            Boolean  @default(true)
+  makingChargeMinor  BigInt   @default(0) @map("making_charge_minor")
+  makingPerGramMinor BigInt   @default(0) @map("making_per_gram_minor")
+  gemstoneValueMinor BigInt   @default(0) @map("gemstone_value_minor")
+  markupBps          Int      @default(0) @map("markup_bps")
+  updatedBy          String   @map("updated_by") @db.Uuid
+  updatedAt          DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId])
+  @@map("pricing_rules")
+}
+
+/// Every formula result, applied or not, so any price can be explained.
+model PriceCalculation {
+  id                 String      @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  storeId            String      @map("store_id") @db.Uuid
+  variantId          String      @map("variant_id") @db.Uuid
+  rateId             String?     @map("rate_id") @db.Uuid
+  status             QuoteStatus
+  /// Weight, fineness, rate and rule as used.
+  inputs             Json
+  totalMinor         BigInt?     @map("total_minor")
+  previousPriceMinor BigInt      @map("previous_price_minor")
+  priceMinor         BigInt      @map("price_minor")
+  createdAt          DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  rate MetalRate? @relation(fields: [rateId], references: [id], onDelete: Restrict)
+
+  @@index([variantId, createdAt])
+  @@index([storeId, createdAt])
+  @@map("price_calculations")
+}
+
+/// One alert per store per stale rate, so sellers hear once.
+model RateStaleAlert {
+  storeId   String   @map("store_id") @db.Uuid
+  rateId    String   @map("rate_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([storeId, rateId])
+  @@map("rate_stale_alerts")
+}
+
+model StorePolicy {
+  storeId    String   @id @map("store_id") @db.Uuid
+  returnsEn  String   @map("returns_en")
+  returnsUr  String?  @map("returns_ur")
+  deliveryEn String   @map("delivery_en")
+  deliveryUr String?  @map("delivery_ur")
+  updatedBy  String   @map("updated_by") @db.Uuid
+  updatedAt  DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@map("store_policies")
+}
+
+/// A certificate or hallmark, and who checked it.
+model ProductVerification {
+  id           String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  storeId      String            @map("store_id") @db.Uuid
+  productId    String            @map("product_id") @db.Uuid
+  kind         VerificationKind
+  issuer       String
+  number       String
+  issuedOn     DateTime?         @map("issued_on") @db.Date
+  fileId       String?           @map("file_id") @db.Uuid
+  level        VerificationLevel @default(SELLER_DECLARED)
+  rejectedNote String?           @map("rejected_note")
+  reviewNote   String?           @map("review_note")
+  reviewedBy   String?           @map("reviewed_by") @db.Uuid
+  reviewedAt   DateTime?         @map("reviewed_at") @db.Timestamptz(6)
+  createdBy    String            @map("created_by") @db.Uuid
+  createdAt    DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId, productId])
+  @@index([level, createdAt])
+  @@map("product_verifications")
+}
+
+/// The public trust score as computed, with the criteria behind it.
+model TrustSnapshot {
+  id          String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  storeId     String   @map("store_id") @db.Uuid
+  score       Int
+  criteria    Json
+  ruleVersion Int      @map("rule_version")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId, createdAt])
+  @@map("trust_snapshots")
 }

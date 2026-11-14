@@ -4,6 +4,7 @@ import {
   appealEmailPayloadSchema,
   authEmailPayloadSchema,
   lowStockEmailPayloadSchema,
+  ratesStaleEmailPayloadSchema,
   staffInvitationPayloadSchema,
   storeStatusEmailPayloadSchema,
 } from '@zewarhub/contracts';
@@ -13,6 +14,7 @@ import { renderAuthEmail, type AuthEmailKind } from './auth-email.js';
 import type { RenderedEmail } from './email-layout.js';
 import { renderInvitationEmail } from './invitation-email.js';
 import { renderLowStockEmail } from './low-stock-email.js';
+import { renderRatesStaleEmail } from './rates-stale-email.js';
 import { renderAppealEmail } from './appeal-email.js';
 import { renderStatusEmail } from './status-email.js';
 import { MailerService } from '../../platform/mail/mailer.service.js';
@@ -41,6 +43,10 @@ function render(kind: string, data: unknown): { to: string; email: RenderedEmail
   if (kind === 'inventory.low-stock') {
     const payload = lowStockEmailPayloadSchema.parse(data);
     return { to: payload.to, email: renderLowStockEmail(payload) };
+  }
+  if (kind === 'pricing.rates-stale') {
+    const payload = ratesStaleEmailPayloadSchema.parse(data);
+    return { to: payload.to, email: renderRatesStaleEmail(payload) };
   }
   throw new Error(`Unsupported job: ${kind}`);
 }

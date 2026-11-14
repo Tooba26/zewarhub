@@ -24,6 +24,7 @@ import { AppException } from '../../platform/errors/app.exception.js';
 import { StorageService } from '../../platform/storage/storage.service.js';
 import { TenantDb, type TenantTx } from '../../platform/tenancy/tenant-db.js';
 import { LIVE_MEDIA, MediaView } from '../media/media-view.js';
+import { quoteContext, requote } from '../trust/pricing.js';
 
 const PAGE_SIZE = 30;
 
@@ -397,6 +398,9 @@ export class ProductsService {
         await this.saveVariants(tx, storeId, productId, current, input.variants);
         changed.push('variants');
       }
+      // Prices that follow the metal rate are the server's to set: a weight, metal or purity edit
+      // recalculates them here, in the same transaction.
+      await requote(tx, storeId, { productId }, await quoteContext(tx));
 
       const row = await this.load(tx, storeId, productId);
       const view = await this.view(row, store.status);
@@ -593,6 +597,15 @@ export class ProductsService {
     variants: VariantInput[],
   ) {
     const existing = new Map(current.variants.map((v) => [v.id, v]));
+    // Variants priced from the metal rate keep the price the server worked out.
+    const ruled = new Set(
+      (
+        await tx.pricingRule.findMany({
+          where: { storeId, enabled: true, variantId: { in: [...existing.keys()] } },
+          select: { variantId: true },
+        })
+      ).map((r) => r.variantId),
+    );
     const errors: FieldError[] = [];
     const skus = new Map<string, number>();
     variants.forEach((v, index) => {
@@ -628,10 +641,11 @@ export class ProductsService {
     });
     try {
       for (const [position, v] of variants.entries()) {
+        const kept = v.id !== undefined && ruled.has(v.id) ? existing.get(v.id) : undefined;
         const fields = {
           label: v.label,
           sku: v.sku,
-          priceMinor: BigInt(v.priceMinor),
+          priceMinor: kept ? kept.priceMinor : BigInt(v.priceMinor),
           size: v.size,
           grossWeightMg: v.grossWeightMg,
           netWeightMg: v.netWeightMg,

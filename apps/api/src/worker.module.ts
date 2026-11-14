@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { TrustWorkerModule } from './modules/trust/trust.module.js';
 import { AiWorkerModule } from './modules/ai/ai.module.js';
 import { AnalyticsWorkerModule } from './modules/analytics/analytics.module.js';
 import { FileScanModule } from './modules/documents/file-scan.module.js';
@@ -30,6 +31,7 @@ import { TenancyModule } from './platform/tenancy/tenancy.module.js';
     ScreeningCoreModule,
     AnalyticsWorkerModule,
     AiWorkerModule,
+    TrustWorkerModule,
   ],
   providers: [OutboxRelayService, WorkerHealthServer, SystemPingProcessor, ScreeningProcessor],
 })

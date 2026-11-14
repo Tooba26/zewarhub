@@ -155,7 +155,13 @@ export class DocumentsService {
       (tx) =>
         Promise.all([
           tx.storedFile.findMany({
-            where: { storeId: access.storeId, status: { not: 'AWAITING_UPLOAD' }, deletedAt: null },
+            // Certificate scans belong to their products and are listed there.
+            where: {
+              storeId: access.storeId,
+              purpose: 'VERIFICATION_DOCUMENT',
+              status: { not: 'AWAITING_UPLOAD' },
+              deletedAt: null,
+            },
             orderBy: { createdAt: 'desc' },
             take: 100,
           }),

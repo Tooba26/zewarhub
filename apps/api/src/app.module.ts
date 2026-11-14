@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { TrustModule } from './modules/trust/trust.module.js';
 import { AiModule } from './modules/ai/ai.module.js';
 import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { StandardSchemaValidationPipe } from '@nestjs/common';
@@ -42,6 +43,7 @@ import { OutboxModule } from './platform/outbox/outbox.module.js';
     ReportsModule,
     AnalyticsModule,
     AiModule,
+    TrustModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: ProblemFilter },
