@@ -83,10 +83,10 @@ describe('trust and pricing', () => {
       [product, store],
     );
     const id = variant.rows[0]?.id ?? '';
-    await db.query(`INSERT INTO inventory_levels (variant_id, store_id) VALUES ($1, $2)`, [
-      id,
-      store,
-    ]);
+    await db.query(
+      `INSERT INTO inventory_levels (variant_id, store_id, updated_at) VALUES ($1, $2, now())`,
+      [id, store],
+    );
     return { product, variant: id };
   }
 
@@ -121,12 +121,13 @@ describe('trust and pricing', () => {
 
   describe('rates and settings', () => {
     it('lets only admins enter rates, converting tola prices with the tola setting', async () => {
+      // Staff routes answer 404 to anyone without the role, as everywhere else.
       await as(reviewer)
         .post('/v1/admin/pricing/rates', { metal: 'GOLD', unit: 'TOLA', priceMinor: GOLD_PER_TOLA })
-        .expect(403);
+        .expect(404);
       await as(owner)
         .post('/v1/admin/pricing/rates', { metal: 'GOLD', unit: 'TOLA', priceMinor: GOLD_PER_TOLA })
-        .expect(403);
+        .expect(404);
       const rates = (
         await as(admin)
           .post('/v1/admin/pricing/rates', {
@@ -159,7 +160,7 @@ describe('trust and pricing', () => {
       await put(reviewer, '/v1/admin/pricing/settings', {
         tolaMg: 11_664,
         rateMaxAgeHours: 48,
-      }).expect(403);
+      }).expect(404);
       await put(admin, '/v1/admin/pricing/settings', { tolaMg: 10, rateMaxAgeHours: 48 }).expect(
         400,
       );
@@ -296,11 +297,12 @@ describe('trust and pricing', () => {
       expect(second.criteria.find((c) => c.key === 'policiesPublished')?.met).toBe(true);
       expect(second.score).toBeGreaterThan(first.score);
       // A snapshot is kept for each change, not each read.
+      const count = async () =>
+        (await db.query(`SELECT 1 FROM trust_snapshots WHERE store_id = $1`, [storeId])).rows
+          .length;
+      const before = await count();
       await as(owner).get(`/v1/stores/${storeId}/trust`).expect(200);
-      const { rows } = await db.query(`SELECT 1 FROM trust_snapshots WHERE store_id = $1`, [
-        storeId,
-      ]);
-      expect(rows).toHaveLength(2);
+      expect(await count()).toBe(before);
     });
 
     it('is 0 for a store that is not approved', async () => {

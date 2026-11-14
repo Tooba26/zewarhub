@@ -138,6 +138,18 @@ export async function trustFacts(tx: TenantTx, storeId: string, now: Date): Prom
   };
 }
 
+/**
+ * Field by field: PostgreSQL stores JSON with its keys reordered, so comparing the text would see
+ * a change every time.
+ */
+function sameCriteria(stored: unknown, current: TrustCriterion[]): boolean {
+  if (!Array.isArray(stored) || stored.length !== current.length) return false;
+  return current.every((c, i) => {
+    const s = stored[i] as Partial<TrustCriterion> | undefined;
+    return s?.key === c.key && s.met === c.met && s.points === c.points && s.outOf === c.outOf;
+  });
+}
+
 /** Computes the score and stores a snapshot when it differs from the last one. */
 export async function refreshTrust(
   tx: TenantTx,
@@ -155,7 +167,7 @@ export async function refreshTrust(
     last !== null &&
     last.score === result.score &&
     last.ruleVersion === result.ruleVersion &&
-    JSON.stringify(last.criteria) === JSON.stringify(result.criteria);
+    sameCriteria(last.criteria, result.criteria);
   if (sameAsLast) {
     return { ...result, computedAt: last.createdAt.toISOString() };
   }
