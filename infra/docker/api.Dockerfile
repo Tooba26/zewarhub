@@ -33,6 +33,8 @@ WORKDIR /app
 COPY --from=build --chown=node:node /out/node_modules ./node_modules
 COPY --from=build --chown=node:node /out/package.json ./package.json
 COPY --from=build --chown=node:node /repo/apps/api/dist ./dist
+# Fonts for Urdu PDF reports (SIL Open Font License, see assets/fonts/OFL.txt).
+COPY --from=build --chown=node:node /repo/apps/api/assets ./assets
 USER node
 EXPOSE 4000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 \
