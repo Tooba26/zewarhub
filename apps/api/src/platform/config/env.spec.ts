@@ -27,6 +27,20 @@ describe('parseEnv', () => {
     expect(env.TRUST_PROXY_HOPS).toBe(0);
   });
 
+  it('uses the mock AI provider by default, and needs a key for Claude', () => {
+    expect(parseEnv(valid).AI_PROVIDER).toBe('mock');
+    expect(parseEnv(valid).AI_MODEL).toBe('claude-opus-5-5');
+    expect(() => parseEnv({ ...valid, AI_PROVIDER: 'anthropic' })).toThrow(/ANTHROPIC_API_KEY/);
+    // Compose passes an empty value when no key is set.
+    expect(() => parseEnv({ ...valid, AI_PROVIDER: 'anthropic', ANTHROPIC_API_KEY: '' })).toThrow(
+      /ANTHROPIC_API_KEY/,
+    );
+    expect(parseEnv({ ...valid, ANTHROPIC_API_KEY: '' }).ANTHROPIC_API_KEY).toBeUndefined();
+    expect(
+      parseEnv({ ...valid, AI_PROVIDER: 'anthropic', ANTHROPIC_API_KEY: 'sk-test' }).AI_PROVIDER,
+    ).toBe('anthropic');
+  });
+
   it('coerces numeric values', () => {
     expect(parseEnv({ ...valid, API_PORT: '4100' }).API_PORT).toBe(4100);
   });
@@ -89,6 +103,7 @@ describe('parseEnv', () => {
         MALWARE_SCANNER: 'clamd',
         CAPTCHA_PROVIDER: 'turnstile',
         TURNSTILE_SECRET_KEY: 'real',
+        AI_PROVIDER: 'none',
         AUTH_RATE_LIMIT: 'off',
       }),
     ).toThrow(/AUTH_RATE_LIMIT/);
@@ -115,6 +130,7 @@ describe('parseEnv', () => {
         MALWARE_SCANNER: 'clamd',
         CAPTCHA_PROVIDER: 'turnstile',
         TURNSTILE_SECRET_KEY: 'real',
+        AI_PROVIDER: 'none',
       }),
     ).not.toThrow();
     expect(() =>
@@ -143,11 +159,31 @@ describe('parseEnv', () => {
       MALWARE_SCANNER: 'clamd',
       CAPTCHA_PROVIDER: 'turnstile',
       TURNSTILE_SECRET_KEY: 'real',
+      AI_PROVIDER: 'none',
     };
     expect(() => parseEnv(production)).not.toThrow();
     expect(() => parseEnv({ ...production, FIELD_ENCRYPTION_KEYS: '1:' + devKey })).toThrow(
       /FIELD_ENCRYPTION_KEYS/,
     );
+  });
+
+  it('refuses the mock AI provider in production', () => {
+    const production = {
+      ...valid,
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgresql://app:real@db:5432/zewarhub',
+      BETTER_AUTH_SECRET: 'a_real_secret_that_is_long_enough_for_production',
+      SMS_PROVIDER: 'none',
+      PASSWORD_BREACH_CHECK: 'hibp',
+      MALWARE_SCANNER: 'clamd',
+      CAPTCHA_PROVIDER: 'turnstile',
+      TURNSTILE_SECRET_KEY: 'real',
+    };
+    expect(() => parseEnv({ ...production, AI_PROVIDER: 'mock' })).toThrow(/AI_PROVIDER/);
+    expect(() => parseEnv({ ...production, AI_PROVIDER: 'none' })).not.toThrow();
+    expect(() =>
+      parseEnv({ ...production, AI_PROVIDER: 'anthropic', ANTHROPIC_API_KEY: 'sk-real' }),
+    ).not.toThrow();
   });
 });
 
@@ -162,6 +198,7 @@ describe('screening and report settings', () => {
     MALWARE_SCANNER: 'clamd',
     CAPTCHA_PROVIDER: 'turnstile',
     TURNSTILE_SECRET_KEY: 'real',
+    AI_PROVIDER: 'none',
   };
 
   it('refuses fixture website checks and the mock CAPTCHA in production', () => {

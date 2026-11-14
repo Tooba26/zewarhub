@@ -112,6 +112,21 @@ export const reportExportPayloadSchema = z.object({
 });
 export type ReportExportPayload = z.infer<typeof reportExportPayloadSchema>;
 
+/** Writes the assistant's answer to one question. */
+export const aiReplyPayloadSchema = z.object({
+  messageId: z.uuid(),
+  storeId: z.uuid(),
+  locale: z.enum(['en', 'ur']),
+});
+export type AiReplyPayload = z.infer<typeof aiReplyPayloadSchema>;
+
+/** Drafts product text for the seller to accept or not. */
+export const aiSuggestPayloadSchema = z.object({
+  generationId: z.uuid(),
+  storeId: z.uuid(),
+});
+export type AiSuggestPayload = z.infer<typeof aiSuggestPayloadSchema>;
+
 /** Every outbox event type, its target queue and its payload schema. */
 export const OUTBOX_EVENTS = {
   'system.ping': { queue: 'system', payload: systemPingPayloadSchema },
@@ -125,6 +140,8 @@ export const OUTBOX_EVENTS = {
   'store.screen': { queue: 'screening', payload: storeScreenPayloadSchema },
   'inventory.low-stock': { queue: 'notifications', payload: lowStockEmailPayloadSchema },
   'report.export': { queue: 'reports', payload: reportExportPayloadSchema },
+  'ai.reply': { queue: 'ai', payload: aiReplyPayloadSchema },
+  'ai.suggest': { queue: 'ai', payload: aiSuggestPayloadSchema },
 } as const satisfies Record<string, { queue: QueueName; payload: z.ZodType }>;
 
 export type OutboxEventType = keyof typeof OUTBOX_EVENTS;

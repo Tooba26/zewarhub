@@ -2,7 +2,9 @@ import { Body, Controller, Get, HttpCode, Param, Post, Query, Req } from '@nestj
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   analyticsRangeSchema,
+  FORECAST_DAYS,
   RANGE_PRESETS,
+  type Forecast,
   type RangePreset,
   exportRequestSchema,
   type AnalyticsSummary,
@@ -62,6 +64,31 @@ export class AnalyticsController {
       );
     }
     return this.analytics.summary(principal, access, range.data);
+  }
+
+  @RequirePermission('analytics.read')
+  @Get('forecast')
+  @ApiOperation({
+    summary:
+      'A forecast from the average of each weekday over the last four weeks. Worked out in code, ' +
+      'not by AI, so the same history always gives the same result.',
+  })
+  forecast(
+    @CurrentPrincipal() principal: Principal,
+    @CurrentStore() access: StoreAccess,
+    @Query('metric', { schema: z.enum(['revenue', 'orders']).default('revenue') })
+    metric: 'revenue' | 'orders',
+    @Query('days', {
+      schema: z.coerce
+        .number()
+        .refine((d): d is (typeof FORECAST_DAYS)[number] =>
+          (FORECAST_DAYS as readonly number[]).includes(d),
+        )
+        .default(14),
+    })
+    days: (typeof FORECAST_DAYS)[number],
+  ): Promise<Forecast> {
+    return this.analytics.forecast(principal, access, metric, days);
   }
 
   @RequirePermission('analytics.read')

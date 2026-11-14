@@ -224,6 +224,9 @@ model Store {
   dailyMetrics    StoreDailyMetric[]
   productMetrics  ProductDailyMetric[]
   reportExports   ReportExport[]
+  aiThreads       AssistantThread[]
+  aiGenerations   AiGeneration[]
+  aiUsage         AiUsage[]
 
   @@map("stores")
 }
@@ -1302,4 +1305,113 @@ model ReportExport {
   @@index([storeId, createdAt])
   @@index([status, expiresAt])
   @@map("report_exports")
+}
+
+// ---- AI features (M9) ----------------------------------------------------------------------------
+
+enum ThreadKind {
+  CHAT
+  SUMMARY
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+}
+
+enum MessageStatus {
+  PENDING
+  DONE
+  FAILED
+  REFUSED
+}
+
+enum GenerationStatus {
+  PENDING
+  READY
+  ACCEPTED
+  REJECTED
+  FAILED
+}
+
+model AssistantThread {
+  id        String     @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  storeId   String     @map("store_id") @db.Uuid
+  createdBy String     @map("created_by") @db.Uuid
+  kind      ThreadKind @default(CHAT)
+  title     String
+  createdAt DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  store    Store              @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  messages AssistantMessage[]
+
+  @@unique([id, storeId])
+  @@index([storeId, createdBy, updatedAt])
+  @@map("assistant_threads")
+}
+
+/// One question or one answer. Answers keep the figures they used and how the check went.
+model AssistantMessage {
+  id          String        @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  threadId    String        @map("thread_id") @db.Uuid
+  storeId     String        @map("store_id") @db.Uuid
+  role        MessageRole
+  status      MessageStatus @default(DONE)
+  text        String?
+  /// Figures looked up for this answer, shown as structured data.
+  facts       Json          @default("[]")
+  /// Null for questions and unfinished answers.
+  verified    Boolean?
+  /// Tool calls, unmatched numbers and retries, for staff looking into an answer.
+  trace       Json          @default("{}")
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  completedAt DateTime?     @map("completed_at") @db.Timestamptz(6)
+
+  thread AssistantThread @relation(fields: [threadId, storeId], references: [id, storeId], onDelete: Cascade)
+
+  @@index([threadId, createdAt])
+  @@index([storeId, createdAt])
+  @@map("assistant_messages")
+}
+
+/// A draft of product text. It changes nothing until the seller accepts it in the editor.
+model AiGeneration {
+  id          String           @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  storeId     String           @map("store_id") @db.Uuid
+  productId   String           @map("product_id") @db.Uuid
+  requestedBy String           @map("requested_by") @db.Uuid
+  fields      String[]
+  note        String?
+  status      GenerationStatus @default(PENDING)
+  suggestion  Json?
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  decidedAt   DateTime?        @map("decided_at") @db.Timestamptz(6)
+  decidedBy   String?          @map("decided_by") @db.Uuid
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId, productId, createdAt])
+  @@map("ai_generations")
+}
+
+/// Every call to a model, with its tokens and cost, for limits and the bill.
+model AiUsage {
+  id               String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  storeId          String   @map("store_id") @db.Uuid
+  feature          String
+  provider         String
+  model            String
+  inputTokens      Int      @map("input_tokens")
+  outputTokens     Int      @map("output_tokens")
+  cacheReadTokens  Int      @default(0) @map("cache_read_tokens")
+  cacheWriteTokens Int      @default(0) @map("cache_write_tokens")
+  /// US dollars in millionths. Zero for the mock.
+  costMicros       BigInt   @map("cost_micros")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId, createdAt])
+  @@map("ai_usage")
 }
