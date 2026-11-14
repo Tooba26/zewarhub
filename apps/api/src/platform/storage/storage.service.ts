@@ -13,6 +13,8 @@ import type { Env } from '../config/env.js';
 
 export type Bucket = 'private' | 'quarantine' | 'public';
 
+const VIEW_WINDOW_MS = 30 * 60 * 1000;
+
 /**
  * S3-compatible storage, so any provider works. Two clients share credentials: one talks to the
  * storage server from inside the network, and one signs links with the address browsers use.
@@ -121,6 +123,33 @@ export class StorageService implements OnModuleDestroy {
         ResponseContentType: contentType,
       }),
       { expiresIn: seconds },
+    );
+  }
+
+  /**
+   * A short-lived link for showing processed media in the browser. Only files ZewarHub re-encoded
+   * itself are served this way; uploads and documents always download.
+   */
+  async presignView(
+    bucket: Bucket,
+    key: string,
+    contentType: string,
+    seconds: number,
+  ): Promise<string> {
+    return getSignedUrl(
+      this.signer,
+      new GetObjectCommand({
+        Bucket: this.buckets[bucket],
+        Key: key,
+        ResponseContentType: contentType,
+        ResponseContentDisposition: 'inline',
+        ResponseCacheControl: `private, max-age=${String(seconds)}`,
+      }),
+      // Signed at the start of a window, so the same link repeats and browsers can cache it.
+      {
+        signingDate: new Date(Math.floor(Date.now() / VIEW_WINDOW_MS) * VIEW_WINDOW_MS),
+        expiresIn: seconds + VIEW_WINDOW_MS / 1000,
+      },
     );
   }
 

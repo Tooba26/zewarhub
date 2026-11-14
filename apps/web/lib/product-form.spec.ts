@@ -27,6 +27,7 @@ const product: Product = {
     maker: null,
     technique: null,
   },
+  media: [],
   variants: [
     {
       id: '01970000-0000-7000-8000-000000000003',

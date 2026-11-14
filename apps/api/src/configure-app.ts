@@ -33,6 +33,8 @@ export async function configureApp(app: NestExpressApplication, env: Env): Promi
     (isDocs ? docsHelmet : apiHelmet)(req, res, next);
   });
   app.use(originCheck(env.WEB_ORIGIN));
+  // CSV imports arrive as text. Every other body stays JSON with the default size limit.
+  app.useBodyParser('text', { type: 'text/csv', limit: '1100kb' });
   app.enableVersioning({ type: VersioningType.URI });
   app.enableShutdownHooks();
 

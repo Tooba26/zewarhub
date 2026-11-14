@@ -27,6 +27,8 @@ CMD ["pnpm", "exec", "prisma", "migrate", "deploy"]
 
 FROM node:26.13.0-bookworm-slim AS runtime
 ENV NODE_ENV=production
+# The worker converts product videos with ffmpeg, always called with argument arrays.
+RUN apt-get update -y && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build --chown=node:node /out/node_modules ./node_modules
 COPY --from=build --chown=node:node /out/package.json ./package.json

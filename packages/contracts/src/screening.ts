@@ -22,7 +22,7 @@ export type RiskRuleId = keyof typeof RISK_RULES;
 export const RISK_RULE_IDS = Object.keys(RISK_RULES) as RiskRuleId[];
 
 /** Bumped whenever rules or points change, and stored with every assessment. */
-export const RISK_RULE_VERSION = 1;
+export const RISK_RULE_VERSION = 2;
 
 export const RISK_BANDS = ['LOW', 'MEDIUM', 'HIGH'] as const;
 export type RiskBand = (typeof RISK_BANDS)[number];
@@ -37,6 +37,7 @@ export function riskBand(score: number): RiskBand {
 export const MATCH_KINDS = [
   'DOCUMENT_FILE',
   'DOCUMENT_IMAGE',
+  'PRODUCT_IMAGE',
   'CNIC',
   'NTN',
   'IBAN',

@@ -4,6 +4,7 @@ import type pg from 'pg';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestApp } from './helpers.js';
+import { readyPhoto } from './media-kit.js';
 import { reviewKit } from './review-kit.js';
 import { createUser, ORIGIN, ownerDb, type TestUser } from './users.js';
 
@@ -225,6 +226,7 @@ describe('catalog', () => {
         productType: 'FINE_JEWELLERY',
         titleEn: 'Ring',
       });
+      await readyPhoto(db, storeId, product.id);
       const saved = (
         await as(owner)
           .patch(`/v1/stores/${storeId}/products/${product.id}`, complete(product, 'UN-1'))
@@ -260,8 +262,10 @@ describe('catalog', () => {
         'CATEGORY',
         'VARIANTS',
         'DETAILS',
+        'IMAGES',
       ]);
 
+      await readyPhoto(db, storeId, product.id);
       const saved = (
         await as(owner)
           .patch(`/v1/stores/${storeId}/products/${product.id}`, complete(product, 'PUB-1'))
@@ -365,6 +369,7 @@ describe('catalog', () => {
           .expect(200)
       ).body as Product;
       expect(saved.warnings).toEqual([{ code: 'PRECIOUS_METAL_CLAIM', phrase: '22K' }]);
+      await readyPhoto(db, storeId, product.id);
       await as(owner)
         .post(`/v1/stores/${storeId}/products/${product.id}/publish`, { version: saved.version })
         .expect(200);

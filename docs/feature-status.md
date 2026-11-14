@@ -103,7 +103,8 @@ What works today, updated at the end of each milestone.
 | Staff report queue; suspensions linked to reports                                            | Working                | Integration and browser tests                                                                                  |
 | Appeals against rejection or suspension                                                      | Working                | Integration and browser tests, with the owner's email                                                          |
 | Bank account (IBAN) matching                                                                 | **Pending**            | The rule exists; bank details are collected from M9                                                            |
-| Product image matching and web image search                                                  | **Pending**            | Product images arrive in M7; web search needs a provider key                                                   |
+| Product photos matching another store's (perceptual hash)                                    | Working                | Unit test of the rule; fingerprints written by the media pipeline (integration test)                           |
+| Web image search                                                                             | **Pending**            | Needs a provider key                                                                                           |
 | Re-screening other stores when a new match appears                                           | **Pending**            | Only the store being screened gets a new assessment; staff can run screening again                             |
 
 ## Catalog (M6)
@@ -123,10 +124,32 @@ What works today, updated at the end of each milestone.
 | Stock ledger: append-only, never below zero, the database refuses unledgered changes                                      | Working     | Integration tests, including concurrent updates and direct database writes         |
 | Low-stock alerts by email, once per dip, to owners and managers in their language                                         | Working     | Integration test of re-arming; browser test with the real email                    |
 | Every table holding store data has row-level security                                                                     | Working     | Integration test over the whole schema                                             |
-| Product photos and AI disclosure in the publish checks                                                                    | **Pending** | Media arrives in M7                                                                |
+| Product photos and AI disclosure in the publish checks                                                                    | Working     | Unit, integration and browser tests (M7)                                           |
 | Tola size as a platform setting                                                                                           | **Pending** | Fixed at 11.664 g for display until metal rates in M10                             |
 | Paging through the product list, 30 at a time                                                                             | Working     | The API pages with a cursor; the list links to the next 30 and back to the newest  |
 | Reviewers seeing listing warnings                                                                                         | **Pending** | Warnings are computed for every product; a staff view of products is not built yet |
+
+## Media, AI disclosure and CSV import (M7)
+
+| Feature                                                                              | Status                 | Evidence                                                                        |
+| ------------------------------------------------------------------------------------ | ---------------------- | ------------------------------------------------------------------------------- |
+| Photo uploads straight to quarantine, checked for size, malware and real type        | Working                | Integration test with a real EICAR file and mislabelled files; ClamAV job in CI |
+| Photos re-encoded to WebP in three sizes, with all metadata and hidden data removed  | Working                | Unit tests read the output back; integration test fetches each size             |
+| Videos converted to 720p MP4 with a poster frame; over a minute refused              | Working                | Integration tests in CI, where ffmpeg is installed (skipped locally without it) |
+| Order by drag and drop, with move buttons for the keyboard; first photo is the cover | Working                | Integration test; browser test                                                  |
+| Alternative text in English and Urdu                                                 | Working                | Saved through the API; shown as the image's text                                |
+| AI disclosure required on every upload, with nothing chosen in advance               | Working                | Contract and integration tests; browser test                                    |
+| AI signals from Content Credentials, IPTC/XMP source type and AI tool names          | Working                | Unit tests with generated files; integration test                               |
+| Content Credentials signature verification                                           | **Pending**            | Credentials are detected and read, not verified; the screens say so             |
+| ML detection service                                                                 | **Verified with mock** | Port and mock in place; a provider (Hive or Sightengine) needs a key            |
+| Mismatch warning for the seller and a dispute for staff; nothing blocked             | Working                | Integration and browser tests                                                   |
+| Staff uphold (correcting the disclosure) or dismiss, with a reason; decisions final  | Working                | Integration test including the database trigger; browser test                   |
+| Published products keep at least one photo                                           | Working                | Integration test                                                                |
+| CSV import: checked first, per-row report, saved on confirmation                     | Working                | Contract unit tests; integration and browser tests                              |
+| Import idempotent by SKU and safe to repeat after an interruption                    | Working                | Integration test imports the same file twice and commits twice                  |
+| Downloadable file of rows with problems, safe from spreadsheet formulas              | Working                | Unit and integration tests                                                      |
+| Attaching photos during CSV import                                                   | **Pending**            | By design photos are added in the editor afterwards (plan section 7)            |
+| Cleanup of abandoned media uploads                                                   | **Pending**            | As for documents (ADR 0005)                                                     |
 
 ## Later milestones
 
@@ -137,8 +160,8 @@ What works today, updated at the end of each milestone.
 | M3        | Uploads and private documents                                       | Approved 2026-11-09 |
 | M4        | Store application and admin review                                  | Approved 2026-11-09 |
 | M5        | Screening, risk scoring, reports, suspensions, appeals              | Approved 2026-11-10 |
-| M6        | Catalog for all three product types                                 | Awaiting approval   |
-| M7        | Media pipeline, AI disclosure, CSV import                           | Pending             |
+| M6        | Catalog for all three product types                                 | Approved 2026-11-11 |
+| M7        | Media pipeline, AI disclosure, CSV import                           | Awaiting approval   |
 | M8        | Order model, analytics, exports                                     | Pending             |
 | M9        | AI assistant and content suggestions                                | Pending             |
 | M10       | Public store and product pages, trust score, enquiries, metal rates | Pending             |

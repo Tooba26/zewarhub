@@ -80,6 +80,25 @@ Products belong to one store and have exactly one type. Every child row (variant
 
 The stock ledger is the source of truth: a database trigger refuses any change to a stock level that lacks a matching ledger entry in the same transaction, and the ledger cannot be edited. Low-stock alerts go through the outbox to the notifications queue.
 
+## Product media
+
+```mermaid
+flowchart LR
+  B[Browser] -- signed form --> Q[(Quarantine bucket)]
+  B -- complete --> A[API] -- media.uploaded --> W[Worker]
+  W -- read --> Q
+  W --> C{Size, ClamAV,<br/>real type}
+  C -- refused --> X[Rejected, file deleted]
+  C -- passed --> S[AI signals from<br/>original metadata]
+  S --> R[Re-encode: sharp WebP<br/>or ffmpeg MP4 + poster]
+  R --> P[(Private bucket)]
+  R --> D[(Ready + renditions,<br/>signals, fingerprint,<br/>dispute if mismatch)]
+```
+
+Only the re-encoded files are ever shown, through short-lived signed links. The media queue has one worker that handles both verification documents and product media. A signal that suggests more AI than the seller declared opens a dispute for staff; it never blocks publishing. See ADR 0009.
+
+CSV imports are checked in full and stored row by row before anything is created. Saving creates one product per transaction and marks its rows, so it can be repeated safely.
+
 ## Health checks
 
 | Endpoint                               | Meaning            | Depends on         |

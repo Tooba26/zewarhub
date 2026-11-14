@@ -64,6 +64,10 @@ export function assess(facts: ScreeningFacts): Assessment {
     });
   }
 
+  // Wholesalers may share photos, so this is weaker than a shared identity.
+  const images = others.filter((m) => m.kinds.includes('PRODUCT_IMAGE'));
+  if (images.length) add('IMAGES_MATCH_OTHER_STORE', { stores: stores(images) });
+
   const phone = others.filter((m) =>
     m.kinds.some((k) => k === 'OWNER_PHONE' || k === 'BUSINESS_PHONE'),
   );

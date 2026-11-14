@@ -804,7 +804,8 @@
     "linkReport": "Report this suspension follows",
     "linkReportHint": "Optional. The report is closed as actioned.",
     "noReport": "No report",
-    "reportOption": "{category}, {date}"
+    "reportOption": "{category}, {date}",
+    "navDisputes": "AI disputes"
   },
   "screening": {
     "title": "Screening",
@@ -833,6 +834,7 @@
     "kinds": {
       "DOCUMENT_FILE": "Same document file",
       "DOCUMENT_IMAGE": "Near-identical photo",
+      "PRODUCT_IMAGE": "Same product photo",
       "CNIC": "CNIC",
       "NTN": "NTN",
       "IBAN": "Bank account",
@@ -1060,6 +1062,7 @@
     "stepDone": "(done)",
     "steps": {
       "basics": "Basics",
+      "media": "Photos",
       "details": "Details",
       "variants": "Prices",
       "stock": "Stock",
@@ -1067,6 +1070,7 @@
     },
     "stepTitles": {
       "basics": "Name and description",
+      "media": "Photos and videos",
       "details": "What it is made of",
       "variants": "Variants and prices",
       "stock": "Stock",
@@ -1074,6 +1078,7 @@
     },
     "stepLeads": {
       "basics": "How buyers find and understand this piece, in English and Urdu.",
+      "media": "Show the piece clearly. The first photo is the cover buyers see first.",
       "details": "The facts buyers rely on. Be exact: these are shown with the product.",
       "variants": "Each size or version gets its own SKU and price.",
       "stock": "Record stock coming in and going out. Every change is kept in the ledger.",
@@ -1085,13 +1090,14 @@
       "DESCRIPTION": "It has a description",
       "CATEGORY": "It has a category",
       "VARIANTS": "Every variant has a SKU and a price",
-      "DETAILS": "The details for this kind of piece are filled in"
+      "DETAILS": "The details for this kind of piece are filled in",
+      "IMAGES": "It has at least one processed photo",
+      "AI_DISCLOSURE": "Every photo and video says whether AI was used"
     },
     "checkOk": "(done)",
     "checkMissing": "(missing)",
     "fixIn": "Go to {step}",
     "seeApplication": "See application",
-    "imagesLater": "Photos join this list when product photos arrive in a coming update.",
     "warningsTitle": "Words that may mislead buyers",
     "warnings": {
       "PRECIOUS_METAL_CLAIM": "\"{phrase}\" sounds like real gold or silver. If the piece is plated, say so, such as \"22K gold plated\".",
@@ -1203,6 +1209,182 @@
     "saveThreshold": "Save level",
     "stockReadOnly": "Your role can view stock but not change it.",
     "recorded": "Stock updated.",
-    "thresholdSaved": "Low-stock level saved."
+    "thresholdSaved": "Low-stock level saved.",
+    "importCsv": "Import CSV",
+    "media": {
+      "disclosureQuestion": "Was AI used to make these?",
+      "disclosureLead": "Answer before choosing files. Buyers see this answer, and you can change it later.",
+      "disclosures": {
+        "NOT_AI": "No AI",
+        "AI_EDITED": "Edited with AI",
+        "AI_GENERATED": "Made with AI"
+      },
+      "disclosureHints": {
+        "NOT_AI": "A real photo or video of the piece, with ordinary edits like cropping or light.",
+        "AI_EDITED": "A real photo where AI changed something, such as the background or a removed object.",
+        "AI_GENERATED": "The picture was created by an AI tool, not photographed."
+      },
+      "disclosureRequired": "Choose an answer about AI first.",
+      "disclosureLabel": "AI use",
+      "dropTitle": "Drop photos or videos here, or choose files",
+      "dropHint": "JPEG, PNG or WebP photos up to 15 MB; MP4, MOV or WebM videos up to 50 MB and one minute. Up to {count} per product.",
+      "wrongType": "Use a JPEG, PNG or WebP photo, or an MP4, MOV or WebM video.",
+      "photoTooLarge": "Photos can be up to 15 MB.",
+      "videoTooLarge": "Videos can be up to 50 MB.",
+      "tooMany": "A product can have up to {count} photos and videos. Some files were left out.",
+      "uploadFailed": "The upload did not finish. Try again.",
+      "uploading": "Uploading",
+      "uploaded": "{name} uploaded. It is being checked.",
+      "dismiss": "Dismiss",
+      "empty": "No photos yet. Publishing needs at least one.",
+      "listLabel": "Photos and videos, in the order buyers see them",
+      "cover": "Cover",
+      "processing": "Checking and preparing…",
+      "rejected": "Not accepted",
+      "failed": "Could not be prepared. Remove it and upload it again.",
+      "reasons": {
+        "TOO_LARGE": "The file is larger than allowed.",
+        "EMPTY": "The file is empty.",
+        "MALWARE": "A security check found something harmful in this file.",
+        "UNSUPPORTED_TYPE": "This is not a photo or video we accept.",
+        "TYPE_MISMATCH": "The file is not what its name says it is.",
+        "TOO_SMALL": "The photo is too small. Use one at least 300 pixels on each side.",
+        "TOO_MANY_PIXELS": "The photo is larger than 40 megapixels.",
+        "TOO_LONG": "The video is longer than one minute.",
+        "UNREADABLE": "The file could not be read."
+      },
+      "photoSize": "{width} × {height} pixels",
+      "videoSize": "{width} × {height} pixels · {seconds} seconds",
+      "altEn": "Description for screen readers (English)",
+      "altUr": "Description for screen readers (Urdu)",
+      "altHint": "What the photo shows, for buyers who cannot see it.",
+      "moveEarlier": "Move {name} earlier",
+      "moveLater": "Move {name} later",
+      "moved": "Moved to position {position}.",
+      "reorderFailed": "The new order was not saved. Try again.",
+      "saveFailed": "That change was not saved. Try again.",
+      "remove": "Remove",
+      "confirmRemove": "Yes, remove",
+      "cancel": "Cancel",
+      "removed": "Removed.",
+      "removeFailed": "It was not removed. Try again.",
+      "keepOne": "A published product needs at least one photo. Add another first, or unpublish it.",
+      "signalTitle": "This file has signs of AI use",
+      "signalBody": "Its metadata or an automatic check suggests \"{value}\". Detection is not proof and nothing is blocked. If it is right, change the answer above; otherwise ZewarHub staff will review it.",
+      "disputeOutcome": {
+        "UPHELD": "Staff reviewed the AI answer and corrected it",
+        "DISMISSED": "Staff reviewed the AI signs and kept your answer"
+      },
+      "correctedTo": "It now says \"{value}\"."
+    },
+    "import": {
+      "title": "Import products from CSV",
+      "lead": "Add many products at once. Every row is checked first, and nothing is saved until you confirm.",
+      "back": "Back to products",
+      "readOnly": "Your role can view products but not import them.",
+      "dropTitle": "Drop a CSV file here, or choose one",
+      "dropHint": "One row per variant, up to {rows} rows and 1 MB. Save from Excel or Google Sheets as CSV (UTF-8).",
+      "checking": "Checking every row…",
+      "howTitle": "How it works",
+      "how1": "Download the template and fill in one row for each variant.",
+      "how2": "Rows with the same product_ref become one product with several variants.",
+      "how3": "Upload the file. You will see every row that needs fixing.",
+      "how4": "Confirm to create the products as drafts, then add photos and publish.",
+      "template": "Download template",
+      "columns": "All column names",
+      "tooLarge": "The file is larger than 1 MB. Split it into smaller files.",
+      "checkFailed": "The file could not be checked. Try again.",
+      "commitFailed": "Saving stopped partway. Products already created are kept; try again to finish.",
+      "problems": {
+        "EMPTY": "The file has no rows below the header.",
+        "TOO_MANY_ROWS": "The file has more than 500 rows. Split it into smaller files.",
+        "MISSING_COLUMNS": "Columns are missing. {detail}",
+        "UNKNOWN_COLUMNS": "Some columns are not recognised. {detail}",
+        "SYNTAX": "The file is not valid CSV. {detail}"
+      },
+      "reportTitle": "Check results",
+      "doneTitle": "Import saved",
+      "doneBody": "{count, plural, one {# product was} other {# products were}} created as drafts.",
+      "seeDrafts": "See your drafts",
+      "someInvalid": "Some rows need fixing",
+      "someInvalidBody": "Only the products without problems will be created. Download the rows with problems, fix them, and import that file.",
+      "errorFile": "Download rows with problems",
+      "commit": "{count, plural, =0 {Nothing to create} one {Create # product} other {Create # products}}",
+      "another": "Import another file",
+      "stats": {
+        "rows": "Rows",
+        "toCreate": "Products to create",
+        "created": "Products created",
+        "problems": "Rows with problems",
+        "existing": "Already in your catalog"
+      },
+      "onlyProblems": "Show only rows with problems",
+      "tableCaption": "Every row of the file and what will happen to it",
+      "tableScroll": "Import results, scrollable",
+      "table": {
+        "row": "Row",
+        "product": "Product",
+        "sku": "SKU",
+        "status": "Result",
+        "problems": "What to fix"
+      },
+      "statuses": {
+        "VALID": "Ready",
+        "INVALID": "Needs fixing",
+        "EXISTING": "Already added",
+        "CREATED": "Created",
+        "SKIPPED": "Skipped"
+      },
+      "skippedNote": "This SKU was added to your catalog before the import was saved.",
+      "moreRows": "{count, plural, one {# more row} other {# more rows}} not shown. The download has them all.",
+      "draftsNote": "Imported products start as drafts. Add photos and an AI answer to each before publishing.",
+      "errors": {
+        "REQUIRED": "is required",
+        "INVALID": "is not a valid value",
+        "TOO_LONG": "is too long",
+        "UNKNOWN_TYPE": "must be fine, artificial or handmade",
+        "TYPE_NOT_ALLOWED": "is a type your store does not sell",
+        "UNKNOWN_CATEGORY": "is not a category",
+        "CATEGORY_TYPE": "does not suit this type of product",
+        "WRONG_TYPE_FIELD": "does not apply to this type of product",
+        "NET_OVER_GROSS": "is more than the gross weight",
+        "DUPLICATE_SKU": "appears more than once in the file",
+        "GROUP_MISMATCH": "differs from the first row of this product",
+        "GROUP_TOO_LARGE": "has more than 50 variants",
+        "GROUP_HAS_ERRORS": "Another row of this product needs fixing",
+        "PARTLY_EXISTS": "Some SKUs of this product are already in your catalog"
+      }
+    }
+  },
+  "disputes": {
+    "title": "AI disclosure disputes",
+    "lead": "Photos and videos whose AI signs disagree with the seller's answer. Signs are not proof: decide each one and give a reason.",
+    "filterLabel": "Filter disputes",
+    "statuses": {
+      "OPEN": "Open",
+      "UPHELD": "Upheld",
+      "DISMISSED": "Dismissed"
+    },
+    "empty": "No disputes here",
+    "emptyBody": "When AI signs disagree with what a seller said, the photo appears here.",
+    "declared": "Seller said",
+    "suggested": "Signs suggest",
+    "opened": "Opened",
+    "signals": "Signs found",
+    "signalKinds": {
+      "C2PA_MANIFEST": "Content Credentials",
+      "C2PA_AI_SOURCE": "Credentials AI source",
+      "IPTC_AI_SOURCE": "Metadata AI source",
+      "AI_SOFTWARE_TAG": "AI tool named",
+      "DETECTOR": "Detector"
+    },
+    "notProof": "Detection is not proof. Metadata can be removed or added by anyone.",
+    "correctTo": "If upheld, the answer becomes",
+    "correctToHint": "Shown to buyers and to the seller.",
+    "note": "Reason",
+    "noteHint": "Kept with the decision. At least {count} characters.",
+    "noteRequired": "Write a reason of at least {count} characters.",
+    "uphold": "Uphold and correct",
+    "dismiss": "Dismiss"
   }
 }

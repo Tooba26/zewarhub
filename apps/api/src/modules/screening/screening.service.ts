@@ -134,14 +134,19 @@ export class ScreeningService {
         note(found, f.storeId, 'DOCUMENT_FILE');
       }
     }
-    const similar = await tx.$queryRaw<{ store_id: string }[]>`
-      SELECT DISTINCT b.store_id::text AS store_id
+    // Pictures are compared only with their own kind: an identity photo with identity photos,
+    // a product photo with product photos.
+    const similar = await tx.$queryRaw<{ store_id: string; kind: 'DOCUMENT' | 'PRODUCT' }[]>`
+      SELECT DISTINCT b.store_id::text AS store_id, a.kind::text AS kind
       FROM image_fingerprints a
       JOIN image_fingerprints b
         ON b.store_id <> a.store_id
+       AND b.kind = a.kind
        AND bit_count((a.dhash # b.dhash)::bit(64)) <= ${SAME_IMAGE_BITS}
       WHERE a.store_id = ${storeId}::uuid`;
-    for (const row of similar) note(found, row.store_id, 'DOCUMENT_IMAGE');
+    for (const row of similar) {
+      note(found, row.store_id, row.kind === 'PRODUCT' ? 'PRODUCT_IMAGE' : 'DOCUMENT_IMAGE');
+    }
 
     // Encrypted numbers, compared by blind index only.
     const sensitive = await tx.storeSensitiveField.findMany({ where: { storeId } });

@@ -2,12 +2,16 @@ import { Module } from '@nestjs/common';
 import { APP_ENV } from '../../platform/config/config.module.js';
 import type { Env } from '../../platform/config/env.js';
 import { ClamdScanner, EicarOnlyScanner } from '../../platform/scanning/scanner.js';
-import { FileScanProcessor, MALWARE_SCANNER } from './file-scan.processor.js';
+import { AI_MEDIA_DETECTOR, MockDetector, NoDetector } from '../media/detector.js';
+import { MediaPipeline } from '../media/media-pipeline.js';
+import { FileScanProcessor, MALWARE_SCANNER, MEDIA_PIPELINE } from './file-scan.processor.js';
 
 /** Runs in the worker only. */
 @Module({
   providers: [
     FileScanProcessor,
+    MediaPipeline,
+    { provide: MEDIA_PIPELINE, useExisting: MediaPipeline },
     {
       provide: MALWARE_SCANNER,
       inject: [APP_ENV],
@@ -15,6 +19,12 @@ import { FileScanProcessor, MALWARE_SCANNER } from './file-scan.processor.js';
         env.MALWARE_SCANNER === 'clamd'
           ? new ClamdScanner(env.CLAMD_HOST, env.CLAMD_PORT)
           : new EicarOnlyScanner(),
+    },
+    {
+      provide: AI_MEDIA_DETECTOR,
+      inject: [APP_ENV],
+      useFactory: (env: Env) =>
+        env.AI_MEDIA_DETECTOR === 'mock' ? new MockDetector() : new NoDetector(),
     },
   ],
 })

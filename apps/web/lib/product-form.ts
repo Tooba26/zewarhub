@@ -18,7 +18,7 @@ import {
 } from './catalog';
 
 /** The editor steps, in order. Shared with the server page, which opens one from the address. */
-export const STEPS = ['basics', 'details', 'variants', 'stock', 'publish'] as const;
+export const STEPS = ['basics', 'media', 'details', 'variants', 'stock', 'publish'] as const;
 export type Step = (typeof STEPS)[number];
 
 /**

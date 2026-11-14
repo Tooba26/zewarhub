@@ -39,6 +39,18 @@ describe('risk rules', () => {
     }
   });
 
+  it('counts product photos shared with another store, more weakly than identity', () => {
+    const result = assess({ matches: [match(['PRODUCT_IMAGE'])], website: null });
+    expect(rules(result)).toEqual(['IMAGES_MATCH_OTHER_STORE']);
+    expect(result.score).toBe(20);
+    // A shared product photo is not a link to a closed store: wholesalers share pictures.
+    expect(
+      rules(
+        assess({ matches: [match(['PRODUCT_IMAGE'], { status: 'SUSPENDED' })], website: null }),
+      ),
+    ).toEqual(['IMAGES_MATCH_OTHER_STORE']);
+  });
+
   it('links stores to rejected or suspended ones by strong identifiers only', () => {
     expect(
       rules(assess({ matches: [match(['CNIC'], { status: 'REJECTED' })], website: null })),

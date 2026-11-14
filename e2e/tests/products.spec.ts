@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
 import { latestMessage, staffMember } from './accounts.js';
@@ -9,6 +10,8 @@ async function expectAccessible(page: Page) {
     .analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target.join(' ') ?? ''}`)).toEqual([]);
 }
+
+const RING = fileURLToPath(new URL('../fixtures/ring.jpg', import.meta.url));
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -49,6 +52,13 @@ async function completeProduct(page: Page, sku: string) {
   );
   await field(page, 'Category').selectOption({ label: 'Earrings and jhumkay' });
   await field(page, 'Tags').fill('bridal, mehndi');
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  // A photo, with the AI question answered first.
+  await expect(page.getByRole('heading', { name: 'Photos and videos' })).toBeFocused();
+  await page.getByRole('radio', { name: /^No AI/ }).check();
+  await page.locator('input[type="file"]').setInputFiles(RING);
+  await expect(page.getByText('Cover', { exact: true })).toBeVisible({ timeout: 60_000 });
   await page.getByRole('button', { name: 'Next' }).click();
 
   await expect(page.getByRole('heading', { name: 'What it is made of' })).toBeFocused();
@@ -167,6 +177,12 @@ test.describe('products', () => {
     await expect(page.getByRole('status').filter({ hasText: 'تمام تبدیلیاں محفوظ' })).toBeVisible({
       timeout: 15_000,
     });
+    await expectAccessible(page);
+    await page.getByRole('button', { name: 'آگے' }).click();
+    await expect(page.getByRole('heading', { name: 'تصاویر اور ویڈیوز' })).toBeVisible();
+    await expect(
+      page.getByRole('group', { name: 'کیا انہیں بنانے میں AI استعمال ہوا؟' }),
+    ).toBeVisible();
     await expectAccessible(page);
     await page.getByRole('button', { name: 'آگے' }).click();
     await expect(page.getByRole('heading', { name: 'یہ کس چیز سے بنی ہے' })).toBeVisible();

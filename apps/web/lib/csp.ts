@@ -8,6 +8,7 @@ export function buildCsp(
   storageOrigin?: string,
   captcha = false,
 ): string {
+  const storage = storageOrigin ? [new URL(storageOrigin).origin] : [];
   const directives: Record<string, string[]> = {
     'default-src': ["'self'"],
     'script-src': [
@@ -19,13 +20,11 @@ export function buildCsp(
       ...(captcha ? [TURNSTILE] : []),
     ],
     'style-src': ["'self'", "'unsafe-inline'"],
-    'img-src': ["'self'", 'data:', 'blob:'],
+    // Product photos and videos are shown through short-lived links to storage.
+    'img-src': ["'self'", 'data:', 'blob:', ...storage],
+    'media-src': ["'self'", ...storage],
     'font-src': ["'self'"],
-    'connect-src': [
-      "'self'",
-      ...(storageOrigin ? [new URL(storageOrigin).origin] : []),
-      ...(isDevelopment ? ['ws:'] : []),
-    ],
+    'connect-src': ["'self'", ...storage, ...(isDevelopment ? ['ws:'] : [])],
     'frame-src': captcha ? [TURNSTILE] : ["'none'"],
     'object-src': ["'none'"],
     'base-uri': ["'self'"],
