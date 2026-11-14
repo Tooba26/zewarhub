@@ -144,11 +144,16 @@ export function RadioGroup({
   name,
   options,
   defaultValue,
+  value,
+  onChange,
 }: {
   legend: string;
   name: string;
   options: { value: string; label: string }[];
   defaultValue?: string;
+  /** Controlled use: pass both. */
+  value?: string;
+  onChange?: (value: string) => void;
 }) {
   return (
     <fieldset className="flex flex-col gap-1">
@@ -159,7 +164,12 @@ export function RadioGroup({
             type="radio"
             name={name}
             value={option.value}
-            defaultChecked={option.value === defaultValue}
+            {...(value === undefined
+              ? { defaultChecked: option.value === defaultValue }
+              : {
+                  checked: option.value === value,
+                  onChange: () => onChange?.(option.value),
+                })}
             className={checkClasses}
           />
           <span>{option.label}</span>

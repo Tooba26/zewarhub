@@ -1,4 +1,4 @@
-import type { StoreSummary } from '@zewarhub/contracts';
+import { roleAllows, type StoreSummary } from '@zewarhub/contracts';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -38,19 +38,19 @@ export default async function StoreLayout({ children, params }: Props) {
       <StoreTabs
         storeId={storeId}
         label={t('storeNav')}
-        tabs={
-          store.role === 'OWNER'
+        tabs={[
+          { key: 'products' as const, label: t('products') },
+          ...(roleAllows(store.role, 'analytics.read')
+            ? [{ key: 'analytics' as const, label: t('analytics') }]
+            : []),
+          ...(store.role === 'OWNER'
             ? [
-                { key: 'products', label: t('products') },
-                { key: 'application', label: t('application') },
-                { key: 'team', label: t('team') },
-                { key: 'documents', label: t('documents') },
+                { key: 'application' as const, label: t('application') },
+                { key: 'team' as const, label: t('team') },
+                { key: 'documents' as const, label: t('documents') },
               ]
-            : [
-                { key: 'products', label: t('products') },
-                { key: 'team', label: t('team') },
-              ]
-        }
+            : [{ key: 'team' as const, label: t('team') }]),
+        ]}
       />
       {children}
     </>

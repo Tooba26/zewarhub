@@ -151,6 +151,26 @@ What works today, updated at the end of each milestone.
 | Attaching photos during CSV import                                                   | **Pending**            | By design photos are added in the editor afterwards (plan section 7)            |
 | Cleanup of abandoned media uploads                                                   | **Pending**            | As for documents (ADR 0005)                                                     |
 
+## Orders, analytics and exports (M8)
+
+| Feature                                                                         | Status      | Evidence                                                                                 |
+| ------------------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------- |
+| Order model: customers, orders, payments, store orders, items, refunds          | Working     | Migration with constraints and a refund trigger; integration tests                       |
+| Stores read only their own sales; nobody in a store can write them              | Working     | Integration tests against row-level security                                             |
+| Revenue, orders, average order, new and returning customers, items, refunds     | Working     | Integration test against hand-calculated figures, including a time-zone boundary         |
+| Best sellers by quantity and by sales; most demanded with weights shown         | Working     | Integration test; browser test                                                           |
+| Store-local days, with comparison to the previous period                        | Working     | Integration test (a 23:30 Karachi sale counts on that day)                               |
+| Daily rollups, rebuilt in SQL, with the dashboard reading only those            | Working     | Integration test: rebuilding again gives the same totals; totals match the raw rows      |
+| Charts by day, week or month, with a table view; date presets and custom ranges | Working     | Browser tests in English and Urdu with accessibility checks                              |
+| Demo data generator (`seed:demo`), repeatable, never mixed with real data       | Working     | Integration tests; refused in production and without priced products                     |
+| "Demo data" banner; empty state when there is no data                           | Working     | Integration and browser tests                                                            |
+| CSV exports (orders, daily totals) streamed in batches, formulas escaped        | Working     | Integration tests read the files back                                                    |
+| PDF summary in English and Urdu (right to left, Noto Naskh)                     | Working     | Unit tests for the text ordering; files inspected by eye; browser test downloads the PDF |
+| Exports expire; download links short-lived and logged                           | Working     | Integration test for refusal after expiry and file deletion                              |
+| Native review of the Urdu report wording                                        | **Pending** | To add to the Urdu review sheet                                                          |
+| Ledger entries and payouts                                                      | **Pending** | Arrive with checkout, after Phase 1                                                      |
+| Rebuilding rollups when real sales or demand arrive                             | **Pending** | Nothing writes real rows yet; checkout and public pages (M10) will rebuild their days    |
+
 ## Later milestones
 
 | Milestone | Feature area                                                        | Status              |
@@ -161,8 +181,8 @@ What works today, updated at the end of each milestone.
 | M4        | Store application and admin review                                  | Approved 2026-11-09 |
 | M5        | Screening, risk scoring, reports, suspensions, appeals              | Approved 2026-11-10 |
 | M6        | Catalog for all three product types                                 | Approved 2026-11-11 |
-| M7        | Media pipeline, AI disclosure, CSV import                           | Awaiting approval   |
-| M8        | Order model, analytics, exports                                     | Pending             |
+| M7        | Media pipeline, AI disclosure, CSV import                           | Approved 2026-11-14 |
+| M8        | Order model, analytics, exports                                     | Awaiting approval   |
 | M9        | AI assistant and content suggestions                                | Pending             |
 | M10       | Public store and product pages, trust score, enquiries, metal rates | Pending             |
 | M11       | Hardening, restore drill, release rehearsal                         | Pending             |
