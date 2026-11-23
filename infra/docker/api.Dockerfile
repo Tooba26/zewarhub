@@ -1,5 +1,5 @@
 # One image for API and worker. The Compose `command` selects which one runs.
-FROM node:26.13.0-bookworm-slim AS base
+FROM node:26.13.1-bookworm-slim AS base
 RUN npm install --global pnpm@12.18.0
 WORKDIR /repo
 
@@ -25,7 +25,7 @@ WORKDIR /repo/apps/api
 USER node
 CMD ["pnpm", "exec", "prisma", "migrate", "deploy"]
 
-FROM node:26.13.0-bookworm-slim AS runtime
+FROM node:26.13.1-bookworm-slim AS runtime
 ENV NODE_ENV=production
 # The worker converts product videos with ffmpeg, always called with argument arrays.
 RUN apt-get update -y && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*

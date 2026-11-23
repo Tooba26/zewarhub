@@ -1,4 +1,4 @@
-FROM node:26.13.0-bookworm-slim AS base
+FROM node:26.13.1-bookworm-slim AS base
 RUN npm install --global pnpm@12.18.0
 WORKDIR /repo
 
@@ -14,7 +14,7 @@ RUN pnpm install --offline --frozen-lockfile --filter "@zewarhub/web..."
 RUN pnpm --filter @zewarhub/contracts build
 RUN pnpm --filter @zewarhub/web build
 
-FROM node:26.13.0-bookworm-slim AS runtime
+FROM node:26.13.1-bookworm-slim AS runtime
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV HOSTNAME=0.0.0.0
