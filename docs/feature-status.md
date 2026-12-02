@@ -235,6 +235,16 @@ What works today, updated at the end of each milestone.
 | Operations runbook and release checklist                                     | Done        | [Operations runbook](operations.md)                                          |
 | Independent penetration test                                                 | **Pending** | Recommended before launch                                                    |
 
+## Light local setup (M12)
+
+| Feature                                                 | Status    | Evidence                                                 |
+| ------------------------------------------------------- | --------- | -------------------------------------------------------- |
+| Whole stack on Windows without Docker (`pnpm local:up`) | Working   | Measured 880 MB for everything; 330 MB for services only |
+| Pinned, checksum-verified downloads, no admin rights    | Working   | `scripts/local/services.mjs`                             |
+| Integration tests on native services, isolated per run  | Working   | Full suite passes locally; CI keeps containers           |
+| Browser tests against the local stack                   | Working   | Admin commands run against the local build               |
+| Compose stack, ClamAV, restore drill, load smoke test   | Unchanged | CI on every pull request                                 |
+
 ## Later milestones
 
 | Milestone | Feature area                                                        | Status              |
@@ -249,4 +259,5 @@ What works today, updated at the end of each milestone.
 | M8        | Order model, analytics, exports                                     | Approved 2026-11-14 |
 | M9        | AI assistant and content suggestions                                | Approved 2026-11-14 |
 | M10       | Public store and product pages, trust score, enquiries, metal rates | Approved 2026-11-17 |
-| M11       | Hardening, restore drill, release rehearsal                         | Awaiting approval   |
+| M11       | Hardening, restore drill, release rehearsal                         | Approved 2026-11-15 |
+| M12       | Local setup without Docker                                          | Awaiting approval   |

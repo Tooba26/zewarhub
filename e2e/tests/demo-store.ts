@@ -1,9 +1,6 @@
-import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
 import { expect, type Page } from '@playwright/test';
+import { runApiScript } from './accounts.js';
 import { ORIGIN, sellerWithStore } from './stores-api.js';
-
-const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
 const CSV = [
   'product_ref,type,title_en,title_ur,sku,price,metal,purity,net_weight_g',
@@ -26,20 +23,6 @@ export async function seededStore(page: Page, label: string) {
     { headers: { origin: ORIGIN } },
   );
   expect(committed.status()).toBe(200);
-  execFileSync(
-    'docker',
-    [
-      'compose',
-      'exec',
-      '-T',
-      'api',
-      'node',
-      'dist/scripts/seed-demo.js',
-      seller.storeId,
-      '--days=120',
-      '--seed=0.3',
-    ],
-    { cwd: REPO_ROOT, stdio: 'pipe' },
-  );
+  runApiScript('seed-demo.js', [seller.storeId, '--days=120', '--seed=0.3']);
   return seller;
 }

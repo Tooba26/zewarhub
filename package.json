@@ -30,7 +30,11 @@
     "db:deploy": "pnpm --filter @zewarhub/api db:deploy",
     "job:ping": "turbo run job:ping",
     "openapi:export": "pnpm --filter @zewarhub/api openapi:export",
-    "stack:up:e2e": "docker compose -f compose.yaml -f compose.e2e.yaml up -d --build --wait --wait-timeout 300 postgres valkey seaweedfs mailpit api worker web"
+    "stack:up:e2e": "docker compose -f compose.yaml -f compose.e2e.yaml up -d --build --wait --wait-timeout 300 postgres valkey seaweedfs mailpit api worker web",
+    "local:setup": "node scripts/local/cli.mjs setup",
+    "local:up": "node scripts/local/cli.mjs up",
+    "local:down": "node scripts/local/cli.mjs down",
+    "local:status": "node scripts/local/cli.mjs status"
   },
   "devDependencies": {
     "@zewarhub/config": "workspace:*",
