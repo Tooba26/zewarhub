@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
-import { resolve } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { expect, type Page } from '@playwright/test';
 import { totp } from './totp.js';
 
@@ -63,11 +64,33 @@ const REPO_ROOT = resolve(import.meta.dirname, '../..');
  * for it, by design. It ends the user's sessions, so they sign in again afterwards.
  */
 export function grantRole(email: string, role: 'REVIEWER' | 'ADMIN') {
-  execFileSync(
-    'docker',
-    ['compose', 'exec', '-T', 'api', 'node', 'dist/scripts/grant-platform-role.js', email, role],
-    { cwd: REPO_ROOT, stdio: 'pipe' },
-  );
+  runApiScript('grant-platform-role.js', [email, role]);
+}
+
+/** True when the stack under test is `pnpm local:up` rather than Compose. */
+function localStack(): boolean {
+  const chosen = process.env['E2E_STACK'];
+  if (chosen === 'local' || chosen === 'compose') return chosen === 'local';
+  const state = join(REPO_ROOT, '.local/run/state.json');
+  if (!existsSync(state)) return false;
+  return (JSON.parse(readFileSync(state, 'utf8')) as { apps?: boolean }).apps === true;
+}
+
+/** Runs one of the API's command-line scripts against the stack under test. */
+export function runApiScript(script: string, args: string[]) {
+  if (localStack()) {
+    // Same build and root `.env` as the running API.
+    execFileSync(process.execPath, [join('dist/scripts', script), ...args], {
+      cwd: join(REPO_ROOT, 'apps/api'),
+      stdio: 'pipe',
+    });
+  } else {
+    execFileSync(
+      'docker',
+      ['compose', 'exec', '-T', 'api', 'node', `dist/scripts/${script}`, ...args],
+      { cwd: REPO_ROOT, stdio: 'pipe' },
+    );
+  }
 }
 
 /** Turns on two-step verification from the security page and returns the authenticator key. */

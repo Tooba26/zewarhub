@@ -26,6 +26,8 @@ export function useTestEnv(overrides: Record<string, string> = {}) {
     S3_BUCKET_PRIVATE: TEST_BUCKETS.private,
     S3_BUCKET_QUARANTINE: TEST_BUCKETS.quarantine,
     S3_BUCKET_PUBLIC: TEST_BUCKETS.public,
+    // A free port, so a worker in the test never clashes with a local stack's worker on 4001.
+    WORKER_HEALTH_PORT: '0',
     ...overrides,
   };
   Object.assign(process.env, values);
