@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
-import { latestMessage, staffMember } from './accounts.js';
+import { latestMessage, signIn, signUpAndVerify, staffMember, uniqueEmail } from './accounts.js';
 import { fillByApi, moveByApi, sellerWithStore, submitByApi } from './stores-api.js';
 
 async function expectAccessible(page: Page) {
@@ -157,6 +157,27 @@ test.describe('products', () => {
     await page.getByLabel('I am not a robot (test check)').check();
     await page.getByRole('button', { name: 'Send question' }).click();
     await expect(page.getByText('Your question has been sent')).toBeVisible();
+
+    // A visitor saves the piece: signed out, they sign in and come straight back to it.
+    const shopperContext = await browser.newContext();
+    const shopper = await shopperContext.newPage();
+    const shopperEmail = uniqueEmail('saver');
+    await signUpAndVerify(shopper, shopperEmail, 'Hina Saleem');
+    await shopper.context().clearCookies();
+    await shopper.goto(`/en/stores/${seller.storeId}/products/${productId}`);
+    await shopper.getByRole('button', { name: 'Save' }).click();
+    await expect(shopper).toHaveURL(/\/en\/sign-in\?next=/);
+    await signIn(shopper, shopperEmail);
+    await expect(shopper).toHaveURL(
+      new RegExp(`/en/stores/${seller.storeId}/products/${productId}$`),
+    );
+    await shopper.getByRole('button', { name: 'Save' }).click();
+    await expect(shopper.getByRole('button', { name: 'Saved' })).toBeDisabled();
+    await shopper.getByRole('link', { name: 'See saved pieces' }).click();
+    await expect(
+      shopper.getByRole('link', { name: new RegExp(`Polki jhumka ${stamp}`) }),
+    ).toBeVisible();
+    await shopperContext.close();
 
     await page.goto(`/ur/stores/${seller.storeId}/products/${productId}`);
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');

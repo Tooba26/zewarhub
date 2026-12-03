@@ -1,7 +1,12 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { getCurrentUser } from '@/lib/session';
-import { ChangePasswordCard, PhoneCard, SessionsCard, TwoFactorCard } from './security-cards';
+import {
+  ChangePasswordCard,
+  PhoneCard,
+  SessionsCard,
+  TwoFactorCard,
+} from '@/components/auth/security-cards';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('seller');

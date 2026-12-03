@@ -9,6 +9,7 @@ import { Link, usePathname } from '@/i18n/navigation';
 const links = [
   { href: '/stores', key: 'navStores' },
   { href: '/how-it-works', key: 'navReview' },
+  { href: '/account', key: 'navAccount' },
 ] as const;
 
 export function PublicNav() {

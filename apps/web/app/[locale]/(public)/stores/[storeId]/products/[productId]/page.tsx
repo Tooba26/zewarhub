@@ -12,6 +12,7 @@ import { formatDate, formatMoney } from '@/lib/format';
 import { serverApi, ServerApiError } from '@/lib/server-api';
 import { EnquiryForm } from './enquiry-form';
 import { Gallery } from './gallery';
+import { SaveButton } from './save-button';
 
 type Props = { params: Promise<{ storeId: string; productId: string }> };
 
@@ -125,6 +126,8 @@ export default async function PublicProductPage({ params }: Props) {
               ) : null}
             </p>
           </div>
+
+          <SaveButton storeId={storeId} productId={productId} />
 
           <ul className="flex flex-col gap-2" aria-label={t('variantsLabel')}>
             {product.variants.map((v, i) => (

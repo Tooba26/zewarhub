@@ -1,6 +1,7 @@
 import type { StoreSummary } from '@zewarhub/contracts';
 import {
   ArrowRight,
+  Heart,
   ClipboardCheck,
   FileText,
   ShieldAlert,
@@ -130,6 +131,17 @@ export default async function SellerHomePage() {
           </LinkButton>
         </Case>
       </div>
+
+      {stores.length === 0 ? (
+        <Case gem="gold" className="flex flex-col items-start gap-3">
+          <GemChip icon={Heart} />
+          <h2 className="t-heading">{t('shoppingTitle')}</h2>
+          <p className="text-muted">{t('shoppingBody')}</p>
+          <LinkButton href="/account" variant="secondary" size="sm">
+            {t('shoppingAction')}
+          </LinkButton>
+        </Case>
+      ) : null}
     </>
   );
 }
