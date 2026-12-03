@@ -8,5 +8,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function SignUpPage() {
-  return <SignUpForm />;
+  return <SignUpForm portal="customer" />;
 }

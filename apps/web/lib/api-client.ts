@@ -84,8 +84,12 @@ export async function apiRequest<T>(
 }
 
 /** Only same-site paths inside the current language, so a link cannot redirect elsewhere. */
-export function safeNextPath(next: string | null | undefined, locale: string): string {
-  const fallback = `/${locale}/seller`;
+export function safeNextPath(
+  next: string | null | undefined,
+  locale: string,
+  home = '/seller',
+): string {
+  const fallback = `/${locale}${home}`;
   if (!next || !next.startsWith(`/${locale}/`) || next.startsWith('//') || next.includes('\\')) {
     return fallback;
   }

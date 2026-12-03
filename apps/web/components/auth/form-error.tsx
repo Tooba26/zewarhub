@@ -15,6 +15,11 @@ const KNOWN = new Set<string>([
   'VALIDATION_FAILED',
   'PASSWORD_COMPROMISED',
   'CONFLICT',
+  'REAUTHENTICATION_REQUIRED',
+  'ACCOUNT_HAS_STORES',
+  'LIMIT_REACHED',
+  'NOT_FOUND',
+  'STOCK_INSUFFICIENT',
 ]);
 
 /**
@@ -35,6 +40,11 @@ export function FormError({ code }: { code: ErrorCode | null }) {
     | 'VALIDATION_FAILED'
     | 'PASSWORD_COMPROMISED'
     | 'CONFLICT'
+    | 'REAUTHENTICATION_REQUIRED'
+    | 'ACCOUNT_HAS_STORES'
+    | 'LIMIT_REACHED'
+    | 'NOT_FOUND'
+    | 'STOCK_INSUFFICIENT'
     | 'GENERIC';
   return (
     <div role="alert">

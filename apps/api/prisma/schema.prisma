@@ -68,6 +68,10 @@ model User {
   statusEvents      StoreStatusEvent[]
   reviewAssignments ReviewAssignment[] @relation("ReviewAssignments")
   reviewNotes       ReviewNote[]       @relation("ReviewNotes")
+  addresses         CustomerAddress[]
+  wishlistItems     WishlistItem[]
+  savedLooks        SavedLook[]
+  cartItems         CartItem[]
 
   @@map("users")
 }
@@ -1613,4 +1617,93 @@ model Enquiry {
 
   @@index([storeId, createdAt])
   @@map("enquiries")
+}
+
+// ---- Customer accounts (M13) ----------------------------------------------------------------------
+
+/// A delivery address. Owned by the customer alone; no store can read it until checkout (M17).
+model CustomerAddress {
+  id            String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  label         String
+  recipientName String   @map("recipient_name")
+  phone         String
+  line1         String
+  line2         String?
+  city          String
+  province      Province
+  postalCode    String?  @map("postal_code")
+  isDefault     Boolean  @default(false) @map("is_default")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("customer_addresses")
+}
+
+/// A product a customer saved for later. Stores never see who saved what.
+model WishlistItem {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  storeId   String   @map("store_id") @db.Uuid
+  productId String   @map("product_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@index([userId, createdAt])
+  @@map("wishlist_items")
+}
+
+/// A named set of pieces worn together. Outfit matching (M15) fills these; customers can also
+/// make their own.
+model SavedLook {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  name      String
+  note      String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user  User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items SavedLookItem[]
+
+  @@index([userId, createdAt])
+  @@map("saved_looks")
+}
+
+model SavedLookItem {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  lookId    String   @map("look_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  storeId   String   @map("store_id") @db.Uuid
+  productId String   @map("product_id") @db.Uuid
+  position  Int
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  look SavedLook @relation(fields: [lookId], references: [id], onDelete: Cascade)
+
+  @@unique([lookId, productId])
+  @@map("saved_look_items")
+}
+
+/// A piece in a customer's cart. Prices are read fresh each time; checkout (M17) fixes them.
+model CartItem {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  storeId   String   @map("store_id") @db.Uuid
+  productId String   @map("product_id") @db.Uuid
+  variantId String   @map("variant_id") @db.Uuid
+  quantity  Int
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, variantId])
+  @@index([userId, createdAt])
+  @@map("cart_items")
 }

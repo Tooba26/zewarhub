@@ -17,6 +17,13 @@ import {
   type LucideIcon,
   BadgeCheck,
   Coins,
+  FileLock2,
+  Heart,
+  MapPin,
+  Shirt,
+  ShoppingBag,
+  Store,
+  UserRound,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useId, useRef, useState, type ReactNode } from 'react';
@@ -41,6 +48,13 @@ const ICONS = {
   disputes: Sparkles,
   rates: Coins,
   certificates: BadgeCheck,
+  account: UserRound,
+  addresses: MapPin,
+  wishlist: Heart,
+  looks: Shirt,
+  privacy: FileLock2,
+  store: Store,
+  cart: ShoppingBag,
 } satisfies Record<string, LucideIcon>;
 
 export type NavIcon = keyof typeof ICONS;

@@ -10,11 +10,14 @@ import { Button } from '@/components/ui/button';
 import { Checkbox, TextField } from '@/components/ui/field';
 import { Link } from '@/i18n/navigation';
 import { apiRequest, safeNextPath } from '@/lib/api-client';
+import { PORTAL_HOME, SIGN_IN_PATH, parsePortal } from '@/lib/portal';
 
 export function TwoFactorForm() {
   const t = useTranslations('auth');
   const locale = useLocale();
-  const next = safeNextPath(useSearchParams().get('next'), locale);
+  const params = useSearchParams();
+  const portal = parsePortal(params.get('portal'));
+  const next = safeNextPath(params.get('next'), locale, PORTAL_HOME[portal]);
   const { pending, error, run } = useApiAction();
   const [useBackup, setUseBackup] = useState(false);
   const [code, setCode] = useState('');
@@ -77,7 +80,7 @@ export function TwoFactorForm() {
           </Button>
         </div>
       </ClientForm>
-      <Link href="/sign-in" className="hl link self-start px-2 py-1">
+      <Link href={SIGN_IN_PATH[portal]} className="hl link self-start px-2 py-1">
         {t('backToSignIn')}
       </Link>
     </>

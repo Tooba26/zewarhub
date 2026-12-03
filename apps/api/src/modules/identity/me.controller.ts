@@ -7,10 +7,13 @@ import {
   CurrentPrincipal,
   type Principal,
 } from '../../platform/auth/access.decorators.js';
+import { AccountService } from '../customers/account.service.js';
 
 @ApiTags('Identity')
 @Controller({ path: 'me', version: '1' })
 export class MeController {
+  constructor(private readonly account: AccountService) {}
+
   @Authenticated()
   @Get()
   @ApiOperation({ summary: 'The signed-in user' })
@@ -18,15 +21,7 @@ export class MeController {
     description: 'The signed-in user',
     schema: z.toJSONSchema(meSchema, { target: 'openapi-3.0' }) as object,
   })
-  get(@CurrentPrincipal() principal: Principal): Me {
-    return {
-      id: principal.userId,
-      email: principal.email,
-      name: principal.name,
-      platformRole: principal.platformRole,
-      twoFactorEnabled: principal.twoFactorEnabled,
-      phoneNumber: principal.phoneNumber,
-      phoneNumberVerified: principal.phoneNumberVerified,
-    };
+  get(@CurrentPrincipal() principal: Principal): Promise<Me> {
+    return this.account.me(principal);
   }
 }

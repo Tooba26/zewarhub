@@ -1,6 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
   ENQUIRIES_PER_HOUR,
+  FEED_PAGE_SIZE,
+  type MarketplaceFeed,
+  type StoreType,
   PUBLIC_PAGE_SIZE,
   type Enquiry,
   type EnquiryInput,
@@ -25,6 +28,7 @@ import { MediaView } from '../media/media-view.js';
 import { CAPTCHA, type CaptchaVerifier } from '../reports/captcha.js';
 import { refreshTrust } from '../trust/trust-score.js';
 import { DemandCounter } from './demand-counter.js';
+import { ProductCards } from './product-cards.js';
 
 const notFound = () => new AppException('NOT_FOUND', 404, 'Not found');
 
@@ -52,6 +56,7 @@ export class StorefrontService {
   constructor(
     private readonly tenantDb: TenantDb,
     private readonly media: MediaView,
+    private readonly cards: ProductCards,
     private readonly demand: DemandCounter,
     private readonly outbox: OutboxService,
     private readonly crypto: FieldCrypto,
@@ -128,6 +133,31 @@ export class StorefrontService {
   private async approved(tx: TenantTx, storeId: string): Promise<void> {
     const store = await tx.store.findUnique({ where: { id: storeId }, select: { status: true } });
     if (store?.status !== 'APPROVED') throw notFound();
+  }
+
+  /**
+   * The buyer home page: the newest pieces from every approved store, a page at a time. A narrow
+   * database function picks the IDs; each card is then read in its own store's scope.
+   */
+  async feed(cursor: string | undefined, type: StoreType | undefined): Promise<MarketplaceFeed> {
+    return this.tenantDb.run({}, async (tx) => {
+      const rows = await tx.$queryRaw<{ product_id: string; store_id: string }[]>`
+        SELECT product_id, store_id
+          FROM app_public_feed(${cursor ?? null}::uuid, ${FEED_PAGE_SIZE + 1}, ${type ?? null}::"StoreType")`;
+      const page = rows.slice(0, FEED_PAGE_SIZE);
+      const found = await this.cards.read(
+        tx,
+        page.map((r) => ({ storeId: r.store_id, productId: r.product_id })),
+      );
+      const items = page.flatMap((r) => {
+        const hit = found.get(r.product_id);
+        return hit ? [{ ...hit.card, storeId: r.store_id, storeName: hit.storeName }] : [];
+      });
+      return {
+        items,
+        nextCursor: rows.length > FEED_PAGE_SIZE ? (page.at(-1)?.product_id ?? null) : null,
+      };
+    });
   }
 
   /** Published products, newest first, a page at a time by keyset on the product ID. */

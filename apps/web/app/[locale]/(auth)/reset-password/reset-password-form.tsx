@@ -12,11 +12,14 @@ import { TextField } from '@/components/ui/field';
 import { useRouter } from '@/i18n/navigation';
 import { apiRequest } from '@/lib/api-client';
 import { MIN_PASSWORD_LENGTH } from '@/lib/auth-rules';
+import { SIGN_IN_PATH, parsePortal, withPortal } from '@/lib/portal';
 
 export function ResetPasswordForm() {
   const t = useTranslations('auth');
   const router = useRouter();
-  const token = useSearchParams().get('token');
+  const params = useSearchParams();
+  const token = params.get('token');
+  const portal = parsePortal(params.get('portal'));
   const { pending, error, run } = useApiAction();
   const [password, setPassword] = useState('');
   const [tooShort, setTooShort] = useState(false);
@@ -25,7 +28,7 @@ export function ResetPasswordForm() {
     return (
       <>
         <Alert tone="danger" title={t('resetLinkInvalid')} />
-        <LinkButton href="/forgot-password" className="self-start">
+        <LinkButton href={withPortal('/forgot-password', portal)} className="self-start">
           {t('sendResetLink')}
         </LinkButton>
       </>
@@ -41,7 +44,7 @@ export function ResetPasswordForm() {
     const result = await run(() =>
       apiRequest('/v1/auth/reset-password', { body: { token, newPassword: password } }),
     );
-    if (result !== undefined) router.replace('/sign-in?reset=1');
+    if (result !== undefined) router.replace(`${SIGN_IN_PATH[portal]}?reset=1`);
   }
 
   return (

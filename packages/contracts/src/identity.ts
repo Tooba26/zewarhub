@@ -12,5 +12,8 @@ export const meSchema = z.object({
   twoFactorEnabled: z.boolean(),
   phoneNumber: z.string().nullable(),
   phoneNumberVerified: z.boolean(),
+  locale: z.enum(['en', 'ur']),
+  /** True when the user belongs to a store, so sign-in lands in the seller area. */
+  hasStores: z.boolean(),
 });
 export type Me = z.infer<typeof meSchema>;

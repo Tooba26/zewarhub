@@ -2,6 +2,7 @@ export * from './analytics.js';
 export * from './ai.js';
 export * from './applications.js';
 export * from './catalog.js';
+export * from './customers.js';
 export * from './errors.js';
 export * from './files.js';
 export * from './identity.js';

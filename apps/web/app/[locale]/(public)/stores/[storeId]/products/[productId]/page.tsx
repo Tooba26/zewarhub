@@ -12,6 +12,7 @@ import { formatDate, formatMoney } from '@/lib/format';
 import { serverApi, ServerApiError } from '@/lib/server-api';
 import { EnquiryForm } from './enquiry-form';
 import { Gallery } from './gallery';
+import { PurchasePanel } from './purchase-panel';
 
 type Props = { params: Promise<{ storeId: string; productId: string }> };
 
@@ -156,6 +157,8 @@ export default async function PublicProductPage({ params }: Props) {
               </li>
             ))}
           </ul>
+
+          <PurchasePanel storeId={storeId} productId={productId} variants={product.variants} />
 
           {description ? <p className="whitespace-pre-wrap">{description}</p> : null}
 
