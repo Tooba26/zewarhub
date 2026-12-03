@@ -260,4 +260,4 @@ What works today, updated at the end of each milestone.
 | M9        | AI assistant and content suggestions                                | Approved 2026-11-14 |
 | M10       | Public store and product pages, trust score, enquiries, metal rates | Approved 2026-11-17 |
 | M11       | Hardening, restore drill, release rehearsal                         | Approved 2026-11-15 |
-| M12       | Local setup without Docker                                          | Awaiting approval   |
+| M12       | Local setup without Docker                                          | Approved 2026-12-02 |
