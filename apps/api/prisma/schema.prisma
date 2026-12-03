@@ -71,6 +71,7 @@ model User {
   addresses         CustomerAddress[]
   wishlistItems     WishlistItem[]
   savedLooks        SavedLook[]
+  cartItems         CartItem[]
 
   @@map("users")
 }
@@ -1687,4 +1688,22 @@ model SavedLookItem {
 
   @@unique([lookId, productId])
   @@map("saved_look_items")
+}
+
+/// A piece in a customer's cart. Prices are read fresh each time; checkout (M17) fixes them.
+model CartItem {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  storeId   String   @map("store_id") @db.Uuid
+  productId String   @map("product_id") @db.Uuid
+  variantId String   @map("variant_id") @db.Uuid
+  quantity  Int
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, variantId])
+  @@index([userId, createdAt])
+  @@map("cart_items")
 }

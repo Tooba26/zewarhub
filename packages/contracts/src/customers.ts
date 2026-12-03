@@ -129,10 +129,58 @@ export interface CustomerDataExport {
     createdAt: string;
     items: { storeId: string; productId: string }[];
   }[];
+  cart: { storeId: string; productId: string; variantId: string; quantity: number }[];
   orders: {
     id: string;
     placedAt: string;
     totalMinor: string;
     currency: string;
   }[];
+}
+
+// ---- Cart -----------------------------------------------------------------------------------------
+
+export const MAX_CART_LINES = 50;
+export const MAX_CART_QUANTITY = 10;
+
+export const cartAddSchema = z.object({
+  storeId: z.uuid(),
+  productId: z.uuid(),
+  variantId: z.uuid(),
+  quantity: z.number().int().min(1).max(MAX_CART_QUANTITY).default(1),
+});
+export type CartAdd = z.input<typeof cartAddSchema>;
+
+export const cartQuantitySchema = z.object({
+  quantity: z.number().int().min(1).max(MAX_CART_QUANTITY),
+});
+
+export interface CartLine {
+  storeId: string;
+  productId: string;
+  variantId: string;
+  quantity: number;
+  /** Null when the piece is no longer on sale. */
+  product: PublicProductCard | null;
+  /** The option's name and size, when it has them. */
+  variantLabel: string | null;
+  /** Today's price for one, in paisa. Checkout (M17) fixes the price. */
+  unitPriceMinor: number;
+  inStock: boolean;
+  /** On sale and in stock, so it counts towards the total. */
+  available: boolean;
+}
+
+export interface CartStoreGroup {
+  storeId: string;
+  storeName: string | null;
+  lines: CartLine[];
+  subtotalMinor: number;
+}
+
+export interface Cart {
+  stores: CartStoreGroup[];
+  itemCount: number;
+  totalMinor: number;
+  currency: string;
 }

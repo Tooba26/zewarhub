@@ -21,6 +21,7 @@ import {
   Heart,
   MapPin,
   Shirt,
+  ShoppingBag,
   Store,
   UserRound,
 } from 'lucide-react';
@@ -53,6 +54,7 @@ const ICONS = {
   looks: Shirt,
   privacy: FileLock2,
   store: Store,
+  cart: ShoppingBag,
 } satisfies Record<string, LucideIcon>;
 
 export type NavIcon = keyof typeof ICONS;

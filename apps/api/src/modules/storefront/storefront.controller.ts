@@ -6,6 +6,8 @@ import {
   type Enquiry,
   type EnquiryInput,
   type EnquiryStatus,
+  type MarketplaceFeed,
+  STORE_TYPES,
   type PublicProduct,
   type PublicProductList,
   type PublicStoreDetail,
@@ -81,6 +83,25 @@ export class StorefrontController {
   ): Promise<{ received: true }> {
     await this.storefront.enquire(storeId, productId, input, request.ip);
     return { received: true };
+  }
+}
+
+@ApiTags('Public')
+@Controller({ path: 'public/feed', version: '1' })
+export class MarketplaceController {
+  constructor(private readonly storefront: StorefrontService) {}
+
+  @Public()
+  @Get()
+  @ApiOperation({ summary: 'The newest pieces from every approved store, 24 at a time' })
+  async feed(
+    @Req() request: AuthenticatedRequest,
+    @Query('cursor', { schema: uuidParam.optional() }) cursor?: string,
+    @Query('type', { schema: z.enum(STORE_TYPES).optional() })
+    type?: (typeof STORE_TYPES)[number],
+  ): Promise<MarketplaceFeed> {
+    await this.storefront.throttle(request.ip);
+    return this.storefront.feed(cursor, type);
   }
 }
 

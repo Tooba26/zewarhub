@@ -11,8 +11,6 @@ import {
   type CustomerDataExport,
   type Me,
   type ProfileUpdate,
-  type PublicImage,
-  type PublicProductCard,
   type SavedLook,
   type SavedLookInput,
   type SavedProduct,
@@ -23,7 +21,7 @@ import type { Principal } from '../../platform/auth/access.decorators.js';
 import { AuditService } from '../../platform/audit/audit.service.js';
 import { AppException } from '../../platform/errors/app.exception.js';
 import { TenantDb, type TenantTx } from '../../platform/tenancy/tenant-db.js';
-import { MediaView } from '../media/media-view.js';
+import { ProductCards, type FoundCard } from '../storefront/product-cards.js';
 
 /** Account deletion needs a sign-in within this many minutes, matching Better Auth's `freshAge`. */
 export const FRESH_SIGN_IN_MINUTES = 10;
@@ -80,7 +78,7 @@ interface Ref {
 export class AccountService {
   constructor(
     private readonly tenantDb: TenantDb,
-    private readonly media: MediaView,
+    private readonly productCards: ProductCards,
     private readonly audit: AuditService,
   ) {}
 
@@ -206,76 +204,8 @@ export class AccountService {
 
   // ---- Products as a visitor sees them ------------------------------------------------------------
 
-  /**
-   * Cards for saved products, read store by store in that store's public scope. Anything not on
-   * sale any more (store not approved, product unpublished) comes back without a card.
-   */
-  private async cards(
-    tx: TenantTx,
-    refs: Ref[],
-  ): Promise<Map<string, { card: PublicProductCard; storeName: string }>> {
-    const byStore = new Map<string, string[]>();
-    for (const ref of refs) {
-      byStore.set(ref.storeId, [...(byStore.get(ref.storeId) ?? []), ref.productId]);
-    }
-    const found = new Map<string, { card: PublicProductCard; storeName: string }>();
-    for (const [storeId, productIds] of byStore) {
-      await this.tenantDb.enterStore(tx, storeId);
-      const store = await tx.store.findUnique({
-        where: { id: storeId },
-        select: { status: true, name: true },
-      });
-      if (store?.status !== 'APPROVED') continue;
-      const products = await tx.product.findMany({
-        where: { storeId, id: { in: productIds }, status: 'PUBLISHED' },
-        select: {
-          id: true,
-          titleEn: true,
-          titleUr: true,
-          productType: true,
-          variants: { select: { priceMinor: true, currency: true } },
-          media: {
-            where: { removedAt: null, status: 'READY', kind: 'IMAGE' },
-            orderBy: { position: 'asc' },
-            take: 1,
-            include: { renditions: true },
-          },
-        },
-      });
-      for (const p of products) {
-        const cover = p.media[0];
-        let image: PublicImage | null = null;
-        if (cover) {
-          const urls = await this.media.urls(cover);
-          const url = urls.medium ?? urls.large ?? urls.thumb;
-          image = url
-            ? {
-                url,
-                width: cover.width,
-                height: cover.height,
-                altEn: cover.altEn,
-                altUr: cover.altUr,
-              }
-            : null;
-        }
-        const prices = p.variants.map((v) => Number(v.priceMinor)).filter((n) => n > 0);
-        found.set(p.id, {
-          storeName: store.name,
-          card: {
-            id: p.id,
-            titleEn: p.titleEn,
-            titleUr: p.titleUr,
-            productType: p.productType,
-            fromPriceMinor: prices.length ? Math.min(...prices) : 0,
-            currency: p.variants[0]?.currency ?? 'PKR',
-            image,
-          },
-        });
-      }
-    }
-    // Back to the customer's own scope for whatever the caller does next.
-    await this.tenantDb.enterStore(tx, '');
-    return found;
+  private cards(tx: TenantTx, refs: Ref[]): Promise<Map<string, FoundCard>> {
+    return this.productCards.read(tx, refs);
   }
 
   /** True when a visitor could see this product right now. */
@@ -286,7 +216,7 @@ export class AccountService {
 
   private saved(
     refs: (Ref & { createdAt: Date })[],
-    cards: Map<string, { card: PublicProductCard; storeName: string }>,
+    cards: Map<string, FoundCard>,
   ): SavedProduct[] {
     return refs.map((r) => {
       const found = cards.get(r.productId);
@@ -421,7 +351,7 @@ export class AccountService {
           },
         },
       });
-      const [addresses, wishlist, looks] = await Promise.all([
+      const [addresses, wishlist, looks, cart] = await Promise.all([
         tx.customerAddress.findMany({
           where: { userId: principal.userId },
           orderBy: { createdAt: 'asc' },
@@ -435,8 +365,12 @@ export class AccountService {
           orderBy: { createdAt: 'asc' },
           include: { items: { orderBy: { position: 'asc' } } },
         }),
+        tx.cartItem.findMany({
+          where: { userId: principal.userId },
+          orderBy: { createdAt: 'asc' },
+        }),
       ]);
-      return { user, addresses, wishlist, looks };
+      return { user, addresses, wishlist, looks, cart };
     });
 
     const orders = await this.tenantDb.platform(
@@ -488,6 +422,12 @@ export class AccountService {
         note: l.note,
         createdAt: l.createdAt.toISOString(),
         items: l.items.map((i) => ({ storeId: i.storeId, productId: i.productId })),
+      })),
+      cart: own.cart.map((c) => ({
+        storeId: c.storeId,
+        productId: c.productId,
+        variantId: c.variantId,
+        quantity: c.quantity,
       })),
       orders: orders.map((o) => ({
         id: o.id,

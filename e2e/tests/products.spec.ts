@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
-import { latestMessage, signIn, signUpAndVerify, staffMember, uniqueEmail } from './accounts.js';
+import { latestMessage, linkFrom, PASSWORD, signIn, staffMember, uniqueEmail } from './accounts.js';
 import { fillByApi, moveByApi, sellerWithStore, submitByApi } from './stores-api.js';
 
 async function expectAccessible(page: Page) {
@@ -158,25 +158,43 @@ test.describe('products', () => {
     await page.getByRole('button', { name: 'Send question' }).click();
     await expect(page.getByText('Your question has been sent')).toBeVisible();
 
-    // A visitor saves the piece: signed out, they sign in and come straight back to it.
+    // A new visitor browses from the shop, presses Buy now, creates an account on the way,
+    // and ends up in their cart with the piece in it.
     const shopperContext = await browser.newContext();
     const shopper = await shopperContext.newPage();
-    const shopperEmail = uniqueEmail('saver');
-    await signUpAndVerify(shopper, shopperEmail, 'Hina Saleem', 'customer');
-    await shopper.context().clearCookies();
-    await shopper.goto(`/en/stores/${seller.storeId}/products/${productId}`);
-    await shopper.getByRole('button', { name: 'Save' }).click();
-    await expect(shopper).toHaveURL(/\/en\/sign-in\?next=/);
-    await signIn(shopper, shopperEmail);
+    const shopperEmail = uniqueEmail('buyer');
+    await shopper.goto('/en');
+    await shopper.getByRole('link', { name: new RegExp(`Polki jhumka ${stamp}`) }).click();
     await expect(shopper).toHaveURL(
       new RegExp(`/en/stores/${seller.storeId}/products/${productId}$`),
     );
-    await shopper.getByRole('button', { name: 'Save' }).click();
-    await expect(shopper.getByRole('button', { name: 'Saved' })).toBeDisabled();
-    await shopper.getByRole('link', { name: 'See saved pieces' }).click();
+    await shopper.getByRole('button', { name: 'Buy now' }).click();
+    await expect(shopper).toHaveURL(/\/en\/sign-in\?next=.*intent%3Dbuy/);
+    await shopper.getByRole('link', { name: 'Create an account' }).click();
+    await expect(shopper).toHaveURL(/\/en\/sign-up\?next=/);
+    await shopper.getByLabel('Full name').fill('Hina Saleem');
+    await shopper.getByLabel('Email address').fill(shopperEmail);
+    await shopper.getByLabel('Password').fill(PASSWORD);
+    await shopper.getByRole('button', { name: 'Create account' }).click();
+    await expect(shopper.getByRole('heading', { name: 'Check your email' })).toBeVisible();
+    await shopper.goto(await linkFrom(shopperEmail, /Confirm your email/));
+    await expect(shopper).toHaveURL(/\/en\/sign-in\?verified=1$/);
+    await signIn(shopper, shopperEmail);
+    await expect(shopper).toHaveURL(/\/en\/account\/cart$/);
     await expect(
       shopper.getByRole('link', { name: new RegExp(`Polki jhumka ${stamp}`) }),
     ).toBeVisible();
+    await expect(shopper.getByText('Checkout opens soon')).toBeVisible();
+    await expectAccessible(shopper);
+
+    // Back on the piece, signed in: Add to cart and Save work straight away.
+    await shopper.goto(`/en/stores/${seller.storeId}/products/${productId}`);
+    await shopper.getByRole('button', { name: 'Add to cart' }).click();
+    await expect(shopper.getByText('Added to your cart.')).toBeVisible();
+    await shopper.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(shopper.getByRole('button', { name: 'Saved' })).toBeDisabled();
+    await shopper.getByRole('link', { name: 'View cart' }).click();
+    await expect(shopper.getByLabel('Quantity')).toHaveValue('2');
     await shopperContext.close();
 
     await page.goto(`/ur/stores/${seller.storeId}/products/${productId}`);

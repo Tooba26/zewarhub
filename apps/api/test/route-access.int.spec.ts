@@ -30,6 +30,8 @@ const EXPECTED_PUBLIC_ROUTES = new Set([
   'StorefrontController.products',
   'StorefrontController.product',
   'StorefrontController.enquire',
+  // The buyer home page: IDs from a narrow function, cards read in each store's public scope.
+  'MarketplaceController.feed',
 ]);
 
 describe('route access declarations', () => {

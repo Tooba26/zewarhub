@@ -157,3 +157,19 @@ export interface Enquiry {
 }
 
 export const enquiryStatusSchema = z.object({ status: z.enum(ENQUIRY_STATUSES) });
+
+// ---- Marketplace feed (buyer home page) -----------------------------------------------------------
+
+/** Pieces per page on the buyer home page. */
+export const FEED_PAGE_SIZE = 24;
+
+export interface FeedItem extends PublicProductCard {
+  storeId: string;
+  storeName: string;
+}
+
+export interface MarketplaceFeed {
+  items: FeedItem[];
+  /** Pass back as `cursor` for the next page; null on the last page. */
+  nextCursor: string | null;
+}

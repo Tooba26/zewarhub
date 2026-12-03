@@ -11,7 +11,9 @@ import { TextField } from '@/components/ui/field';
 import { Link } from '@/i18n/navigation';
 import { apiRequest } from '@/lib/api-client';
 import { MIN_PASSWORD_LENGTH } from '@/lib/auth-rules';
-import { SIGN_IN_PATH, type Portal } from '@/lib/portal';
+import { useSearchParams } from 'next/navigation';
+import { safeNextPath } from '@/lib/api-client';
+import { PORTAL_HOME, RETURN_KEY, SIGN_IN_PATH, type Portal } from '@/lib/portal';
 
 export function SignUpForm({ portal }: { portal: Portal }) {
   const t = useTranslations('auth');
@@ -20,6 +22,7 @@ export function SignUpForm({ portal }: { portal: Portal }) {
   const [fields, setFields] = useState({ name: '', email: '', password: '' });
   const [tooShort, setTooShort] = useState(false);
   const [sent, setSent] = useState(false);
+  const given = useSearchParams().get('next');
 
   async function submit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -33,7 +36,12 @@ export function SignUpForm({ portal }: { portal: Portal }) {
         body: { ...fields, locale, callbackURL: `/${locale}${SIGN_IN_PATH[portal]}` },
       }),
     );
-    if (result !== undefined) setSent(true);
+    if (result === undefined) return;
+    // Kept until they sign in after confirming, so they return to the page they came from.
+    if (given) {
+      window.localStorage.setItem(RETURN_KEY, safeNextPath(given, locale, PORTAL_HOME[portal]));
+    }
+    setSent(true);
   }
 
   if (sent) {

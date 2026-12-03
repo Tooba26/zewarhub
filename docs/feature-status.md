@@ -256,6 +256,11 @@ What works today, updated at the end of each milestone.
 | Download your data (JSON): details, sign-ins, addresses, saved items, orders                             | Working | Integration and browser tests; audited                                                 |
 | Delete your account: typed DELETE, sign-in within 10 minutes; orders kept                                | Working | Integration test (stale sign-in refused, store owners refused); browser                |
 | Separate sign-in: customers at `/sign-in` and `/sign-up`, sellers at `/sell/sign-in` and `/sell/sign-up` | Working | Browser tests: each portal's email, reset and two-step links return to its own sign-in |
+| Buyer home page at `/`: newest pieces from every checked store, filters, loads as you scroll             | Working | Integration test (feed, paging, filter); browser test                                  |
+| Seller page at `/sell`, reached from "Want to be a seller?" links on the buyer pages                     | Working | Browser test, with accessibility checks                                                |
+| Separate menus for buyers (shop, cart, sign in) and sellers (seller sign-in, open a store)               | Working | Browser test                                                                           |
+| Add to cart and Buy now; signed-out buyers sign in or sign up first, then return to finish               | Working | Integration test; browser test (new buyer signs up, lands in cart)                     |
+| Cart grouped by store with today's prices and stock; checkout shown as coming soon (M17)                 | Working | Integration test (stock, wrong option, limits, other customers)                        |
 | Customers can't reach any store's data or staff tools                                                    | Working | Integration test (routes and PostgreSQL row-level security); browser test              |
 | Stores and platform staff can't read customers' lists, even on the staff path                            | Working | Integration test as the application role                                               |
 | Sign-in and security page for customers (2FA, phone, password, sessions)                                 | Working | Same cards as the seller area                                                          |

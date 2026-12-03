@@ -28,6 +28,7 @@ export default async function CustomerLayout({ children }: { children: ReactNode
 
   const items: NavItem[] = [
     { label: t('navOverview'), href: '/account', icon: 'account' },
+    { label: t('navCart'), href: '/account/cart', icon: 'cart' },
     { label: t('navWishlist'), href: '/account/wishlist', icon: 'wishlist' },
     { label: t('navLooks'), href: '/account/looks', icon: 'looks' },
     { label: t('navAddresses'), href: '/account/addresses', icon: 'addresses' },

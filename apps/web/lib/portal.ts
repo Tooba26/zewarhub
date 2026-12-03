@@ -14,6 +14,12 @@ export const SIGN_UP_PATH: Record<Portal, string> = {
   seller: '/sell/sign-up',
 };
 
+/**
+ * Where to return after confirming a new account. Confirming happens through an emailed link, so
+ * the page the visitor started from is kept in this browser until they sign in.
+ */
+export const RETURN_KEY = 'zewar.return-to';
+
 /** Reads `?portal=` on shared pages (two-step, verify, reset). Anything else means customer. */
 export const parsePortal = (value: string | null | undefined): Portal =>
   value === 'seller' ? 'seller' : 'customer';

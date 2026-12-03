@@ -1,6 +1,8 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import type {
+  Cart,
   CustomerAddress,
+  MarketplaceFeed,
   CustomerDataExport,
   Me,
   SavedLook,
@@ -236,6 +238,112 @@ describe('customer accounts', () => {
     });
   });
 
+  describe('buyer home page and cart', () => {
+    const variantOf = async (productId: string) =>
+      (
+        await db.query<{ id: string }>(`SELECT id FROM product_variants WHERE product_id = $1`, [
+          productId,
+        ])
+      ).rows[0]?.id ?? '';
+
+    /** Stock arrives only through the ledger: a movement and the level, together. */
+    async function stock(productId: string, quantity: number) {
+      const variantId = await variantOf(productId);
+      await db.query(
+        `INSERT INTO inventory_levels (variant_id, store_id, updated_at) VALUES ($1, $2, now())
+         ON CONFLICT DO NOTHING`,
+        [variantId, storeId],
+      );
+      await db.query('BEGIN');
+      await db.query(
+        `INSERT INTO inventory_movements (id, variant_id, store_id, delta, reason, on_hand_after, actor_user_id)
+         VALUES (uuidv7(), $1, $2, $3, 'RECEIVED', $3, $4)`,
+        [variantId, storeId, quantity, owner.id],
+      );
+      await db.query(`UPDATE inventory_levels SET on_hand = $2 WHERE variant_id = $1`, [
+        variantId,
+        quantity,
+      ]);
+      await db.query('COMMIT');
+      return variantId;
+    }
+
+    it('shows anyone the newest pieces on sale across stores, a page at a time', async () => {
+      const anon = () => request(app.getHttpServer());
+      const feed = (await anon().get('/v1/public/feed').expect(200)).body as MarketplaceFeed;
+      const ids = feed.items.map((i) => i.id);
+      expect(ids).toEqual(expect.arrayContaining([ringId, bangleId]));
+      expect(ids).not.toContain(draftId);
+      // Newest first.
+      expect(ids.indexOf(bangleId)).toBeLessThan(ids.indexOf(ringId));
+      expect(feed.items.find((i) => i.id === ringId)).toMatchObject({
+        storeId,
+        titleEn: 'Polki ring',
+      });
+
+      const after = (await anon().get(`/v1/public/feed?cursor=${bangleId}`).expect(200))
+        .body as MarketplaceFeed;
+      expect(after.items.map((i) => i.id)).toContain(ringId);
+      expect(after.items.map((i) => i.id)).not.toContain(bangleId);
+
+      const art = (await anon().get('/v1/public/feed?type=HANDMADE_ART').expect(200))
+        .body as MarketplaceFeed;
+      expect(art.items.map((i) => i.id)).not.toContain(ringId);
+      await anon().get('/v1/public/feed?type=GOLD').expect(400);
+    });
+
+    it('needs an account to add to a cart', async () => {
+      const ring = await variantOf(ringId);
+      await request(app.getHttpServer())
+        .post('/v1/me/cart')
+        .set('origin', ORIGIN)
+        .send({ storeId, productId: ringId, variantId: ring })
+        .expect(401);
+    });
+
+    it('adds pieces in stock, raises the quantity, and totals by store', async () => {
+      const ring = await stock(ringId, 3);
+      const bangle = await variantOf(bangleId);
+      await as(customer)
+        .post('/v1/me/cart', { storeId, productId: ringId, variantId: ring })
+        .expect(204);
+      await as(customer)
+        .post('/v1/me/cart', { storeId, productId: ringId, variantId: ring, quantity: 2 })
+        .expect(204);
+      // Sold out, a draft, and an option of a different product are all refused.
+      const sold = await as(customer)
+        .post('/v1/me/cart', { storeId, productId: bangleId, variantId: bangle })
+        .expect(409);
+      expect((sold.body as { code: string }).code).toBe('STOCK_INSUFFICIENT');
+      await as(customer)
+        .post('/v1/me/cart', { storeId, productId: draftId, variantId: await variantOf(draftId) })
+        .expect(404);
+      await as(customer)
+        .post('/v1/me/cart', { storeId, productId: bangleId, variantId: ring })
+        .expect(404);
+
+      let cart = (await as(customer).get('/v1/me/cart').expect(200)).body as Cart;
+      expect(cart.itemCount).toBe(3);
+      expect(cart.totalMinor).toBe(3 * 8500000);
+      expect(cart.stores).toHaveLength(1);
+      expect(cart.stores[0]?.lines[0]).toMatchObject({
+        variantId: ring,
+        quantity: 3,
+        unitPriceMinor: 8500000,
+        inStock: true,
+        available: true,
+        product: { titleEn: 'Polki ring' },
+      });
+
+      await as(customer).put(`/v1/me/cart/${ring}`, { quantity: 11 }).expect(400);
+      await as(customer).put(`/v1/me/cart/${ring}`, { quantity: 1 }).expect(204);
+      await as(other).put(`/v1/me/cart/${ring}`, { quantity: 5 }).expect(404);
+      expect(((await as(other).get('/v1/me/cart').expect(200)).body as Cart).stores).toEqual([]);
+      cart = (await as(customer).get('/v1/me/cart').expect(200)).body as Cart;
+      expect(cart.totalMinor).toBe(8500000);
+    });
+  });
+
   describe('separation from stores', () => {
     it("keeps a customer out of every store's data", async () => {
       for (const path of [
@@ -263,6 +371,7 @@ describe('customer accounts', () => {
             'wishlist_items',
             'saved_looks',
             'saved_look_items',
+            'cart_items',
           ];
           const counts: Record<string, number> = {};
           for (const t of tables) {
@@ -282,6 +391,7 @@ describe('customer accounts', () => {
           wishlist_items: 0,
           saved_looks: 0,
           saved_look_items: 0,
+          cart_items: 0,
         };
         expect(await count({})).toEqual(none);
         expect(await count({ 'app.user_id': owner.id, 'app.store_id': storeId })).toEqual(none);
@@ -289,6 +399,7 @@ describe('customer accounts', () => {
         const own = await count({ 'app.user_id': customer.id });
         expect(own['customer_addresses']).toBeGreaterThan(0);
         expect(own['wishlist_items']).toBeGreaterThan(0);
+        expect(own['cart_items']).toBeGreaterThan(0);
       } finally {
         await appDb.end();
       }

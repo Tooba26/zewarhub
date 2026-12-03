@@ -15,6 +15,31 @@ const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const field = (page: Page, label: string) =>
   page.getByLabel(new RegExp(`^${escape(label)}\\s*\\*?$`));
 
+test.describe('buyer and seller pages', () => {
+  test('buyers browse the shop; sellers are invited to their own page', async ({ page }) => {
+    await page.goto('/en');
+    await expect(page.getByRole('heading', { name: 'Fresh from our stores' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Cart' }).first()).toBeVisible();
+    await expect(page.getByText('Want to create your own shop?').first()).toBeVisible();
+    await expectAccessible(page);
+
+    await page.getByRole('link', { name: 'Want to be a seller?' }).first().click();
+    await expect(page).toHaveURL(/\/en\/sell$/);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      'Grow your jewellery business',
+    );
+    await expect(page.getByRole('heading', { name: 'Verified seller badge' })).toBeVisible();
+    // The seller page has the seller menu: its own sign-in and the way to open a store.
+    await expect(page.getByRole('link', { name: 'Seller sign in' }).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Create seller account' }).first()).toBeVisible();
+    await expectAccessible(page);
+
+    // A cart needs an account.
+    await page.goto('/en/account/cart');
+    await expect(page).toHaveURL(/\/en\/sign-in\?next=%2Fen%2Faccount%2Fcart$/);
+  });
+});
+
 test.describe('customer accounts', () => {
   test('a customer manages their account, downloads their data and deletes it', async ({
     page,
@@ -65,6 +90,8 @@ test.describe('customer accounts', () => {
     await expect(page.getByText('Nothing saved yet')).toBeVisible();
     await page.goto('/en/account/looks');
     await expect(page.getByText('No saved looks yet')).toBeVisible();
+    await page.goto('/en/account/cart');
+    await expect(page.getByText('Your cart is empty')).toBeVisible();
 
     // The customer area is right-to-left in Urdu.
     await page.goto('/ur/account');
