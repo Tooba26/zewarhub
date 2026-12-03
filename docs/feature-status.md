@@ -247,18 +247,19 @@ What works today, updated at the end of each milestone.
 
 ## Customer accounts (M13)
 
-| Feature                                                                         | Status  | Evidence                                                                  |
-| ------------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------- |
-| Customer area at `/account`: name and language, shortcuts, link to open a store | Working | Browser test `customers.spec.ts`, English and Urdu (right-to-left), axe   |
-| Delivery addresses (up to 10, always exactly one default, +92 mobile)           | Working | Integration test `customers.int.spec.ts`; browser test                    |
-| Save a piece from a product page; saved pieces list with off-sale handling      | Working | Integration test; browser test (signed-out visitor signs in and saves it) |
-| Saved looks: name, note, up to 12 saved pieces (outfit matching fills in M15)   | Working | Integration test; empty state in the browser test                         |
-| Download your data (JSON): details, sign-ins, addresses, saved items, orders    | Working | Integration and browser tests; audited                                    |
-| Delete your account: typed DELETE, sign-in within 10 minutes; orders kept       | Working | Integration test (stale sign-in refused, store owners refused); browser   |
-| Customers can't reach any store's data or staff tools                           | Working | Integration test (routes and PostgreSQL row-level security); browser test |
-| Stores and platform staff can't read customers' lists, even on the staff path   | Working | Integration test as the application role                                  |
-| Sign-in and security page for customers (2FA, phone, password, sessions)        | Working | Same cards as the seller area                                             |
-| Urdu text for the customer area                                                 | Draft   | Needs the native Urdu review, like the rest                               |
+| Feature                                                                                                  | Status  | Evidence                                                                               |
+| -------------------------------------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------- |
+| Customer area at `/account`: name and language, shortcuts, link to open a store                          | Working | Browser test `customers.spec.ts`, English and Urdu (right-to-left), axe                |
+| Delivery addresses (up to 10, always exactly one default, +92 mobile)                                    | Working | Integration test `customers.int.spec.ts`; browser test                                 |
+| Save a piece from a product page; saved pieces list with off-sale handling                               | Working | Integration test; browser test (signed-out visitor signs in and saves it)              |
+| Saved looks: name, note, up to 12 saved pieces (outfit matching fills in M15)                            | Working | Integration test; empty state in the browser test                                      |
+| Download your data (JSON): details, sign-ins, addresses, saved items, orders                             | Working | Integration and browser tests; audited                                                 |
+| Delete your account: typed DELETE, sign-in within 10 minutes; orders kept                                | Working | Integration test (stale sign-in refused, store owners refused); browser                |
+| Separate sign-in: customers at `/sign-in` and `/sign-up`, sellers at `/sell/sign-in` and `/sell/sign-up` | Working | Browser tests: each portal's email, reset and two-step links return to its own sign-in |
+| Customers can't reach any store's data or staff tools                                                    | Working | Integration test (routes and PostgreSQL row-level security); browser test              |
+| Stores and platform staff can't read customers' lists, even on the staff path                            | Working | Integration test as the application role                                               |
+| Sign-in and security page for customers (2FA, phone, password, sessions)                                 | Working | Same cards as the seller area                                                          |
+| Urdu text for the customer area                                                                          | Draft   | Needs the native Urdu review, like the rest                                            |
 
 ## Later milestones
 

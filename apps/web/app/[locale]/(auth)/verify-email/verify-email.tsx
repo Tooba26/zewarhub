@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { LinkButton } from '@/components/ui/button';
 import { useRouter } from '@/i18n/navigation';
 import { apiRequest } from '@/lib/api-client';
+import { SIGN_IN_PATH, parsePortal } from '@/lib/portal';
 
 /**
  * Email clients and link scanners may open a link before the person does. The token is used only
@@ -15,7 +16,9 @@ import { apiRequest } from '@/lib/api-client';
 export function VerifyEmail() {
   const t = useTranslations('auth');
   const router = useRouter();
-  const token = useSearchParams().get('token');
+  const params = useSearchParams();
+  const token = params.get('token');
+  const signIn = SIGN_IN_PATH[parsePortal(params.get('portal'))];
   const [failed, setFailed] = useState(!token);
   const started = useRef(false);
 
@@ -24,12 +27,12 @@ export function VerifyEmail() {
     started.current = true;
     apiRequest(`/v1/auth/verify-email?token=${encodeURIComponent(token)}`)
       .then(() => {
-        router.replace('/sign-in?verified=1');
+        router.replace(`${signIn}?verified=1`);
       })
       .catch(() => {
         setFailed(true);
       });
-  }, [token, router]);
+  }, [token, router, signIn]);
 
   if (failed) {
     return (
@@ -37,7 +40,7 @@ export function VerifyEmail() {
         <CircleAlert aria-hidden className="text-danger size-12" />
         <h1 className="t-title">{t('verifyFailedTitle')}</h1>
         <p className="text-muted">{t('verifyFailedBody')}</p>
-        <LinkButton href="/sign-in">{t('signInAction')}</LinkButton>
+        <LinkButton href={signIn}>{t('signInAction')}</LinkButton>
       </div>
     );
   }

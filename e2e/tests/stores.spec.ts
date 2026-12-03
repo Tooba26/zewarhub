@@ -48,7 +48,7 @@ test.describe('stores and teams', () => {
     const invitation = await linkFrom(analystEmail, /Join the Noor Jewellers team/);
     await analyst.goto(invitation);
     // Signed out: sent to sign in, then straight back to the invitation with its token.
-    await expect(analyst).toHaveURL(/\/en\/sign-in\?next=/);
+    await expect(analyst).toHaveURL(/\/en\/sell\/sign-in\?next=/);
     await signIn(analyst, analystEmail);
     await expect(analyst).toHaveURL(/\/en\/invitation\?token=/);
     // Wait for the page's script, so the button is live before it is pressed.
@@ -140,7 +140,7 @@ test.describe('account checks', () => {
   });
 
   test('refuses a password known from data breaches', async ({ page }) => {
-    await page.goto('/en/sign-up');
+    await page.goto('/en/sell/sign-up');
     await page.getByLabel('Full name').fill('Weak Password');
     await page.getByLabel('Email address').fill(uniqueEmail('weak'));
     await page.getByLabel('Password').fill('Password1234');

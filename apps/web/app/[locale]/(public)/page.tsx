@@ -32,7 +32,7 @@ export default function HomePage() {
               {t('lead')}
             </p>
             <div className="rise flex flex-wrap gap-3" style={delay(240)}>
-              <LinkButton href="/sign-up">
+              <LinkButton href="/sell/sign-up">
                 {t('ctaApply')}
                 <ArrowRight aria-hidden className="mirror-rtl size-4" />
               </LinkButton>

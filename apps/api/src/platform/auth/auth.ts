@@ -66,9 +66,26 @@ const NEW_PASSWORD_FIELD = new Map([
 ]);
 
 /** Links in emails open web pages, which then call the API. The token is passed along. */
-function webLink(env: Env, page: string, token: string): string {
+/**
+ * Customers and sellers sign in on separate pages. The web app names the page to come back to as
+ * Better Auth's `callbackURL` (sign-up) or `redirectTo` (password reset), which Better Auth passes
+ * on inside `url`. Only the portal is taken from it, never a whole address, so an emailed link can
+ * point nowhere but our own pages.
+ */
+export function portalOf(url: string | undefined): 'seller' | 'customer' {
+  if (!url) return 'customer';
+  try {
+    const callback = new URL(url, 'http://callback.invalid').searchParams.get('callbackURL') ?? '';
+    return /\/sell\/|[?&]portal=seller(?:&|$)/.test(callback) ? 'seller' : 'customer';
+  } catch {
+    return 'customer';
+  }
+}
+
+function webLink(env: Env, page: string, token: string, portal: 'seller' | 'customer'): string {
   const url = new URL(page, env.WEB_ORIGIN);
   url.searchParams.set('token', token);
+  if (portal === 'seller') url.searchParams.set('portal', 'seller');
   return url.toString();
 }
 
@@ -103,13 +120,13 @@ export function createAuth({
         hash: (password) => hash(password, ARGON2),
         verify: ({ hash: stored, password }) => verify(stored, password),
       },
-      sendResetPassword: async ({ user, token }) => {
+      sendResetPassword: async ({ user, token, url }) => {
         const locale = localeOf(user);
         await outbox.enqueue(prisma, 'auth.reset-password', {
           to: user.email,
           name: user.name,
           locale,
-          url: webLink(env, `/${locale}/reset-password`, token),
+          url: webLink(env, `/${locale}/reset-password`, token, portalOf(url)),
         });
       },
     },
@@ -118,13 +135,13 @@ export function createAuth({
       sendOnSignUp: true,
       autoSignInAfterVerification: false,
       expiresIn: 24 * 60 * 60,
-      sendVerificationEmail: async ({ user, token }) => {
+      sendVerificationEmail: async ({ user, token, url }) => {
         const locale = localeOf(user);
         await outbox.enqueue(prisma, 'auth.verify-email', {
           to: user.email,
           name: user.name,
           locale,
-          url: webLink(env, `/${locale}/verify-email`, token),
+          url: webLink(env, `/${locale}/verify-email`, token, portalOf(url)),
         });
       },
     },

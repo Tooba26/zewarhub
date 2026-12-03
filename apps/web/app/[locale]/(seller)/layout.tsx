@@ -22,14 +22,13 @@ export default async function SellerLayout({ children }: { children: ReactNode }
   ]);
   if (!user) {
     const here = requestHeaders.get('x-zewar-path') ?? `/${locale}/seller`;
-    redirect({ href: `/sign-in?next=${encodeURIComponent(here)}`, locale });
+    redirect({ href: `/sell/sign-in?next=${encodeURIComponent(here)}`, locale });
     return null;
   }
 
   const items: NavItem[] = [
     { label: t('navOverview'), href: '/seller', icon: 'overview' },
     { label: t('navSecurity'), href: '/seller/security', icon: 'security' },
-    { label: t('navAccount'), href: '/account', icon: 'account' },
     // Staff reach the review tools from here too. The API checks the role on every request.
     ...(user.platformRole === 'NONE'
       ? []

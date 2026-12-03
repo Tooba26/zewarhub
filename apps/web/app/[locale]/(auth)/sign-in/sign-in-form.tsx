@@ -11,13 +11,16 @@ import { Alert } from '@/components/ui/feedback';
 import { TextField } from '@/components/ui/field';
 import { Link, useRouter } from '@/i18n/navigation';
 import { apiRequest, safeNextPath } from '@/lib/api-client';
+import { PORTAL_HOME, SIGN_IN_PATH, SIGN_UP_PATH, withPortal, type Portal } from '@/lib/portal';
 
-export function SignInForm() {
+/** One form for both portals; `portal` picks the wording, links and where sign-in lands. */
+export function SignInForm({ portal }: { portal: Portal }) {
   const t = useTranslations('auth');
   const locale = useLocale();
   const router = useRouter();
   const params = useSearchParams();
-  const next = safeNextPath(params.get('next'), locale);
+  const next = safeNextPath(params.get('next'), locale, PORTAL_HOME[portal]);
+  const seller = portal === 'seller';
   const { pending, error, run } = useApiAction();
   const resend = useApiAction();
   const [email, setEmail] = useState('');
@@ -33,7 +36,7 @@ export function SignInForm() {
     );
     if (!result) return;
     if (result.twoFactorRedirect) {
-      router.push(`/two-factor?next=${encodeURIComponent(next)}`);
+      router.push(withPortal(`/two-factor?next=${encodeURIComponent(next)}`, portal));
       return;
     }
     // A full load, so every server-rendered part of the page sees the new session.
@@ -43,7 +46,7 @@ export function SignInForm() {
   async function resendVerification() {
     const done = await resend.run(() =>
       apiRequest('/v1/auth/send-verification-email', {
-        body: { email, callbackURL: `/${locale}/sign-in` },
+        body: { email, callbackURL: `/${locale}${SIGN_IN_PATH[portal]}` },
       }),
     );
     if (done !== undefined) setResent(true);
@@ -52,8 +55,8 @@ export function SignInForm() {
   return (
     <>
       <div>
-        <h1 className="t-title">{t('signInTitle')}</h1>
-        <p className="text-muted mt-1">{t('signInLead')}</p>
+        <h1 className="t-title">{seller ? t('sellerSignInTitle') : t('signInTitle')}</h1>
+        <p className="text-muted mt-1">{seller ? t('sellerSignInLead') : t('signInLead')}</p>
       </div>
       {params.get('verified') === '1' ? <Alert tone="success" title={t('verifiedNotice')} /> : null}
       {params.get('reset') === '1' ? <Alert tone="success" title={t('resetDoneNotice')} /> : null}
@@ -99,7 +102,7 @@ export function SignInForm() {
           }}
         />
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link href="/forgot-password" className="hl link px-2 py-1">
+          <Link href={withPortal('/forgot-password', portal)} className="hl link px-2 py-1">
             {t('forgotLink')}
           </Link>
           <Button type="submit" loading={pending}>
@@ -109,8 +112,14 @@ export function SignInForm() {
       </ClientForm>
       <p className="text-muted">
         {t('noAccount')}{' '}
-        <Link href="/sign-up" className="hl link px-1">
+        <Link href={SIGN_UP_PATH[portal]} className="hl link px-1">
           {t('signUpLink')}
+        </Link>
+      </p>
+      <p className="text-muted">
+        {seller ? t('customerLinkLead') : t('sellerLinkLead')}{' '}
+        <Link href={SIGN_IN_PATH[seller ? 'customer' : 'seller']} className="hl link px-1">
+          {seller ? t('customerSignInLink') : t('sellerSignInLink')}
         </Link>
       </p>
     </>

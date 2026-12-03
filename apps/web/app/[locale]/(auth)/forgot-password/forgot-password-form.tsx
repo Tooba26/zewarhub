@@ -9,11 +9,14 @@ import { useApiAction } from '@/components/auth/use-api-action';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/field';
 import { Link } from '@/i18n/navigation';
+import { useSearchParams } from 'next/navigation';
 import { apiRequest } from '@/lib/api-client';
+import { SIGN_IN_PATH, parsePortal, withPortal } from '@/lib/portal';
 
 export function ForgotPasswordForm() {
   const t = useTranslations('auth');
   const locale = useLocale();
+  const portal = parsePortal(useSearchParams().get('portal'));
   const { pending, error, run } = useApiAction();
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
@@ -22,7 +25,11 @@ export function ForgotPasswordForm() {
     event.preventDefault();
     const result = await run(() =>
       apiRequest('/v1/auth/request-password-reset', {
-        body: { email, redirectTo: `${window.location.origin}/${locale}/reset-password` },
+        body: {
+          email,
+          // The API reads the portal from here, so the emailed link returns to the right sign-in.
+          redirectTo: `${window.location.origin}/${locale}${withPortal('/reset-password', portal)}`,
+        },
       }),
     );
     if (result !== undefined) setSent(true);
@@ -63,7 +70,7 @@ export function ForgotPasswordForm() {
           {t('sendResetLink')}
         </Button>
       </ClientForm>
-      <Link href="/sign-in" className="hl link self-start px-2 py-1">
+      <Link href={SIGN_IN_PATH[portal]} className="hl link self-start px-2 py-1">
         {t('backToSignIn')}
       </Link>
     </>

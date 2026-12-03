@@ -26,7 +26,7 @@ export default async function StaffLayout({ children }: { children: ReactNode })
   ]);
   if (!user) {
     const here = requestHeaders.get('x-zewar-path') ?? `/${locale}/admin/review`;
-    redirect({ href: `/sign-in?next=${encodeURIComponent(here)}`, locale });
+    redirect({ href: `/sell/sign-in?next=${encodeURIComponent(here)}`, locale });
     return null;
   }
   if (user.platformRole === 'NONE') notFound();

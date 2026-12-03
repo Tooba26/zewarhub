@@ -11,8 +11,9 @@ import { TextField } from '@/components/ui/field';
 import { Link } from '@/i18n/navigation';
 import { apiRequest } from '@/lib/api-client';
 import { MIN_PASSWORD_LENGTH } from '@/lib/auth-rules';
+import { SIGN_IN_PATH, type Portal } from '@/lib/portal';
 
-export function SignUpForm() {
+export function SignUpForm({ portal }: { portal: Portal }) {
   const t = useTranslations('auth');
   const locale = useLocale();
   const { pending, error, run } = useApiAction();
@@ -27,7 +28,10 @@ export function SignUpForm() {
       return;
     }
     const result = await run(() =>
-      apiRequest('/v1/auth/sign-up/email', { body: { ...fields, locale } }),
+      // The callback tells the API which sign-in page the confirmation link returns to.
+      apiRequest('/v1/auth/sign-up/email', {
+        body: { ...fields, locale, callbackURL: `/${locale}${SIGN_IN_PATH[portal]}` },
+      }),
     );
     if (result !== undefined) setSent(true);
   }
@@ -50,8 +54,12 @@ export function SignUpForm() {
   return (
     <>
       <div>
-        <h1 className="t-title">{t('signUpTitle')}</h1>
-        <p className="text-muted mt-1">{t('signUpLead')}</p>
+        <h1 className="t-title">
+          {portal === 'seller' ? t('sellerSignUpTitle') : t('signUpTitle')}
+        </h1>
+        <p className="text-muted mt-1">
+          {portal === 'seller' ? t('sellerSignUpLead') : t('signUpLead')}
+        </p>
       </div>
       <FormError code={error} />
       <ClientForm onSubmit={submit} noValidate className="flex flex-col gap-5">
@@ -91,7 +99,7 @@ export function SignUpForm() {
       </ClientForm>
       <p className="text-muted">
         {t('haveAccount')}{' '}
-        <Link href="/sign-in" className="hl link px-1">
+        <Link href={SIGN_IN_PATH[portal]} className="hl link px-1">
           {t('signInLink')}
         </Link>
       </p>

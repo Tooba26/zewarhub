@@ -30,7 +30,7 @@
     "footerRights": "ZewarHub. Built for Pakistan.",
     "navApply": "Create seller account",
     "navSignIn": "Sign in",
-    "navAccount": "My account"
+    "navSellerSignIn": "Seller sign in"
   },
   "home": {
     "eyebrow": "Opening soon in Pakistan",
@@ -323,13 +323,13 @@
     "doneAction": "See the seller dashboard"
   },
   "auth": {
-    "asideTitle": "Sell with ZewarHub",
-    "asideBody": "One account for your store. Your store application comes next.",
+    "asideTitle": "Jewellery from checked stores",
+    "asideBody": "Save pieces you love, keep your addresses and looks, and buy from stores reviewed by people.",
     "signInTitle": "Sign in",
-    "signInLead": "Welcome back.",
+    "signInLead": "Welcome back. Sign in to your ZewarHub account.",
     "signInAction": "Sign in",
-    "signUpTitle": "Create your seller account",
-    "signUpLead": "Start with your account. You will apply for your store after confirming your email.",
+    "signUpTitle": "Create your account",
+    "signUpLead": "Save pieces, keep your delivery addresses, and check out faster later.",
     "signUpAction": "Create account",
     "name": "Full name",
     "email": "Email address",
@@ -385,7 +385,17 @@
       "ACCOUNT_HAS_STORES": "Accounts that belong to a store can't be deleted here.",
       "LIMIT_REACHED": "You've reached the limit. Remove one first.",
       "NOT_FOUND": "That piece is no longer available."
-    }
+    },
+    "sellerAsideTitle": "Sell with ZewarHub",
+    "sellerAsideBody": "One account for your store. Your store application comes next.",
+    "sellerSignUpTitle": "Create your seller account",
+    "sellerSignUpLead": "Start with your account. You will apply for your store after confirming your email.",
+    "sellerSignInTitle": "Seller sign in",
+    "sellerSignInLead": "Sign in to manage your store.",
+    "sellerLinkLead": "Selling jewellery or crafts?",
+    "sellerSignInLink": "Seller sign in",
+    "customerLinkLead": "Shopping for jewellery?",
+    "customerSignInLink": "Customer sign in"
   },
   "seller": {
     "nav": "Seller menu",
@@ -550,11 +560,7 @@
     "analytics": "Analytics",
     "assistant": "Assistant",
     "profile": "Profile",
-    "enquiries": "Enquiries",
-    "shoppingTitle": "Here to shop?",
-    "shoppingBody": "Your addresses, saved pieces and looks are in your account.",
-    "shoppingAction": "Go to my account",
-    "navAccount": "My account"
+    "enquiries": "Enquiries"
   },
   "application": {
     "title": "Store application",

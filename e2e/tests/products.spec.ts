@@ -162,7 +162,7 @@ test.describe('products', () => {
     const shopperContext = await browser.newContext();
     const shopper = await shopperContext.newPage();
     const shopperEmail = uniqueEmail('saver');
-    await signUpAndVerify(shopper, shopperEmail, 'Hina Saleem');
+    await signUpAndVerify(shopper, shopperEmail, 'Hina Saleem', 'customer');
     await shopper.context().clearCookies();
     await shopper.goto(`/en/stores/${seller.storeId}/products/${productId}`);
     await shopper.getByRole('button', { name: 'Save' }).click();

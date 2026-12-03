@@ -20,12 +20,10 @@ test.describe('customer accounts', () => {
     page,
   }) => {
     const email = uniqueEmail('shopper');
-    await signUpAndVerify(page, email, 'Sana Malik');
+    await signUpAndVerify(page, email, 'Sana Malik', 'customer');
     await signIn(page, email);
 
-    // A new account without a store is pointed at the customer area.
-    await expect(page).toHaveURL(/\/en\/seller$/);
-    await page.getByRole('link', { name: 'Go to my account' }).click();
+    // The customer sign-in lands in the customer area.
     await expect(page).toHaveURL(/\/en\/account$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Hello, Sana Malik' })).toBeVisible();
     await expectAccessible(page);

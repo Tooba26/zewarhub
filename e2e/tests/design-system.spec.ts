@@ -7,6 +7,8 @@ const PAGES = [
   '/how-it-works',
   '/sign-in',
   '/sign-up',
+  '/sell/sign-in',
+  '/sell/sign-up',
   '/forgot-password',
   '/design',
   '/design/components',

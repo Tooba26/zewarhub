@@ -287,8 +287,8 @@ describe('customer accounts', () => {
         expect(await count({ 'app.user_id': owner.id, 'app.store_id': storeId })).toEqual(none);
         expect(await count({ 'app.platform_access': 'on' })).toEqual(none);
         const own = await count({ 'app.user_id': customer.id });
-        expect(own.customer_addresses).toBeGreaterThan(0);
-        expect(own.wishlist_items).toBeGreaterThan(0);
+        expect(own['customer_addresses']).toBeGreaterThan(0);
+        expect(own['wishlist_items']).toBeGreaterThan(0);
       } finally {
         await appDb.end();
       }

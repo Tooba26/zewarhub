@@ -9,7 +9,6 @@ import { Link, usePathname } from '@/i18n/navigation';
 const links = [
   { href: '/stores', key: 'navStores' },
   { href: '/how-it-works', key: 'navReview' },
-  { href: '/account', key: 'navAccount' },
 ] as const;
 
 export function PublicNav() {
@@ -35,7 +34,13 @@ export function PublicNav() {
         <Link href="/sign-in" className="hl control-text inline-flex min-h-11 items-center px-3">
           {t('navSignIn')}
         </Link>
-        <LinkButton href="/sign-up" size="sm" className="ms-2">
+        <Link
+          href="/sell/sign-in"
+          className="hl control-text inline-flex min-h-11 items-center px-3"
+        >
+          {t('navSellerSignIn')}
+        </Link>
+        <LinkButton href="/sell/sign-up" size="sm" className="ms-2">
           {t('navApply')}
         </LinkButton>
       </nav>
@@ -74,7 +79,10 @@ export function PublicNav() {
           <Link href="/sign-in" onClick={close} className="hl flex min-h-11 items-center px-3">
             {t('navSignIn')}
           </Link>
-          <LinkButton href="/sign-up" onClick={close} className="mt-3">
+          <Link href="/sell/sign-in" onClick={close} className="hl flex min-h-11 items-center px-3">
+            {t('navSellerSignIn')}
+          </Link>
+          <LinkButton href="/sell/sign-up" onClick={close} className="mt-3">
             {t('navApply')}
           </LinkButton>
         </nav>

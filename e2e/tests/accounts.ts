@@ -40,15 +40,22 @@ export async function linkFrom(address: string, subject: RegExp): Promise<string
   return link;
 }
 
-export async function signUpAndVerify(page: Page, email: string, name = 'Ayesha Khan') {
-  await page.goto('/en/sign-up');
+/** Sellers sign up on the seller pages; pass `customer` for the customer pages. */
+export async function signUpAndVerify(
+  page: Page,
+  email: string,
+  name = 'Ayesha Khan',
+  portal: 'seller' | 'customer' = 'seller',
+) {
+  const base = portal === 'seller' ? '/en/sell' : '/en';
+  await page.goto(`${base}/sign-up`);
   await page.getByLabel('Full name').fill(name);
   await page.getByLabel('Email address').fill(email);
   await page.getByLabel('Password').fill(PASSWORD);
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
   await page.goto(await linkFrom(email, /Confirm your email/));
-  await expect(page).toHaveURL(/\/en\/sign-in\?verified=1$/);
+  await expect(page).toHaveURL(new RegExp(`${base}/sign-in\\?verified=1$`));
 }
 
 export async function signIn(page: Page, email: string) {
@@ -114,7 +121,7 @@ export async function staffMember(page: Page, label: string, role: 'REVIEWER' | 
   await expect(page).toHaveURL(/\/en\/seller$/);
   const key = await turnOnTwoFactor(page);
   grantRole(email, role);
-  await page.goto('/en/sign-in');
+  await page.goto('/en/sell/sign-in');
   await signIn(page, email);
   await expect(page).toHaveURL(/\/en\/two-factor/);
   await page.getByLabel('Authenticator code').fill(totp(key));

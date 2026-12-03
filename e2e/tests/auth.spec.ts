@@ -34,8 +34,8 @@ async function linkFromEmail(address: string, subject: RegExp): Promise<string> 
   throw new Error(`No "${String(subject)}" email reached ${address}`);
 }
 
-async function signUp(page: Page, email: string, locale = 'en') {
-  await page.goto(`/${locale}/sign-up`);
+async function signUp(page: Page, email: string, locale = 'en', portal = '/sell') {
+  await page.goto(`/${locale}${portal}/sign-up`);
   const labels =
     locale === 'ur'
       ? { name: 'پورا نام', email: 'ای میل پتا', password: 'پاس ورڈ', submit: 'اکاؤنٹ بنائیں' }
@@ -51,8 +51,8 @@ async function signUp(page: Page, email: string, locale = 'en') {
   await page.getByRole('button', { name: labels.submit }).click();
 }
 
-async function signIn(page: Page, email: string, password = PASSWORD) {
-  await page.goto('/en/sign-in');
+async function signIn(page: Page, email: string, password = PASSWORD, portal = '/sell') {
+  await page.goto(`/en${portal}/sign-in`);
   await page.getByLabel('Email address').fill(email);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
@@ -63,7 +63,7 @@ async function verifiedAccount(page: Page, label: string): Promise<string> {
   await signUp(page, email);
   await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
   await page.goto(await linkFromEmail(email, /Confirm your email/));
-  await expect(page).toHaveURL(/\/en\/sign-in\?verified=1$/);
+  await expect(page).toHaveURL(/\/en\/sell\/sign-in\?verified=1$/);
   return email;
 }
 
@@ -97,7 +97,7 @@ test.describe('seller accounts', () => {
       'That email and password do not match.',
     );
     await page.goto('/en/seller');
-    await expect(page).toHaveURL(/\/en\/sign-in\?next=%2Fen%2Fseller$/);
+    await expect(page).toHaveURL(/\/en\/sell\/sign-in\?next=%2Fen%2Fseller$/);
   });
 
   test('signed-out visitors are sent to sign in, then back where they were going', async ({
@@ -105,7 +105,7 @@ test.describe('seller accounts', () => {
   }) => {
     const email = await verifiedAccount(page, 'next');
     await page.goto('/en/seller/security');
-    await expect(page).toHaveURL(/\/en\/sign-in\?next=%2Fen%2Fseller%2Fsecurity$/);
+    await expect(page).toHaveURL(/\/en\/sell\/sign-in\?next=%2Fen%2Fseller%2Fsecurity$/);
     await page.getByLabel('Email address').fill(email);
     await page.getByLabel('Password').fill(PASSWORD);
     await page.getByRole('button', { name: 'Sign in' }).click();
@@ -114,7 +114,7 @@ test.describe('seller accounts', () => {
 
   test('a sign-in link cannot send people to another site', async ({ page }) => {
     const email = await verifiedAccount(page, 'redirect');
-    await page.goto('/en/sign-in?next=https%3A%2F%2Fevil.example%2F');
+    await page.goto('/en/sell/sign-in?next=https%3A%2F%2Fevil.example%2F');
     await page.getByLabel('Email address').fill(email);
     await page.getByLabel('Password').fill(PASSWORD);
     await page.getByRole('button', { name: 'Sign in' }).click();
@@ -149,7 +149,7 @@ test.describe('seller accounts', () => {
     await signIn(page, email);
     await expect(page).toHaveURL(/\/en\/two-factor/);
     await page.goto('/en/seller');
-    await expect(page).toHaveURL(/\/en\/sign-in/);
+    await expect(page).toHaveURL(/\/en\/sell\/sign-in/);
 
     await signIn(page, email);
     await page.getByLabel('Authenticator code').fill('000000');
@@ -165,7 +165,9 @@ test.describe('seller accounts', () => {
 
   test('forgotten password: reset by email, then sign in with the new one', async ({ page }) => {
     const email = await verifiedAccount(page, 'reset');
-    await page.goto('/en/forgot-password');
+    await page.goto('/en/sell/sign-in');
+    await page.getByRole('link', { name: 'Forgot your password?' }).click();
+    await expect(page).toHaveURL(/\/en\/forgot-password\?portal=seller$/);
     await page.getByLabel('Email address').fill(email);
     await page.getByRole('button', { name: 'Send reset link' }).click();
     await expect(page.getByText('If an account uses that address')).toBeVisible();
@@ -173,7 +175,7 @@ test.describe('seller accounts', () => {
     await page.goto(await linkFromEmail(email, /Reset your password/));
     await page.getByLabel('New password').fill(NEW_PASSWORD);
     await page.getByRole('button', { name: 'Save new password' }).click();
-    await expect(page).toHaveURL(/\/en\/sign-in\?reset=1$/);
+    await expect(page).toHaveURL(/\/en\/sell\/sign-in\?reset=1$/);
 
     await signIn(page, email, PASSWORD);
     await expect(page.getByRole('main').getByRole('alert')).toContainText('do not match');
@@ -194,8 +196,9 @@ test.describe('seller accounts', () => {
     await expect(page.getByRole('heading', { name: 'اپنی ای میل دیکھیں' })).toBeVisible();
     const link = await linkFromEmail(email, /اپنا ای میل پتا تصدیق کریں/);
     expect(link).toContain('/ur/verify-email');
+    expect(link).toContain('portal=seller');
     await page.goto(link);
-    await expect(page).toHaveURL(/\/ur\/sign-in\?verified=1$/);
+    await expect(page).toHaveURL(/\/ur\/sell\/sign-in\?verified=1$/);
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   });
 
@@ -210,6 +213,48 @@ test.describe('seller accounts', () => {
         .analyze();
       expect(violations.map((v) => `${path}: ${v.id}`)).toEqual([]);
     }
+  });
+});
+
+test.describe('customer accounts', () => {
+  test('customers sign up, confirm and sign in on their own pages, apart from sellers', async ({
+    page,
+  }) => {
+    const email = uniqueEmail('customer');
+    await signUp(page, email, 'en', '');
+    await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
+    const link = await linkFromEmail(email, /Confirm your email/);
+    expect(link).not.toContain('portal=seller');
+    await page.goto(link);
+    await expect(page).toHaveURL(/\/en\/sign-in\?verified=1$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sign in');
+    await expect(page.getByRole('link', { name: 'Seller sign in' }).first()).toBeVisible();
+
+    await signIn(page, email, PASSWORD, '');
+    await expect(page).toHaveURL(/\/en\/account$/);
+
+    // A forgotten password brings a customer back to the customer sign-in.
+    await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+    await page.goto('/en/sign-in');
+    await page.getByRole('link', { name: 'Forgot your password?' }).click();
+    await expect(page).toHaveURL(/\/en\/forgot-password$/);
+    await page.getByLabel('Email address').fill(email);
+    await page.getByRole('button', { name: 'Send reset link' }).click();
+    await page.goto(await linkFromEmail(email, /Reset your password/));
+    await page.getByLabel('New password').fill(NEW_PASSWORD);
+    await page.getByRole('button', { name: 'Save new password' }).click();
+    await expect(page).toHaveURL(/\/en\/sign-in\?reset=1$/);
+  });
+
+  test('the seller sign-in is its own page, linked from the customer one', async ({ page }) => {
+    await page.goto('/en/sell/sign-in');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Seller sign in');
+    await page.getByRole('main').getByRole('link', { name: 'Customer sign in' }).click();
+    await expect(page).toHaveURL(/\/en\/sign-in$/);
+    await page.goto('/en/account');
+    await expect(page).toHaveURL(/\/en\/sign-in\?next=%2Fen%2Faccount$/);
+    await page.goto('/en/seller');
+    await expect(page).toHaveURL(/\/en\/sell\/sign-in\?next=%2Fen%2Fseller$/);
   });
 });
 
