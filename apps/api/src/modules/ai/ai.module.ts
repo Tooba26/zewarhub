@@ -9,6 +9,7 @@ import { AssistantRunner } from './assistant-runner.js';
 import { MockProvider } from './mock-provider.js';
 import { AI_PROVIDER, type AiProvider } from './provider.js';
 import { SuggestionRunner } from './suggestion-runner.js';
+import { StyleProfileRunner } from '../style/style-profile.runner.js';
 
 /**
  * The configured provider. With `none` there is no provider: requests are refused before they are
@@ -30,9 +31,9 @@ const provider = {
 })
 export class AiModule {}
 
-/** Answers and drafts, in the worker only. */
+/** Answers, drafts and style profiles, in the worker only. */
 @Module({
-  providers: [provider, AssistantRunner, SuggestionRunner, AiProcessor],
-  exports: [AssistantRunner, SuggestionRunner],
+  providers: [provider, AssistantRunner, SuggestionRunner, StyleProfileRunner, AiProcessor],
+  exports: [AssistantRunner, SuggestionRunner, StyleProfileRunner],
 })
 export class AiWorkerModule {}

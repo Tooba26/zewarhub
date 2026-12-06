@@ -66,14 +66,16 @@ Scheduled jobs (they re-register on every worker start):
 
 ## Common tasks
 
-| Task                                   | How                                                                                        |
-| -------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Make someone staff                     | `pnpm --filter @zewarhub/api platform-role <email> REVIEWER` (or `ADMIN`); audited         |
-| Enter metal rates                      | Staff dashboard, Metal rates (admins only). Do it daily, or prices freeze                  |
-| Change the tola or allowed rate age    | Staff dashboard, Metal rates, Settings (admins only); audited                              |
-| Switch AI off                          | Set `AI_PROVIDER=none` and restart the API and worker                                      |
-| Demo data on a non-production store    | `docker compose exec api node dist/scripts/seed-demo.js <storeId>`                         |
-| Find why an assistant answer looks odd | The answer's `trace` in `assistant_messages` lists tool calls, unmatched numbers, rewrites |
+| Task                                   | How                                                                                                                                                                                                                     |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Make someone staff                     | `pnpm --filter @zewarhub/api platform-role <email> REVIEWER` (or `ADMIN`); audited                                                                                                                                      |
+| Enter metal rates                      | Staff dashboard, Metal rates (admins only). Do it daily, or prices freeze                                                                                                                                               |
+| Change the tola or allowed rate age    | Staff dashboard, Metal rates, Settings (admins only); audited                                                                                                                                                           |
+| Switch AI off                          | Set `AI_PROVIDER=none` and restart the API and worker                                                                                                                                                                   |
+| Demo data on a non-production store    | `docker compose exec api node dist/scripts/seed-demo.js <storeId>`                                                                                                                                                      |
+| Find why an assistant answer looks odd | The answer's `trace` in `assistant_messages` lists tool calls, unmatched numbers, rewrites                                                                                                                              |
+| Style profiles for existing products   | `pnpm --filter @zewarhub/api profiles:backfill --apply` queues the published pieces with no profile (`--all` redrafts every one; unchanged pieces are skipped without a model call). Dry run without `--apply`; audited |
+| Check style profile accuracy           | `pnpm --filter @zewarhub/api eval:profiles` scores the labelled set with the rules (free). `--provider=anthropic --confirm-cost` uses the real model and costs money: owner approval first                              |
 
 ## When something breaks
 

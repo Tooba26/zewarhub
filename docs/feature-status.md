@@ -266,6 +266,22 @@ What works today, updated at the end of each milestone.
 | Sign-in and security page for customers (2FA, phone, password, sessions)                                 | Working | Same cards as the seller area                                                          |
 | Urdu text for the customer area                                                                          | Draft   | Needs the native Urdu review, like the rest                                            |
 
+## Style profiles (M14)
+
+| Feature                                                                                                                          | Status  | Evidence                                                                                          |
+| -------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------- |
+| Profile for every jewellery piece: pieces, metal tone, style, heaviness, necklace length, earring type, occasions, stone colours | Working | Indexed columns (GIN on lists) in `product_style_profiles`, row-level security per store          |
+| Drafted on the AI queue when a piece is published, changed while live, or gets a new photo                                       | Working | Integration test `style.int.spec.ts` (publish, then edit adds jhumkay)                            |
+| Colours measured from the photos in CIELAB: background removed, clustered, named; CIEDE2000 for comparisons                      | Working | Unit tests against the published CIEDE2000 reference pairs; integration test with a real photo    |
+| Rules read the seller's details (category, metal, plating, English and Urdu keywords), so profiles exist with AI off             | Working | Unit tests; labelled set: rules alone at 100% on 30 text cases                                    |
+| The model fills a strict schema with a confidence per field; under 60% it is not used                                            | Working | Unit tests with the mock; the real model is untested until a key is supplied                      |
+| Seller sees every field's source (AI and how sure, details, photos, set by you) and corrects with chips                          | Working | Browser test in `products.spec.ts`; axe                                                           |
+| A field the seller set is never overwritten by a later draft; they can hand it back                                              | Working | Integration test (redraft keeps it, release refills it, stale editor refused)                     |
+| Unchanged pieces are not drafted again; failures fall back to rules and measured colours                                         | Working | Integration test; AI usage recorded as `style_profile`                                            |
+| Backfill for existing products, dry run first                                                                                    | Working | `profiles:backfill`; audited                                                                      |
+| Evaluation set and scorer                                                                                                        | Partial | 30 labelled text cases in CI. The photo set (about 100 real photos) and a live run need the owner |
+| Urdu text for the style panel                                                                                                    | Draft   | Needs the native Urdu review                                                                      |
+
 ## Later milestones
 
 | Milestone | Feature area                                                        | Status              |
@@ -282,4 +298,5 @@ What works today, updated at the end of each milestone.
 | M10       | Public store and product pages, trust score, enquiries, metal rates | Approved 2026-11-17 |
 | M11       | Hardening, restore drill, release rehearsal                         | Approved 2026-11-15 |
 | M12       | Local setup without Docker                                          | Approved 2026-12-02 |
-| M13       | Customer accounts, addresses, saved pieces and looks, export/delete | Awaiting approval   |
+| M13       | Customer accounts, addresses, saved pieces and looks, export/delete | Approved 2026-12-04 |
+| M14       | Style profiles for jewellery                                        | Awaiting approval   |

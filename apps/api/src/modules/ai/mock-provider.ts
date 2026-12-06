@@ -1,5 +1,13 @@
 import { addDays } from '@zewarhub/contracts';
-import type { AiProvider, Reply, ToolCall, ToolSpec, Turn, Usage } from './provider.js';
+import type {
+  AiProvider,
+  PromptImage,
+  Reply,
+  ToolCall,
+  ToolSpec,
+  Turn,
+  Usage,
+} from './provider.js';
 
 /**
  * A deterministic stand-in for a language model, for development and tests. It picks a tool by
@@ -132,7 +140,14 @@ export class MockProvider implements AiProvider {
     return reply(text, [], 'end');
   }
 
-  structured(input: { system: string; prompt: string; schema: Record<string, unknown> }) {
+  structured(input: {
+    system: string;
+    prompt: string;
+    schema: Record<string, unknown>;
+    images?: PromptImage[];
+  }) {
+    const properties = (input.schema['properties'] ?? {}) as Record<string, unknown>;
+    if ('isJewellery' in properties) return Promise.resolve(this.styleDraft(input));
     const title = /Title \(English\): (.+)/.exec(input.prompt)?.[1]?.trim() ?? 'Product';
     const fields =
       /Write these fields: (.+)/
@@ -155,5 +170,44 @@ export class MockProvider implements AiProvider {
       model: this.model,
       usage: usageFor(input.system + input.prompt, JSON.stringify(json)),
     });
+  }
+
+  /**
+   * A style profile draft read from keywords, with confidences, so merging can be tested. Markers:
+   * `[mock:low-confidence]` makes every answer unsure, `[mock:not-jewellery]` says the photos show
+   * something else, and `[mock:refuse]` declines.
+   */
+  private styleDraft(input: { system: string; prompt: string; images?: PromptImage[] }) {
+    const text = input.prompt.toLowerCase();
+    const sure = text.includes('[mock:low-confidence]') ? 0.3 : 0.9;
+    const pick = <T>(pairs: [string, T][]): T | null =>
+      pairs.find(([word]) => text.includes(word))?.[1] ?? null;
+    const styleFamily = pick([
+      ['polki', 'POLKI'],
+      ['kundan', 'KUNDAN'],
+      ['jadau', 'JADAU'],
+      ['meena', 'MEENAKARI'],
+      ['pearl', 'PEARL'],
+      ['oxidi', 'OXIDISED_TRIBAL'],
+    ]);
+    const bridal = text.includes('bridal');
+    const json = {
+      isJewellery: !text.includes('[mock:not-jewellery]'),
+      // Left to the rules, which read the category.
+      pieceTypes: { value: [], confidence: 0.2 },
+      metalTone: { value: pick([['antique', 'ANTIQUE']]), confidence: sure },
+      styleFamily: { value: styleFamily, confidence: styleFamily ? sure : 0.2 },
+      heaviness: { value: bridal ? 'BRIDAL' : 'MEDIUM', confidence: bridal ? sure : 0.5 },
+      necklaceLength: { value: null, confidence: 0.2 },
+      earringType: { value: pick([['jhumk', 'JHUMKAY']]), confidence: sure },
+      occasions: { value: bridal ? ['BARAT', 'WALIMA'] : ['PARTY'], confidence: sure },
+      stoneColours: { value: pick([['emerald', ['GREEN']]]) ?? [], confidence: sure },
+    };
+    return {
+      json,
+      refused: text.includes('[mock:refuse]'),
+      model: this.model,
+      usage: usageFor(input.system + input.prompt, JSON.stringify(json)),
+    };
   }
 }

@@ -128,6 +128,15 @@ export const aiSuggestPayloadSchema = z.object({
 });
 export type AiSuggestPayload = z.infer<typeof aiSuggestPayloadSchema>;
 
+/** Drafts or refreshes a product's style profile and measures its colours. */
+export const styleProfilePayloadSchema = z.object({
+  productId: z.uuid(),
+  storeId: z.uuid(),
+  /** Set when the seller asked: the draft runs even if nothing changed since the last one. */
+  force: z.boolean().default(false),
+});
+export type StyleProfilePayload = z.infer<typeof styleProfilePayloadSchema>;
+
 /** Recalculates rule-priced variants after a new rate for a metal. */
 export const repricePayloadSchema = z.object({
   metal: z.enum(['GOLD', 'SILVER', 'PLATINUM', 'PALLADIUM']),
@@ -173,6 +182,7 @@ export const OUTBOX_EVENTS = {
   'report.export': { queue: 'reports', payload: reportExportPayloadSchema },
   'ai.reply': { queue: 'ai', payload: aiReplyPayloadSchema },
   'ai.suggest': { queue: 'ai', payload: aiSuggestPayloadSchema },
+  'ai.style-profile': { queue: 'ai', payload: styleProfilePayloadSchema },
   'pricing.reprice': { queue: 'trust', payload: repricePayloadSchema },
   'pricing.rates-stale': { queue: 'notifications', payload: ratesStaleEmailPayloadSchema },
   'store.enquiry': { queue: 'notifications', payload: enquiryEmailPayloadSchema },

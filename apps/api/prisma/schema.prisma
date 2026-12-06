@@ -758,6 +758,7 @@ model Product {
   artifact    ProductArtifactDetails?
   collections CollectionProduct[]
   media       MediaAsset[]
+  style       ProductStyleProfile?
 
   @@unique([id, storeId])
   @@index([storeId, status, id])
@@ -1706,4 +1707,145 @@ model CartItem {
   @@unique([userId, variantId])
   @@index([userId, createdAt])
   @@map("cart_items")
+}
+
+// ---- Style profiles (M14) ------------------------------------------------------------------------
+
+enum PieceType {
+  NECKLACE
+  CHOKER
+  PENDANT
+  CHAIN
+  EARRINGS
+  MAANG_TIKKA
+  MATHA_PATTI
+  JHOOMAR
+  NATH
+  NOSE_PIN
+  BANGLES
+  BRACELET
+  RING
+  HAATH_PHOOL
+  ANKLET
+  BROOCH
+}
+
+enum MetalTone {
+  YELLOW
+  ROSE
+  WHITE
+  ANTIQUE
+  OXIDISED
+  MIXED
+}
+
+enum StyleFamily {
+  KUNDAN
+  POLKI
+  JADAU
+  MEENAKARI
+  TEMPLE
+  PEARL
+  OXIDISED_TRIBAL
+  CONTEMPORARY
+  MINIMAL
+}
+
+enum Heaviness {
+  LIGHT
+  MEDIUM
+  HEAVY
+  BRIDAL
+}
+
+enum NecklaceLength {
+  CHOKER
+  COLLAR
+  PRINCESS
+  MATINEE
+  RANI_HAAR
+}
+
+enum EarringType {
+  STUDS
+  DROPS
+  JHUMKAY
+  CHANDBALI
+  HOOPS
+  BALIYAN
+  EAR_CUFFS
+}
+
+enum Occasion {
+  MEHNDI
+  BARAT
+  WALIMA
+  EID
+  PARTY
+  EVERYDAY
+}
+
+enum ColourFamily {
+  RED
+  MAROON
+  PINK
+  ORANGE
+  YELLOW
+  GREEN
+  TEAL
+  BLUE
+  NAVY
+  PURPLE
+  WHITE
+  BLACK
+  GREY
+  BROWN
+  GOLD
+  SILVER
+}
+
+enum StyleProfileStatus {
+  PENDING
+  DRAFTED
+  FAILED
+  NOT_APPLICABLE
+}
+
+/// How a piece looks, in fixed vocabularies. Drafted from the details and photos; the seller can
+/// correct any field, and a field the seller set is never overwritten by a later draft.
+model ProductStyleProfile {
+  productId       String             @id @map("product_id") @db.Uuid
+  storeId         String             @map("store_id") @db.Uuid
+  status          StyleProfileStatus @default(PENDING)
+  pieceTypes      PieceType[]        @default([]) @map("piece_types")
+  metalTone       MetalTone?         @map("metal_tone")
+  styleFamily     StyleFamily?       @map("style_family")
+  heaviness       Heaviness?
+  necklaceLength  NecklaceLength?    @map("necklace_length")
+  earringType     EarringType?       @map("earring_type")
+  occasions       Occasion[]         @default([])
+  stoneColours    ColourFamily[]     @default([]) @map("stone_colours")
+  /// Field name to RULES, AI, SELLER or MEASURED.
+  sources         Json               @default("{}")
+  /// Field name to the model's confidence, 0 to 1.
+  confidence      Json               @default("{}")
+  sellerFields    String[]           @default([]) @map("seller_fields")
+  /// Dominant colours measured from the photos: lab, hex, family, share, metallic.
+  measuredColours Json               @default("[]") @map("measured_colours")
+  photosMeasured  Int                @default(0) @map("photos_measured")
+  /// Hash of what the last draft read, so an unchanged product is not drafted again.
+  inputHash       String?            @map("input_hash")
+  version         Int                @default(0)
+  draftedAt       DateTime?          @map("drafted_at") @db.Timestamptz(6)
+  reviewedAt      DateTime?          @map("reviewed_at") @db.Timestamptz(6)
+  reviewedBy      String?            @map("reviewed_by") @db.Uuid
+  updatedAt       DateTime           @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  product Product @relation(fields: [productId, storeId], references: [id, storeId], onDelete: Cascade)
+
+  @@unique([productId, storeId])
+  @@index([storeId])
+  @@index([styleFamily])
+  @@index([metalTone])
+  @@map("product_style_profiles")
 }

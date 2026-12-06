@@ -51,6 +51,12 @@ export interface Reply {
   raw: unknown;
 }
 
+/** A picture sent with a prompt. Only re-encoded photos from the media pipeline are sent. */
+export interface PromptImage {
+  mediaType: 'image/webp' | 'image/jpeg' | 'image/png';
+  data: Uint8Array;
+}
+
 export interface AiProvider {
   readonly name: 'mock' | 'anthropic';
   readonly model: string;
@@ -61,6 +67,8 @@ export interface AiProvider {
     system: string;
     prompt: string;
     schema: Record<string, unknown>;
+    /** Photos to read with the prompt, placed before it. */
+    images?: PromptImage[];
   }): Promise<{ json: unknown; refused: boolean; model: string; usage: Usage }>;
 }
 

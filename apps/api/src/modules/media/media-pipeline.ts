@@ -12,12 +12,14 @@ import type { Job } from 'bullmq';
 import { AuditService } from '../../platform/audit/audit.service.js';
 import { InjectEnv } from '../../platform/config/config.module.js';
 import type { Env } from '../../platform/config/env.js';
+import { OutboxService } from '../../platform/outbox/outbox.service.js';
 import type { MalwareScanner } from '../../platform/scanning/scanner.js';
 import { sameMediaFamily, sniffMediaType } from '../../platform/scanning/sniff.js';
 import { StorageService } from '../../platform/storage/storage.service.js';
 import { TenantDb } from '../../platform/tenancy/tenant-db.js';
 import { MALWARE_SCANNER } from '../documents/file-scan.processor.js';
 import { differenceHash } from '../screening/dhash.js';
+import { queueStyleProfile } from '../style/style-profile.service.js';
 import { imageSignals } from './ai-signals.js';
 import { AI_MEDIA_DETECTOR, detectorSignal, type AiMediaDetector } from './detector.js';
 import { processImage, type Rendition } from './image-processing.js';
@@ -43,6 +45,7 @@ export class MediaPipeline {
     @Inject(MALWARE_SCANNER) private readonly scanner: MalwareScanner,
     @Inject(AI_MEDIA_DETECTOR) private readonly detector: AiMediaDetector,
     @InjectEnv() private readonly env: Env,
+    private readonly outbox: OutboxService,
   ) {}
 
   async process(job: Job): Promise<{ outcome: string }> {
@@ -164,6 +167,16 @@ export class MediaPipeline {
         },
       });
       if (updated.count === 0) return false;
+      // A new photo of a live piece can show more of how it looks.
+      if (!isVideo) {
+        const product = await tx.mediaAsset.findUniqueOrThrow({
+          where: { id: mediaId },
+          select: { productId: true, product: { select: { status: true } } },
+        });
+        if (product.product.status === 'PUBLISHED') {
+          await queueStyleProfile(this.outbox, tx, storeId, product.productId);
+        }
+      }
       await tx.mediaRendition.createMany({
         data: renditions.map((r) => ({
           mediaId,

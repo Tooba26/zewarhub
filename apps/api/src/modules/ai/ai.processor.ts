@@ -1,10 +1,15 @@
 import { Processor, WorkerHost } from '@nestjs/bullmq';
-import { aiReplyPayloadSchema, aiSuggestPayloadSchema } from '@zewarhub/contracts';
+import {
+  aiReplyPayloadSchema,
+  aiSuggestPayloadSchema,
+  styleProfilePayloadSchema,
+} from '@zewarhub/contracts';
 import { Job, UnrecoverableError } from 'bullmq';
 import { TenantDb } from '../../platform/tenancy/tenant-db.js';
 import { PermanentAiError } from './anthropic-provider.js';
 import { AssistantRunner } from './assistant-runner.js';
 import { SuggestionRunner } from './suggestion-runner.js';
+import { StyleProfileRunner } from '../style/style-profile.runner.js';
 
 /**
  * Answers and drafts on the `ai` queue, so slow model calls never hold an API request open. Two at
@@ -15,6 +20,7 @@ export class AiProcessor extends WorkerHost {
   constructor(
     private readonly assistant: AssistantRunner,
     private readonly suggestions: SuggestionRunner,
+    private readonly styles: StyleProfileRunner,
     private readonly tenantDb: TenantDb,
   ) {
     super();
@@ -51,6 +57,18 @@ export class AiProcessor extends WorkerHost {
                 data: { status: 'FAILED' },
               }),
             );
+          }
+          throw error;
+        }
+      }
+      if (job.name === 'ai.style-profile') {
+        const { storeId, productId, force } = styleProfilePayloadSchema.parse(job.data);
+        try {
+          return await this.styles.draft(storeId, productId, force);
+        } catch (error) {
+          if (last || error instanceof PermanentAiError) {
+            // The rules and measured colours still apply; only the model's reading is missing.
+            await this.styles.draftWithoutAi(storeId, productId);
           }
           throw error;
         }

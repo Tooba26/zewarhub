@@ -123,6 +123,31 @@ test.describe('products', () => {
     await expectAccessible(page);
     const productId = /products\/([0-9a-f-]{36})/.exec(page.url())?.[1] ?? '';
 
+    // Publishing drafts a style profile from the details; the seller corrects one field.
+    await page.goto(`/en/seller/stores/${seller.storeId}/products/${productId}?step=details`);
+    const style = page
+      .locator('.case')
+      .filter({ has: page.getByRole('heading', { name: 'Style profile' }) });
+    await expect(style.getByRole('button', { name: 'Polki', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+      { timeout: 30_000 },
+    );
+    await expect(style.getByRole('button', { name: 'Jhumkay', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(style.getByText('From your details').first()).toBeVisible();
+    await style.getByRole('button', { name: 'Eid', exact: true }).click();
+    await style.getByRole('button', { name: 'Save changes' }).click();
+    await expect(style.getByText('Set by you')).toBeVisible();
+    await expectAccessible(page);
+    await page.reload();
+    await expect(style.getByRole('button', { name: 'Eid', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
     // The list shows it live, with the low-stock warning at the top.
     await page.getByRole('link', { name: 'All products' }).click();
     await expect(page.getByRole('heading', { name: 'Running low' })).toBeVisible();

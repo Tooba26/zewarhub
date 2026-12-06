@@ -21,9 +21,11 @@ import { Prisma } from '../../generated/prisma/client.js';
 import type { Principal, StoreAccess } from '../../platform/auth/access.decorators.js';
 import { AuditService } from '../../platform/audit/audit.service.js';
 import { AppException } from '../../platform/errors/app.exception.js';
+import { OutboxService } from '../../platform/outbox/outbox.service.js';
 import { StorageService } from '../../platform/storage/storage.service.js';
 import { TenantDb, type TenantTx } from '../../platform/tenancy/tenant-db.js';
 import { LIVE_MEDIA, MediaView } from '../media/media-view.js';
+import { queueStyleProfile } from '../style/style-profile.service.js';
 import { quoteContext, requote } from '../trust/pricing.js';
 
 const PAGE_SIZE = 30;
@@ -200,6 +202,7 @@ export class ProductsService {
     private readonly audit: AuditService,
     private readonly mediaView: MediaView,
     private readonly storage: StorageService,
+    private readonly outbox: OutboxService,
   ) {}
 
   /** The product as the editor sees it, with fresh media links. */
@@ -413,6 +416,10 @@ export class ProductsService {
             true,
           );
       }
+      // A live piece's look may have changed: its style profile is drafted again if so.
+      if (view.status === 'PUBLISHED') {
+        await queueStyleProfile(this.outbox, tx, storeId, productId);
+      }
       await this.audit.record(
         {
           action: 'catalog.product.update',
@@ -467,6 +474,7 @@ export class ProductsService {
           },
         });
         if (saved.count !== 1) throw staleVersion();
+        if (action === 'publish') await queueStyleProfile(this.outbox, tx, storeId, productId);
         await this.audit.record(
           {
             action: `catalog.product.${action}`,
