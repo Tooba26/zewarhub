@@ -73,6 +73,11 @@ const envSchema = z
     AI_EFFORT: z.enum(['low', 'medium', 'high', 'xhigh', 'max']).default('medium'),
     /** Questions, summaries and suggestions a store may ask for per day. */
     AI_DAILY_REQUESTS: z.coerce.number().int().min(0).max(10_000).default(40),
+    /**
+     * Outfit matches all customers together may start in a day: the ceiling on that day's model
+     * bill, at about $0.08 a match. Zero turns outfit matching off.
+     */
+    OUTFIT_DAILY_LIMIT: z.coerce.number().int().min(0).max(100_000).default(500),
     /** How long a finished report export can be downloaded before it is deleted. */
     REPORT_EXPORT_TTL_HOURS: z.coerce.number().int().min(1).max(720).default(72),
     /**

@@ -9,6 +9,8 @@ import { AssistantRunner } from './assistant-runner.js';
 import { MockProvider } from './mock-provider.js';
 import { AI_PROVIDER, type AiProvider } from './provider.js';
 import { SuggestionRunner } from './suggestion-runner.js';
+import { FileScanModule } from '../documents/file-scan.module.js';
+import { OutfitRunner } from '../outfits/outfit.runner.js';
 import { StyleProfileRunner } from '../style/style-profile.runner.js';
 
 /**
@@ -31,9 +33,17 @@ const provider = {
 })
 export class AiModule {}
 
-/** Answers, drafts and style profiles, in the worker only. */
+/** Answers, drafts, style profiles and outfit matching, in the worker only. */
 @Module({
-  providers: [provider, AssistantRunner, SuggestionRunner, StyleProfileRunner, AiProcessor],
-  exports: [AssistantRunner, SuggestionRunner, StyleProfileRunner],
+  imports: [FileScanModule],
+  providers: [
+    provider,
+    AssistantRunner,
+    SuggestionRunner,
+    StyleProfileRunner,
+    OutfitRunner,
+    AiProcessor,
+  ],
+  exports: [AssistantRunner, SuggestionRunner, StyleProfileRunner, OutfitRunner],
 })
 export class AiWorkerModule {}

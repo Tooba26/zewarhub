@@ -9,6 +9,8 @@ export interface TenantScope {
   /** Omitted for background jobs, which act for the store rather than for a person. */
   userId?: string | undefined;
   storeId?: string | undefined;
+  /** The hash of a browser's outfit key, for outfits made without an account (M15). */
+  guestKey?: string | undefined;
 }
 
 /**
@@ -27,7 +29,8 @@ export class TenantDb {
   run<T>(scope: TenantScope, work: (tx: TenantTx) => Promise<T>): Promise<T> {
     return this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT set_config('app.user_id', ${scope.userId ?? ''}, true),
-                                set_config('app.store_id', ${scope.storeId ?? ''}, true)`;
+                                set_config('app.store_id', ${scope.storeId ?? ''}, true),
+                                set_config('app.guest_key', ${scope.guestKey ?? ''}, true)`;
       return work(tx);
     });
   }

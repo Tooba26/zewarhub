@@ -148,6 +148,8 @@ export class MockProvider implements AiProvider {
   }) {
     const properties = (input.schema['properties'] ?? {}) as Record<string, unknown>;
     if ('isJewellery' in properties) return Promise.resolve(this.styleDraft(input));
+    if ('hasGarment' in properties) return Promise.resolve(this.outfitDraft(input));
+    if ('looks' in properties) return Promise.resolve(this.outfitPick(input));
     const title = /Title \(English\): (.+)/.exec(input.prompt)?.[1]?.trim() ?? 'Product';
     const fields =
       /Write these fields: (.+)/
@@ -206,6 +208,129 @@ export class MockProvider implements AiProvider {
     return {
       json,
       refused: text.includes('[mock:refuse]'),
+      model: this.model,
+      usage: usageFor(input.system + input.prompt, JSON.stringify(json)),
+    };
+  }
+
+  /**
+   * An outfit read from the words of the description, with confidences. With a photo it points at
+   * the middle of the frame as the dress and, when a dupatta is mentioned, the right-hand strip as
+   * the dupatta, so colour measuring can be tested on real pixels. Markers: `[mock:no-garment]`,
+   * `[mock:low-confidence]` and `[mock:refuse]`.
+   */
+  private outfitDraft(input: { system: string; prompt: string; images?: PromptImage[] }) {
+    const text = input.prompt.toLowerCase();
+    const sure = text.includes('[mock:low-confidence]') ? 0.3 : 0.9;
+    // Words are matched from their start, so "embroidered" is not read as "red".
+    const pick = <T>(pairs: [string, T][]): T | null =>
+      pairs.find(([word]) => new RegExp(`\\b${word}`).test(text))?.[1] ?? null;
+    const answer = <T>(value: T | null) => ({ value, confidence: value === null ? 0.2 : sure });
+    const hasPhoto = (input.images ?? []).length > 0;
+    const colour = pick([
+      ['maroon', 'MAROON'],
+      ['red', 'RED'],
+      ['pink', 'PINK'],
+      ['green', 'GREEN'],
+      ['blue', 'BLUE'],
+      ['black', 'BLACK'],
+      ['white', 'WHITE'],
+    ]);
+    const json = {
+      hasGarment: !text.includes('[mock:no-garment]'),
+      dressType: answer(
+        pick([
+          ['lehenga', 'LEHENGA_CHOLI'],
+          ['saree', 'SAREE'],
+          ['anarkali', 'ANARKALI'],
+          ['kurta', 'KURTA'],
+          ['kameez', 'SHALWAR_KAMEEZ'],
+        ]),
+      ),
+      regions: {
+        garment: hasPhoto ? { x: 0.2, y: 0.2, w: 0.5, h: 0.6 } : null,
+        dupatta: hasPhoto && text.includes('dupatta') ? { x: 0.8, y: 0.1, w: 0.2, h: 0.8 } : null,
+        border: null,
+      },
+      colours: {
+        base: answer(colour),
+        accent: answer(null),
+        embroidery: answer(text.includes('zari') ? 'GOLD' : null),
+        dupatta: answer(null),
+      },
+      metallicWork: answer(
+        pick([
+          ['silver', 'SILVER'],
+          ['zari', 'GOLD'],
+          ['gold', 'GOLD'],
+        ]),
+      ),
+      workDensity: answer(
+        pick([
+          ['heavy', 'HEAVY'],
+          ['plain', 'NONE'],
+          ['embroider', 'MEDIUM'],
+        ]),
+      ),
+      neckline: answer(
+        pick([
+          ['high neck', 'HIGH'],
+          ['v-neck', 'V'],
+          ['boat', 'BOAT'],
+          ['round', 'ROUND'],
+        ]),
+      ),
+      occasion: answer(
+        pick([
+          ['barat', 'BARAT'],
+          ['mehndi', 'MEHNDI'],
+          ['eid', 'EID'],
+        ]),
+      ),
+    };
+    return {
+      json,
+      refused: text.includes('[mock:refuse]'),
+      model: this.model,
+      usage: usageFor(input.system + input.prompt, JSON.stringify(json)),
+    };
+  }
+
+  /**
+   * A final pick from the candidates in the prompt: one look from the first pieces that sit in
+   * different places, then the first few pieces by themselves, each with a plain sentence.
+   */
+  private outfitPick(input: { system: string; prompt: string }) {
+    const urdu = input.prompt.includes('Reply language: Urdu');
+    let candidates: { id: string; slots: string[] }[];
+    try {
+      candidates = JSON.parse(/Candidates:\n(.+)$/s.exec(input.prompt)?.[1] ?? '[]') as {
+        id: string;
+        slots: string[];
+      }[];
+    } catch {
+      candidates = [];
+    }
+    const reason = urdu
+      ? 'یہ لباس کے رنگوں کے ساتھ جچتا ہے۔'
+      : 'It goes with the colours of the dress.';
+    const filled = new Set<string>();
+    const pieces: { id: string; reason: string }[] = [];
+    for (const c of candidates) {
+      if (c.slots.some((slot) => filled.has(slot))) continue;
+      for (const slot of c.slots) filled.add(slot);
+      pieces.push({ id: c.id, reason });
+    }
+    const json = {
+      looks:
+        pieces.length > 0
+          ? [{ reason: urdu ? 'ایک مکمل انداز۔' : 'A complete look.', pieces }]
+          : [],
+      singles: candidates.slice(0, 6).map((c) => ({ id: c.id, reason })),
+    };
+    return {
+      json,
+      refused: false,
       model: this.model,
       usage: usageFor(input.system + input.prompt, JSON.stringify(json)),
     };

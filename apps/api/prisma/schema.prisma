@@ -72,6 +72,7 @@ model User {
   wishlistItems     WishlistItem[]
   savedLooks        SavedLook[]
   cartItems         CartItem[]
+  outfits           OutfitAnalysis[]
 
   @@map("users")
 }
@@ -1669,8 +1670,12 @@ model SavedLook {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  user  User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  items SavedLookItem[]
+  /// The outfit this look was matched for. While it is set, that outfit's photo is kept.
+  outfitId  String?  @map("outfit_id") @db.Uuid
+
+  user   User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  outfit OutfitAnalysis? @relation(fields: [outfitId], references: [id], onDelete: SetNull)
+  items  SavedLookItem[]
 
   @@index([userId, createdAt])
   @@map("saved_looks")
@@ -1848,4 +1853,84 @@ model ProductStyleProfile {
   @@index([styleFamily])
   @@index([metalTone])
   @@map("product_style_profiles")
+}
+
+// ---- Outfit matching (M15) -----------------------------------------------------------------------
+
+enum OutfitStatus {
+  AWAITING_UPLOAD
+  ANALYSING
+  NEEDS_RETAKE
+  READY
+  MATCHING
+  MATCHED
+  FAILED
+}
+
+enum OutfitMatchStatus {
+  PENDING
+  READY
+  FAILED
+}
+
+/// A dress a customer showed or described, what was understood from it, and what they confirmed.
+/// It belongs to a signed-in customer, or to a browser that holds its key. The photo is deleted
+/// after 24 hours unless a saved look keeps it.
+model OutfitAnalysis {
+  id             String       @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  userId         String?      @map("user_id") @db.Uuid
+  /// SHA-256 of the browser's key, for outfits made without an account.
+  guestKey       String?      @map("guest_key")
+  status         OutfitStatus
+  locale         String       @default("en")
+  description    String?
+  /// What the browser said it would upload.
+  photoType      String?      @map("photo_type")
+  photoBytes     Int?         @map("photo_bytes")
+  /// The re-encoded photo in private storage. Null before processing and after deletion.
+  photoKey       String?      @map("photo_key")
+  photoDeletedAt DateTime?    @map("photo_deleted_at") @db.Timestamptz(6)
+  retakeReason   String?      @map("retake_reason")
+  occasion       Occasion?
+  budgetMinor    BigInt?      @map("budget_minor")
+  slots          String[]     @default([])
+  analysis       Json?
+  confirmed      Json?
+  confirmedAt    DateTime?    @map("confirmed_at") @db.Timestamptz(6)
+  model          String?
+  /// US dollars in millionths, for the analysis call.
+  costMicros     BigInt       @default(0) @map("cost_micros")
+  /// Set while a saved look uses this outfit, so its photo is not deleted.
+  keptAt         DateTime?    @map("kept_at") @db.Timestamptz(6)
+  expiresAt      DateTime     @map("expires_at") @db.Timestamptz(6)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime     @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  user    User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  matches OutfitMatch[]
+  looks   SavedLook[]
+
+  @@index([userId, createdAt])
+  @@index([guestKey])
+  @@index([expiresAt])
+  @@map("outfit_analyses")
+}
+
+/// One run of matching for a confirmed outfit: which pieces, in which looks, and why. Prices and
+/// stock are not stored; they are read fresh whenever the match is shown.
+model OutfitMatch {
+  id          String            @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  outfitId    String            @map("outfit_id") @db.Uuid
+  status      OutfitMatchStatus @default(PENDING)
+  results     Json?
+  usedAi      Boolean           @default(false) @map("used_ai")
+  model       String?
+  costMicros  BigInt            @default(0) @map("cost_micros")
+  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  completedAt DateTime?         @map("completed_at") @db.Timestamptz(6)
+
+  outfit OutfitAnalysis @relation(fields: [outfitId], references: [id], onDelete: Cascade)
+
+  @@index([outfitId, createdAt])
+  @@map("outfit_matches")
 }

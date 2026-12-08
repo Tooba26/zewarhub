@@ -10,6 +10,7 @@ import { ApplicationsModule } from './modules/applications/applications.module.j
 import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { DocumentsModule } from './modules/documents/documents.module.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
+import { OutfitsModule } from './modules/outfits/outfits.module.js';
 import { ReportsModule } from './modules/reports/reports.module.js';
 import { ScreeningModule } from './modules/screening/screening.module.js';
 import { StoresModule } from './modules/stores/stores.module.js';
@@ -42,6 +43,7 @@ import { OutboxModule } from './platform/outbox/outbox.module.js';
     ApplicationsModule,
     CatalogModule,
     StyleModule,
+    OutfitsModule,
     ScreeningModule,
     ReportsModule,
     AnalyticsModule,
