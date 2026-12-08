@@ -45,7 +45,8 @@ describe('try-on cut-outs', () => {
       await cutOut(3000, { width: 2000, height: 1000, left: 500, top: 500 }, 'webp'),
     );
     expect(out).toMatchObject({ ok: true, width: 1024, height: 512 });
-  });
+    // A nine-megapixel image: slow on a small build machine.
+  }, 30_000);
 
   it('turns away a photo whose background was not removed', async () => {
     const photo = await sharp({

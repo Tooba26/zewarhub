@@ -462,6 +462,9 @@ export function TryOnStudio({ pieces }: { pieces: StudioPiece[] }) {
                 />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
+                  // Asked for the same way as the copy drawn on the picture. A plain request would be
+                  // cached first, and the browser would then refuse to share that copy for saving.
+                  crossOrigin={savable ? 'anonymous' : undefined}
                   src={piece.tryOn.url}
                   alt=""
                   className="checker size-10 rounded object-contain"
