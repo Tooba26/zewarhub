@@ -117,6 +117,9 @@ export async function requote(
   scope: { productId?: string; variantIds?: string[]; metal?: Metal },
   ctx: QuoteContext,
 ): Promise<{ applied: number; frozen: number; unchanged: number }> {
+  // One requote per store at a time. Two at once would both read the old calculation and both
+  // record the same new one; the second now waits, then finds nothing has changed.
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('pricing:' || ${storeId}))`;
   const variants = await tx.$queryRaw<VariantForQuote[]>`
     SELECT v.id, v.price_minor, v.net_weight_mg, p.product_type::text AS product_type,
            j.metal, j.fineness, r.making_charge_minor, r.making_per_gram_minor,

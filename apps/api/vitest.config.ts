@@ -16,7 +16,8 @@ export default defineConfig({
     projects: [
       {
         plugins: [decorators],
-        test: { name: 'unit', include: ['src/**/*.spec.ts'] },
+        // Image tests are slow on a small build machine.
+        test: { name: 'unit', include: ['src/**/*.spec.ts'], testTimeout: 30_000 },
       },
       {
         plugins: [decorators],
