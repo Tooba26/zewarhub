@@ -71,7 +71,7 @@ Outfit matching is limited for the whole site by `OUTFIT_DAILY_LIMIT` (default 5
 
 The try-on runs in the customer's browser. Three things on the server side make it work:
 
-- **The face model is served by the web app** from `/mediapipe/` (the model file is committed; its runtime is copied from the `@mediapipe/tasks-vision` package on every build). Nothing is fetched from another company's servers, and a proxy or CDN in front of the web app must pass `/mediapipe/*` through unchanged.
+- **The face model is served by the web app** from `/mediapipe/` (the model file is committed; its runtime is copied from the `@mediapipe/tasks-vision` package on every build). Nothing is fetched from another company's servers. The runtime does try to send a usage log to `odml.pa.googleapis.com`; the Content-Security-Policy blocks it, which shows as a refused connection in the browser console and is expected. Also, a proxy or CDN in front of the web app must pass `/mediapipe/*` through unchanged.
 - **Camera and WebAssembly are allowed on `/en/try-on` and `/ur/try-on` only**, through the `Permissions-Policy` and `Content-Security-Policy` headers the web app sets. A front proxy must not replace those headers.
 - **Storage must let the site read images** (a CORS rule allowing `GET` from the site's origin, beside the `POST` rule uploads already need). Without it try-on still shows, but "Save image" is turned off.
 

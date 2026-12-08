@@ -363,7 +363,12 @@ export function TryOnStudio({ pieces }: { pieces: StudioPiece[] }) {
             accept="image/jpeg,image/png,image/webp"
             aria-label={mode === 'board' ? t('chooseDress') : t('choosePerson')}
             className="sr-only"
-            onChange={(event) => void choose(event.target.files?.[0])}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              // Emptied, so choosing the same photo again (after changing mode) is still a change.
+              event.target.value = '';
+              void choose(file);
+            }}
           />
           <div className="flex flex-wrap gap-2">
             {mode === 'camera' ? (
