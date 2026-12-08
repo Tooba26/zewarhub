@@ -1,14 +1,15 @@
 'use client';
 
-import type {
-  Category,
-  Collection,
-  FieldError,
-  MediaItem,
-  Product,
-  ProductAction,
-  PublishCheckKey,
-  StockMovement,
+import {
+  JEWELLERY_CATEGORY_SLUGS,
+  type Category,
+  type Collection,
+  type FieldError,
+  type MediaItem,
+  type Product,
+  type ProductAction,
+  type PublishCheckKey,
+  type StockMovement,
 } from '@zewarhub/contracts';
 import {
   Boxes,
@@ -55,6 +56,7 @@ import { BasicsSection, DetailsSection, VariantsSection } from './product-sectio
 import { StockPanel } from './stock-panel';
 import { SuggestPanel } from './suggest-panel';
 import { PricingPanel } from './pricing-panel';
+import { StylePanel } from './style-panel';
 import { VerificationsPanel } from './verifications-panel';
 
 const STEP_ICONS: Record<Step, LucideIcon> = {
@@ -130,6 +132,11 @@ export function ProductEditor({
   const inFlight = useRef(false);
 
   const editable = canEdit && product.status !== 'ARCHIVED';
+  // Jewellery has a style profile; other handmade art does not.
+  const categorySlug = categories.find((c) => c.id === product.categoryId)?.slug;
+  const hasStyle =
+    product.productType !== 'HANDMADE_ART' ||
+    (JEWELLERY_CATEGORY_SLUGS as readonly (string | undefined)[]).includes(categorySlug);
 
   /** Every edit goes through here, so the save indicator shows unsaved work straight away. */
   const edit: Dispatch<SetStateAction<ProductForm>> = useCallback(
@@ -417,6 +424,14 @@ export function ProductEditor({
           ) : null}
           {step === 'details' ? (
             <VerificationsPanel storeId={storeId} productId={product.id} editable={editable} />
+          ) : null}
+          {step === 'details' && hasStyle ? (
+            <StylePanel
+              storeId={storeId}
+              productId={product.id}
+              editable={editable}
+              published={product.status === 'PUBLISHED'}
+            />
           ) : null}
           {step === 'variants' ? (
             <VariantsSection

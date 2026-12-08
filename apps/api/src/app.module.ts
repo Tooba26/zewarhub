@@ -13,6 +13,7 @@ import { IdentityModule } from './modules/identity/identity.module.js';
 import { ReportsModule } from './modules/reports/reports.module.js';
 import { ScreeningModule } from './modules/screening/screening.module.js';
 import { StoresModule } from './modules/stores/stores.module.js';
+import { StyleModule } from './modules/style/style.module.js';
 import { SystemModule } from './modules/system/system.module.js';
 import { AuthModule } from './platform/auth/auth.module.js';
 import { TenancyModule } from './platform/tenancy/tenancy.module.js';
@@ -40,6 +41,7 @@ import { OutboxModule } from './platform/outbox/outbox.module.js';
     AdminModule,
     ApplicationsModule,
     CatalogModule,
+    StyleModule,
     ScreeningModule,
     ReportsModule,
     AnalyticsModule,

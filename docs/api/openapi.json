@@ -4212,6 +4212,275 @@
         ]
       }
     },
+    "/v1/stores/{storeId}/products/{productId}/style-profile": {
+      "get": {
+        "operationId": "StyleProfileController_get_v1",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "default": {
+            "description": "Error, as an RFC 9457 problem document",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "summary": "How the piece looks: drafted fields, measured colours and sources",
+        "tags": [
+          "Catalog"
+        ]
+      },
+      "put": {
+        "operationId": "StyleProfileController_update_v1",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "pieceTypes": {
+                    "maxItems": 16,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "NECKLACE",
+                        "CHOKER",
+                        "PENDANT",
+                        "CHAIN",
+                        "EARRINGS",
+                        "MAANG_TIKKA",
+                        "MATHA_PATTI",
+                        "JHOOMAR",
+                        "NATH",
+                        "NOSE_PIN",
+                        "BANGLES",
+                        "BRACELET",
+                        "RING",
+                        "HAATH_PHOOL",
+                        "ANKLET",
+                        "BROOCH"
+                      ]
+                    }
+                  },
+                  "metalTone": {
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "YELLOW",
+                      "ROSE",
+                      "WHITE",
+                      "ANTIQUE",
+                      "OXIDISED",
+                      "MIXED"
+                    ]
+                  },
+                  "styleFamily": {
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "KUNDAN",
+                      "POLKI",
+                      "JADAU",
+                      "MEENAKARI",
+                      "TEMPLE",
+                      "PEARL",
+                      "OXIDISED_TRIBAL",
+                      "CONTEMPORARY",
+                      "MINIMAL"
+                    ]
+                  },
+                  "heaviness": {
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "LIGHT",
+                      "MEDIUM",
+                      "HEAVY",
+                      "BRIDAL"
+                    ]
+                  },
+                  "necklaceLength": {
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "CHOKER",
+                      "COLLAR",
+                      "PRINCESS",
+                      "MATINEE",
+                      "RANI_HAAR"
+                    ]
+                  },
+                  "earringType": {
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "STUDS",
+                      "DROPS",
+                      "JHUMKAY",
+                      "CHANDBALI",
+                      "HOOPS",
+                      "BALIYAN",
+                      "EAR_CUFFS"
+                    ]
+                  },
+                  "occasions": {
+                    "maxItems": 6,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "MEHNDI",
+                        "BARAT",
+                        "WALIMA",
+                        "EID",
+                        "PARTY",
+                        "EVERYDAY"
+                      ]
+                    }
+                  },
+                  "stoneColours": {
+                    "maxItems": 6,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "RED",
+                        "MAROON",
+                        "PINK",
+                        "ORANGE",
+                        "YELLOW",
+                        "GREEN",
+                        "TEAL",
+                        "BLUE",
+                        "NAVY",
+                        "PURPLE",
+                        "WHITE",
+                        "BLACK",
+                        "GREY",
+                        "BROWN",
+                        "GOLD",
+                        "SILVER"
+                      ]
+                    }
+                  },
+                  "release": {
+                    "maxItems": 8,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "pieceTypes",
+                        "metalTone",
+                        "styleFamily",
+                        "heaviness",
+                        "necklaceLength",
+                        "earringType",
+                        "occasions",
+                        "stoneColours"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "version"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "default": {
+            "description": "Error, as an RFC 9457 problem document",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Correct fields (they become the seller’s and drafts keep them) or release them",
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
+    "/v1/stores/{storeId}/products/{productId}/style-profile/redraft": {
+      "post": {
+        "operationId": "StyleProfileController_redraft_v1",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": ""
+          },
+          "default": {
+            "description": "Error, as an RFC 9457 problem document",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Draft the profile again now. The seller’s fields are kept.",
+        "tags": [
+          "Catalog"
+        ]
+      }
+    },
     "/v1/stores/{storeId}/domain-verification": {
       "get": {
         "operationId": "DomainVerificationController_get_v1",

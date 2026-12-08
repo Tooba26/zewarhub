@@ -1,0 +1,434 @@
+{
+  "about": "Hand-labelled products for style profile evaluation. Text-only cases test the rules; add photos (and their files beside this one) to test the model and colour measurement. Labels list only what a person checked.",
+  "cases": [
+    {
+      "id": "kundan-bridal-set",
+      "facts": {
+        "productType": "ARTIFICIAL_JEWELLERY",
+        "categorySlug": "sets",
+        "titleEn": "Kundan bridal set with emerald drops",
+        "descriptionEn": "Necklace, jhumkay and maang tikka for the barat.",
+        "plating": "GOLD"
+      },
+      "expected": {
+        "pieceTypes": ["NECKLACE", "EARRINGS", "MAANG_TIKKA"],
+        "metalTone": "YELLOW",
+        "styleFamily": "KUNDAN",
+        "heaviness": "BRIDAL",
+        "earringType": "JHUMKAY",
+        "stoneColours": ["GREEN"]
+      }
+    },
+    {
+      "id": "polki-choker",
+      "facts": {
+        "productType": "ARTIFICIAL_JEWELLERY",
+        "categorySlug": "necklaces",
+        "titleEn": "Polki choker in antique finish",
+        "plating": "GOLD"
+      },
+      "expected": {
+        "pieceTypes": ["NECKLACE", "CHOKER"],
+        "metalTone": "ANTIQUE",
+        "styleFamily": "POLKI",
+        "necklaceLength": "CHOKER"
+      }
+    },
+    {
+      "id": "oxidised-jhumkay",
+      "facts": {
+        "productType": "FINE_JEWELLERY",
+        "categorySlug": "earrings",
+        "titleEn": "Oxidised silver jhumkay",
+        "metal": "SILVER"
+      },
+      "expected": {
+        "pieceTypes": ["EARRINGS"],
+        "metalTone": "OXIDISED",
+        "styleFamily": "OXIDISED_TRIBAL",
+        "earringType": "JHUMKAY"
+      }
+    },
+    {
+      "id": "gold-studs",
+      "facts": {
+        "productType": "FINE_JEWELLERY",
+        "categorySlug": "earrings",
+        "titleEn": "22K gold studs, lightweight for everyday",
+        "metal": "GOLD",
+        "netWeightGrams": 2.1
+      },
+      "expected": {
+        "pieceTypes": ["EARRINGS"],
+        "metalTone": "YELLOW",
+        "earringType": "STUDS",
+        "heaviness": "LIGHT",
+        "occasions": ["EVERYDAY"]
+      }
+    },
+    {
+      "id": "white-gold-band",
+      "facts": {
+        "productType": "FINE_JEWELLERY",
+        "categorySlug": "rings",
+        "titleEn": "18K white gold band",
+        "metal": "GOLD"
+      },
+      "expected": {
+        "pieceTypes": ["RING"],
+        "metalTone": "WHITE",
+        "stoneColours": []
+      }
+    },
+    {
+      "id": "rose-gold-bracelet",
+      "facts": {
+        "productType": "ARTIFICIAL_JEWELLERY",
+        "categorySlug": "bangles-bracelets",
+        "titleEn": "Rose gold bracelet",
+        "plating": "ROSE_GOLD"
+      },
+      "expected": {
+        "pieceTypes": ["BRACELET"],
+        "metalTone": "ROSE"
+      }
+    },
+    {
+      "id": "rani-haar",
+      "facts": {
+        "productType": "FINE_JEWELLERY",
+        "categorySlug": "necklaces",
+        "titleEn": "Rani haar with pearls",
+        "metal": "GOLD",
+        "netWeightGrams": 88
+      },
+      "expected": {
+        "pieceTypes": ["NECKLACE"],
+        "necklaceLength": "RANI_HAAR",
+        "styleFamily": "PEARL",
+        "stoneColours": ["WHITE"],
+        "metalTone": "YELLOW"
+      }
+    },
+    {
+      "id": "meenakari-bangles",
+      "facts": {
+        "productType": "ARTIFICIAL_JEWELLERY",
+        "categorySlug": "bangles-bracelets",
+        "titleEn": "Meenakari bangles, pair",
+        "plating": "GOLD"
+      },
+      "expected": {
+        "pieceTypes": ["BANGLES"],
+        "styleFamily": "MEENAKARI",
+        "metalTone": "YELLOW"
+      }
+    },
+    {
+      "id": "ruby-tikka",
+      "facts": {
+        "productType": "ARTIFICIAL_JEWELLERY",
+        "categorySlug": "tikka-jhoomar",
+        "titleEn": "Maang tikka with ruby centre",
+        "plating": "GOLD"
+      },
+      "expected": {
+        "pieceTypes": ["MAANG_TIKKA"],
+        "stoneColours": ["RED"],
+        "metalTone": "YELLOW"
+      }
+    },
+    {
+      "id": "jhoomar",
+      "facts": {
+        "productType": "ARTIFICIAL_JEWELLERY",
+        "categorySlug": "tikka-jhoomar",
+        "titleEn": "Jhoomar (pasa) for mehndi",
+        "plating": "GOLD"
+      },
+      "expected": {
+        "pieceTypes": ["JHOOMAR"],
+        "occasions": ["MEHNDI"]
+      }
+    },
+    {
+      "id": "nath",
+      "facts": {
+        "productType": "ARTIFICIAL_JEWELLERY",
+        "categorySlug": "nose-pins",
+        "titleEn": "Bridal nath with pearl chain",
+        "plating": "GOLD"
+      },
+      "expected": {
+        "pieceTypes": ["NATH"],
+        "heaviness": "BRIDAL",
+        "occasions": ["BARAT"],
+        "stoneColours": ["WHITE"]
+      }
+    },
+    {
+      "id": "nose-pin",
+      "facts": {
+        "productType": "FINE_JEWELLERY",
+        "categorySlug": "nose-pins",
+        "titleEn": "Diamond nose pin",
+        "metal": "GOLD",
+        "gemstones": ["diamond"]
+      },
+      "expected": {
+        "pieceTypes": ["NOSE_PIN"],
+        "stoneColours": ["WHITE"],
+        "metalTone": "YELLOW"
+      }
+    },
+    {
+      "id": "payal",
+      "facts": {
+        "productType": "FINE_JEWELLERY",
+        "categorySlug": "anklets",
+        "titleEn": "Silver payal with ghungroo",
+        "metal": "SILVER"
+      },
+      "expected": {
+        "pieceTypes": ["ANKLET"],
+        "metalTone": "WHITE"
+      }
+    },
+    {
+      "id": "chandbali",
+      "facts": {
+        "productType": "ARTIFICIAL_JEWELLERY",
+        "categorySlug": "earrings",
+        "titleEn": "Kundan chandbalis",
+        "plating": "GOLD"
+      },
+      "expected": {
+        "pieceTypes": ["EARRINGS"],
+        "earringType": "CHANDBALI",
+        "styleFamily": "KUNDAN"
+      }
+    },
+    {
+      "id": "hoops",
+      "facts": {
+        "productType": "FINE_JEWELLERY",
+        "categorySlug": "earrings",
+        "titleEn": "Minimal gold hoops",
+        "metal": "GOLD"
+      },
+      "expected": {
+        "pieceTypes": ["EARRINGS"],
+        "earringType": "HOOPS",
+        "styleFamily": "MINIMAL",
+        "metalTone": "YELLOW"
+      }
+    },
+    {
+      "id": "emerald-pendant",
+      "facts": {
+        "productType": "FINE_JEWELLERY",
+        "categorySlug": "pendants-lockets",
+        "titleEn": "Emerald pendant on chain",
+        "metal": "GOLD",
+        "gemstones": ["emerald"]
+      },
+      "expected": {
+        "pieceTypes": ["PENDANT"],
+        "stoneColours": ["GREEN"],
+        "metalTone": "YELLOW"
+      }
+    },
+    {
+      "id": "sapphire-ring",
+      "facts": {
+        "productType": "FINE_JEWELLERY",
+        "categorySlug": "rings",
+        "titleEn": "Sapphire ring in platinum",
+        "metal": "PLATINUM",
+        "gemstones": ["sapphire"]
+      },
+      "expected": {
+        "pieceTypes": ["RING"],
+        "metalTone": "WHITE",
+        "stoneColours": ["BLUE"]
+      }
+    },
+    {
+      "id": "turquoise-set",
+      "facts": {
+        "productType": "ARTIFICIAL_JEWELLERY",
+        "categorySlug": "sets",
+        "titleEn": "Afghani turquoise set",
+        "plating": "NONE",
+        "baseMaterial": "GERMAN_SILVER"
+      },
+      "expected": {
+        "pieceTypes": ["NECKLACE", "EARRINGS"],
+        "styleFamily": "OXIDISED_TRIBAL",
+        "stoneColours": ["TEAL"]
+      }
+    },
+    {
+      "id": "temple-necklace",
+      "facts": {
+        "productType": "ARTIFICIAL_JEWELLERY",
+        "categorySlug": "necklaces",
+        "titleEn": "Temple necklace with goddess motifs",
+        "plating": "GOLD"
+      },
+      "expected": {
+        "pieceTypes": ["NECKLACE"],
+        "styleFamily": "TEMPLE",
+        "metalTone": "YELLOW"
+      }
+    },
+    {
+      "id": "jadau-set",
+      "facts": {
+        "productType": "ARTIFICIAL_JEWELLERY",
+        "categorySlug": "sets",
+        "titleEn": "Jadau set with matha patti",
+        "plating": "GOLD"
+      },
+      "expected": {
+        "pieceTypes": ["NECKLACE", "EARRINGS", "MATHA_PATTI"],
+        "styleFamily": "JADAU"
+      }
+    },
+    {
+      "id": "haath-phool",
+      "facts": {
+        "productType": "ARTIFICIAL_JEWELLERY",
+        "categorySlug": "bangles-bracelets",
+        "titleEn": "Haath phool with kundan",
+        "plating": "GOLD",
+        "descriptionEn": "A hand ornament joining a ring to a bracelet."
+      },
+      "expected": {
+        "pieceTypes": ["HAATH_PHOOL"],
+        "styleFamily": "KUNDAN"
+      }
+    },
+    {
+      "id": "urdu-kundan-jhumkay",
+      "facts": {
+        "productType": "ARTIFICIAL_JEWELLERY",
+        "categorySlug": "earrings",
+        "titleEn": "Earrings",
+        "titleUr": "کندن جھمکے",
+        "plating": "GOLD"
+      },
+      "expected": {
+        "pieceTypes": ["EARRINGS"],
+        "styleFamily": "KUNDAN",
+        "earringType": "JHUMKAY"
+      }
+    },
+    {
+      "id": "plain-chain",
+      "facts": {
+        "productType": "FINE_JEWELLERY",
+        "categorySlug": "chains",
+        "titleEn": "Gold chain, 20 inch",
+        "metal": "GOLD"
+      },
+      "expected": {
+        "pieceTypes": ["CHAIN"],
+        "metalTone": "YELLOW",
+        "stoneColours": []
+      }
+    },
+    {
+      "id": "eid-bangles",
+      "facts": {
+        "productType": "ARTIFICIAL_JEWELLERY",
+        "categorySlug": "bangles-bracelets",
+        "titleEn": "Glass and gold bangles for Eid",
+        "plating": "GOLD"
+      },
+      "expected": {
+        "pieceTypes": ["BANGLES"],
+        "occasions": ["EID"]
+      }
+    },
+    {
+      "id": "walima-set",
+      "facts": {
+        "productType": "ARTIFICIAL_JEWELLERY",
+        "categorySlug": "sets",
+        "titleEn": "Pastel pink set for the walima",
+        "plating": "GOLD"
+      },
+      "expected": {
+        "pieceTypes": ["NECKLACE", "EARRINGS"],
+        "occasions": ["WALIMA"],
+        "stoneColours": ["PINK"]
+      }
+    },
+    {
+      "id": "party-cuffs",
+      "facts": {
+        "productType": "ARTIFICIAL_JEWELLERY",
+        "categorySlug": "earrings",
+        "titleEn": "Statement ear cuffs for parties",
+        "plating": "SILVER"
+      },
+      "expected": {
+        "pieceTypes": ["EARRINGS"],
+        "earringType": "EAR_CUFFS",
+        "heaviness": "HEAVY",
+        "occasions": ["PARTY"]
+      }
+    },
+    {
+      "id": "wall-art",
+      "facts": {
+        "productType": "HANDMADE_ART",
+        "categorySlug": "wall-art",
+        "titleEn": "Calligraphy wall art"
+      },
+      "expected": {
+        "pieceTypes": []
+      }
+    },
+    {
+      "id": "mens-kara",
+      "facts": {
+        "productType": "FINE_JEWELLERY",
+        "categorySlug": "mens",
+        "titleEn": "Men's silver kara",
+        "metal": "SILVER"
+      },
+      "expected": {
+        "metalTone": "WHITE"
+      }
+    },
+    {
+      "id": "amethyst-drops",
+      "facts": {
+        "productType": "ARTIFICIAL_JEWELLERY",
+        "categorySlug": "earrings",
+        "titleEn": "Amethyst drops",
+        "plating": "GOLD"
+      },
+      "expected": {
+        "pieceTypes": ["EARRINGS"],
+        "earringType": "DROPS",
+        "stoneColours": ["PURPLE"]
+      }
+    },
+    {
+      "id": "collar-hansli",
+      "facts": {
+        "productType": "ARTIFICIAL_JEWELLERY",
+        "categorySlug": "necklaces",
+        "titleEn": "Hansli collar necklace",
+        "plating": "GOLD"
+      },
+      "expected": {
+        "pieceTypes": ["NECKLACE"],
+        "necklaceLength": "COLLAR"
+      }
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
-import type { AiProvider, Reply, ToolSpec, Turn, Usage } from './provider.js';
+import type { AiProvider, PromptImage, Reply, ToolSpec, Turn, Usage } from './provider.js';
 
 type Effort = 'low' | 'medium' | 'high' | 'xhigh' | 'max';
 type BetaMessage = Anthropic.Beta.Messages.BetaMessage;
@@ -124,11 +124,30 @@ export class AnthropicProvider implements AiProvider {
     };
   }
 
-  async structured(input: { system: string; prompt: string; schema: Record<string, unknown> }) {
+  async structured(input: {
+    system: string;
+    prompt: string;
+    schema: Record<string, unknown>;
+    images?: PromptImage[];
+  }) {
+    const images = (input.images ?? []).map((image) => ({
+      type: 'image' as const,
+      source: {
+        type: 'base64' as const,
+        media_type: image.mediaType,
+        data: Buffer.from(image.data).toString('base64'),
+      },
+    }));
     const message = await this.send({
       system: [{ type: 'text', text: input.system, cache_control: { type: 'ephemeral' } }],
       output_config: { effort: this.effort, format: { type: 'json_schema', schema: input.schema } },
-      messages: [{ role: 'user', content: input.prompt }],
+      messages: [
+        {
+          role: 'user',
+          content:
+            images.length > 0 ? [...images, { type: 'text', text: input.prompt }] : input.prompt,
+        },
+      ],
     });
     const refused = message.stop_reason === 'refusal';
     const text = message.content.find((block) => block.type === 'text');

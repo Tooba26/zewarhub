@@ -21,6 +21,8 @@
     "platform-role": "nest build -p tsconfig.build.json && node dist/scripts/grant-platform-role.js",
     "seed:demo": "nest build -p tsconfig.build.json && node dist/scripts/seed-demo.js",
     "outbox:replay": "nest build -p tsconfig.build.json && node dist/scripts/replay-outbox.js",
+    "profiles:backfill": "nest build -p tsconfig.build.json && node dist/scripts/backfill-style-profiles.js",
+    "eval:profiles": "nest build -p tsconfig.build.json && node dist/scripts/eval-style-profiles.js",
     "test:clamav": "vitest run --project clamav"
   },
   "dependencies": {
