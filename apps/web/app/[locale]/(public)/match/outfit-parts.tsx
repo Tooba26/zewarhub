@@ -8,6 +8,7 @@ import {
   NECKLINES,
   OCCASIONS,
   PIECE_SLOTS,
+  UNDERTONES,
   WORK_DENSITY,
   type ColourFamily,
   type ColourRole,
@@ -179,6 +180,7 @@ export function ProfileReview({
       workDensity: profile.workDensity,
       neckline: profile.neckline,
       occasion: profile.occasion,
+      undertone: profile.undertone ?? null,
       budgetMinor: budgetMinor || null,
       slots,
     });
@@ -344,6 +346,16 @@ export function ProfileReview({
               }}
             />
           </div>
+          <Chips
+            legend={t('undertone')}
+            hint={t('undertoneHint')}
+            options={UNDERTONES}
+            chosen={profile.undertone ? [profile.undertone] : []}
+            label={(value) => t(`undertone_${value}`)}
+            onToggle={(value) => {
+              setProfile({ ...profile, undertone: profile.undertone === value ? null : value });
+            }}
+          />
           <Chips
             legend={t('slots')}
             hint={t('slotsHint')}

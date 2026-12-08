@@ -4,7 +4,13 @@ import type { Env } from '../../platform/config/env.js';
 import { ClamdScanner, EicarOnlyScanner } from '../../platform/scanning/scanner.js';
 import { AI_MEDIA_DETECTOR, MockDetector, NoDetector } from '../media/detector.js';
 import { MediaPipeline } from '../media/media-pipeline.js';
-import { FileScanProcessor, MALWARE_SCANNER, MEDIA_PIPELINE } from './file-scan.processor.js';
+import { TryOnPipeline } from '../try-on/try-on.pipeline.js';
+import {
+  FileScanProcessor,
+  MALWARE_SCANNER,
+  MEDIA_PIPELINE,
+  TRY_ON_PIPELINE,
+} from './file-scan.processor.js';
 
 /** Runs in the worker only. */
 @Module({
@@ -12,6 +18,8 @@ import { FileScanProcessor, MALWARE_SCANNER, MEDIA_PIPELINE } from './file-scan.
     FileScanProcessor,
     MediaPipeline,
     { provide: MEDIA_PIPELINE, useExisting: MediaPipeline },
+    TryOnPipeline,
+    { provide: TRY_ON_PIPELINE, useExisting: TryOnPipeline },
     {
       provide: MALWARE_SCANNER,
       inject: [APP_ENV],

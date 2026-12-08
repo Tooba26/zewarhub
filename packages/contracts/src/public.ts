@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { AiDisclosure } from './media.js';
 import type { PublicStore } from './screening.js';
+import type { PublicTryOn } from './try-on.js';
 import type {
   StorePolicies,
   TrustCriterion,
@@ -113,6 +114,8 @@ export interface PublicProduct {
   variants: PublicVariant[];
   media: PublicMedia[];
   verifications: PublicVerification[];
+  /** Present when the piece can be tried on in the browser. */
+  tryOn: PublicTryOn | null;
   currency: string;
 }
 

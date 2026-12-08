@@ -13,11 +13,13 @@ import { sniffDocumentType } from '../../platform/scanning/sniff.js';
 import { StorageService } from '../../platform/storage/storage.service.js';
 import { TenantDb } from '../../platform/tenancy/tenant-db.js';
 import type { MediaPipeline } from '../media/media-pipeline.js';
+import type { TryOnPipeline } from '../try-on/try-on.pipeline.js';
 import { differenceHash } from '../screening/dhash.js';
 import { documentKey, quarantineKey } from './documents.service.js';
 
 export const MALWARE_SCANNER = Symbol('MALWARE_SCANNER');
 export const MEDIA_PIPELINE = Symbol('MEDIA_PIPELINE');
+export const TRY_ON_PIPELINE = Symbol('TRY_ON_PIPELINE');
 
 /**
  * Checks each uploaded file before anyone can open it, in this order: size, malware, real type.
@@ -36,6 +38,7 @@ export class FileScanProcessor extends WorkerHost {
     private readonly audit: AuditService,
     @Inject(MALWARE_SCANNER) private readonly scanner: MalwareScanner,
     @Inject(MEDIA_PIPELINE) private readonly media: MediaPipeline,
+    @Inject(TRY_ON_PIPELINE) private readonly tryOn: TryOnPipeline,
   ) {
     super();
   }
@@ -43,6 +46,7 @@ export class FileScanProcessor extends WorkerHost {
   /** One worker serves the media queue: verification documents and product media. */
   async process(job: Job): Promise<{ outcome: string }> {
     if (job.name === 'media.uploaded') return this.media.process(job);
+    if (job.name === 'media.try-on') return this.tryOn.process(job);
     if (job.name !== 'file.uploaded') throw new Error(`Unsupported job: ${job.name}`);
     const { fileId, storeId } = fileUploadedPayloadSchema.parse(job.data);
 

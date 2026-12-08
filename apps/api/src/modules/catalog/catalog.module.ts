@@ -12,6 +12,8 @@ import {
 import { CollectionsService } from './collections.service.js';
 import { ImportsController } from './imports.controller.js';
 import { ImportsService } from './imports.service.js';
+import { TryOnController } from '../try-on/try-on.controller.js';
+import { TryOnService, TryOnView } from '../try-on/try-on.service.js';
 import { InventoryService } from './inventory.service.js';
 import { ProductsService } from './products.service.js';
 
@@ -21,6 +23,7 @@ import { ProductsService } from './products.service.js';
     CategoriesController,
     ProductsController,
     MediaController,
+    TryOnController,
     InventoryController,
     CollectionsController,
     ImportsController,
@@ -32,6 +35,8 @@ import { ProductsService } from './products.service.js';
     CollectionsService,
     MediaView,
     MediaService,
+    TryOnView,
+    TryOnService,
     DisputesService,
     ImportsService,
   ],

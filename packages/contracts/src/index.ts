@@ -10,6 +10,7 @@ export * from './imports.js';
 export * from './jobs.js';
 export * from './media.js';
 export * from './outfit.js';
+export * from './try-on.js';
 export * from './screening.js';
 export * from './public.js';
 export * from './stores.js';

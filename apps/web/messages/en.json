@@ -2246,6 +2246,13 @@
     "saveLook": "Save this look",
     "signInToSave": "Sign in to save this look",
     "singlesTitle": "More pieces to consider",
-    "singlesOnlyTitle": "Pieces to consider"
+    "singlesOnlyTitle": "Pieces to consider",
+    "undertone": "Your skin undertone (optional)",
+    "undertoneHint": "Only used if you choose it, to suggest a metal tone. We never guess it from a photo.",
+    "undertone_WARM": "Warm",
+    "undertone_COOL": "Cool",
+    "undertone_NEUTRAL": "Neutral",
+    "reason_UNDERTONE_WARM": "A warm metal tone for the warm undertone you chose",
+    "reason_UNDERTONE_COOL": "A cool metal tone for the cool undertone you chose"
   }
 }

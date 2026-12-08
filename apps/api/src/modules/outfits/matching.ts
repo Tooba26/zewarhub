@@ -137,19 +137,46 @@ const METAL: Record<Exclude<MetallicWork, 'NONE'>, Record<MetalTone, number>> = 
   COPPER: { ROSE: 1, ANTIQUE: 0.9, YELLOW: 0.7, MIXED: 0.7, WHITE: 0.3, OXIDISED: 0.3 },
 };
 
-/** Metal tone against the dress's metallic work: gold zari with yellow or antique gold, and so on. */
+/** Which metal tones flatter an undertone the customer chose. Neutral suits them all. */
+const UNDERTONE_TONES = {
+  WARM: ['YELLOW', 'ROSE', 'ANTIQUE'],
+  COOL: ['WHITE', 'OXIDISED'],
+} as const satisfies Record<string, readonly MetalTone[]>;
+
+/** 1 when the tone flatters the chosen undertone, -1 when it is the other kind, 0 otherwise. */
+function undertoneFit(profile: OutfitProfile, tone: MetalTone): -1 | 0 | 1 {
+  const chosen = profile.undertone;
+  if (!chosen || chosen === 'NEUTRAL' || tone === 'MIXED') return 0;
+  const fits = (UNDERTONE_TONES[chosen] as readonly MetalTone[]).includes(tone);
+  return fits ? 1 : -1;
+}
+
+/**
+ * Metal tone against the dress's metallic work: gold zari with yellow or antique gold, and so on.
+ * An undertone the customer chose nudges the score, and decides it when the dress has no
+ * metallic work to go by.
+ */
 export function metalScore(
   profile: OutfitProfile,
   c: Candidate,
 ): { score: number; reason: MatchReason | null } {
   const work = profile.metallicWork;
-  if (work === null || work === 'NONE' || c.metalTone === null) return { score: 0.6, reason: null };
+  if (c.metalTone === null) return { score: 0.6, reason: null };
+  const fit = undertoneFit(profile, c.metalTone);
+  const undertone: MatchReason | null =
+    fit === 1 && (profile.undertone === 'WARM' || profile.undertone === 'COOL')
+      ? { code: `UNDERTONE_${profile.undertone}` }
+      : null;
+  if (work === null || work === 'NONE') {
+    return { score: fit === 1 ? 0.9 : fit === -1 ? 0.4 : 0.6, reason: undertone };
+  }
   let score = METAL[work][c.metalTone];
   // Gold zari and gold-foil settings are made for each other.
   const foil = c.styleFamily === 'KUNDAN' || c.styleFamily === 'POLKI' || c.styleFamily === 'JADAU';
   if (work === 'GOLD' && foil) score = Math.min(1, score + 0.1);
   const code = `METAL_${work}_WORK` as const;
-  return { score, reason: score >= 0.9 ? { code } : null };
+  const reason = score >= 0.9 ? { code } : undertone;
+  return { score: Math.max(0, Math.min(1, score + fit * 0.1)), reason };
 }
 
 const WEDDING: Occasion[] = ['MEHNDI', 'BARAT', 'WALIMA'];

@@ -24,6 +24,7 @@ import {
   type SaveOutfitLook,
   type StoredMatch,
   type StoredPiece,
+  type PublicTryOn,
 } from '@zewarhub/contracts';
 import type { Redis } from 'ioredis';
 import type { Prisma } from '../../generated/prisma/client.js';
@@ -45,6 +46,7 @@ import {
   outfitQuarantineKey,
   type OutfitOwner,
 } from './outfit-keys.js';
+import { TryOnView } from '../try-on/try-on.service.js';
 import { confirmedProfile } from './outfit-rules.js';
 
 const UPLOAD_WINDOW_SECONDS = 10 * 60;
@@ -77,6 +79,7 @@ export class OutfitsService {
     private readonly storage: StorageService,
     private readonly outbox: OutboxService,
     private readonly cards: ProductCards,
+    private readonly tryOn: TryOnView,
     private readonly crypto: FieldCrypto,
     @Inject(CAPTCHA) private readonly captcha: CaptchaVerifier,
     @Inject(AUTH_VALKEY) private readonly valkey: Redis,
@@ -257,6 +260,7 @@ export class OutfitsService {
     const refs = [...stored.looks.flatMap((l) => l.pieces), ...stored.singles];
     const cards = await this.cards.read(tx, refs);
     const prices = new Map<string, number>();
+    const tryOns = new Map<string, PublicTryOn>();
     const byStore = new Map<string, string[]>();
     for (const ref of refs) {
       if (!cards.has(ref.productId)) continue;
@@ -277,6 +281,9 @@ export class OutfitsService {
         const price = Number(v.priceMinor);
         prices.set(v.productId, Math.min(prices.get(v.productId) ?? price, price));
       }
+      for (const [productId, image] of await this.tryOn.ready(tx, storeId, productIds)) {
+        tryOns.set(productId, image);
+      }
     }
     await this.tenantDb.enterStore(tx, '');
 
@@ -294,6 +301,7 @@ export class OutfitsService {
           text: p.text,
           product: found.card,
           priceMinor,
+          tryOn: tryOns.get(p.productId) ?? null,
         },
       ];
     };

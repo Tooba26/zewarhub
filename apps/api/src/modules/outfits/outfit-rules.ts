@@ -403,5 +403,6 @@ export function confirmedProfile(
     workDensity: input.workDensity,
     neckline: input.neckline,
     occasion: input.occasion,
+    undertone: input.undertone,
   };
 }

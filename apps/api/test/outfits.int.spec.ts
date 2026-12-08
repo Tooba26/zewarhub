@@ -38,6 +38,7 @@ const CONFIRM = {
   workDensity: 'HEAVY',
   neckline: 'ROUND',
   occasion: 'BARAT',
+  undertone: 'WARM',
   budgetMinor: null,
   slots: ['NECK', 'EARS'],
 };
@@ -273,7 +274,11 @@ describe('outfit matching', () => {
 
   it('matches the confirmed outfit with pieces that are on sale and in stock, and no others', async () => {
     const { view, ticket } = await matched();
-    expect(view.confirmed).toMatchObject({ dressType: 'LEHENGA_CHOLI', neckline: 'ROUND' });
+    expect(view.confirmed).toMatchObject({
+      dressType: 'LEHENGA_CHOLI',
+      neckline: 'ROUND',
+      undertone: 'WARM',
+    });
     expect(view.confirmed?.colours.accent).toMatchObject({ family: 'GREEN', source: 'CUSTOMER' });
     expect(view.match).toMatchObject({ status: 'READY', usedAi: true });
 

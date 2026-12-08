@@ -760,6 +760,7 @@ model Product {
   collections CollectionProduct[]
   media       MediaAsset[]
   style       ProductStyleProfile?
+  tryOn       TryOnAsset?
 
   @@unique([id, storeId])
   @@index([storeId, status, id])
@@ -1933,4 +1934,45 @@ model OutfitMatch {
 
   @@index([outfitId, createdAt])
   @@map("outfit_matches")
+}
+
+enum TryOnKind {
+  EARRING
+  NECKLACE
+  TIKKA
+}
+
+enum TryOnStatus {
+  AWAITING_UPLOAD
+  PROCESSING
+  READY
+  REJECTED
+  FAILED
+}
+
+/// A clean cut-out of one piece on a transparent background, with its real size, for the try-on
+/// preview. Only the checked, re-encoded image is ever shown.
+model TryOnAsset {
+  productId    String      @id @map("product_id") @db.Uuid
+  storeId      String      @map("store_id") @db.Uuid
+  kind         TryOnKind
+  status       TryOnStatus @default(AWAITING_UPLOAD)
+  rejectReason String?     @map("reject_reason")
+  /// What the seller measured: the longest side of the piece as shown in the image.
+  longSideMm   Int         @map("long_side_mm")
+  widthMm      Int?        @map("width_mm")
+  heightMm     Int?        @map("height_mm")
+  width        Int?
+  height       Int?
+  sizeBytes    Int         @map("size_bytes")
+  storageKey   String?     @map("storage_key")
+  uploadedBy   String      @map("uploaded_by") @db.Uuid
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  processedAt  DateTime?   @map("processed_at") @db.Timestamptz(6)
+
+  product Product @relation(fields: [productId, storeId], references: [id, storeId], onDelete: Cascade)
+
+  @@unique([productId, storeId])
+  @@index([storeId])
+  @@map("try_on_assets")
 }
