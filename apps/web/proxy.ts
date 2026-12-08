@@ -1,7 +1,7 @@
 import createIntlMiddleware from 'next-intl/middleware';
 import { NextRequest, NextResponse } from 'next/server';
 import { routing } from './i18n/routing';
-import { buildCsp } from './lib/csp';
+import { buildCsp, isTryOnPath, permissionsPolicy } from './lib/csp';
 import { apiTargetFor } from './lib/api-proxy';
 
 const handleLocaleRouting = createIntlMiddleware(routing);
@@ -16,12 +16,14 @@ export function proxy(request: NextRequest) {
   const apiTarget = apiTargetFor(request.nextUrl, process.env['API_INTERNAL_URL']);
   if (apiTarget) return NextResponse.rewrite(apiTarget);
 
+  const tryOn = isTryOnPath(request.nextUrl.pathname);
   const nonce = crypto.randomUUID().replaceAll('-', '');
   const csp = buildCsp(
     nonce,
     process.env.NODE_ENV === 'development',
     process.env['STORAGE_PUBLIC_ORIGIN'],
     Boolean(process.env['TURNSTILE_SITE_KEY']),
+    tryOn,
   );
 
   // Next reads the nonce from this request header while rendering.
@@ -33,13 +35,14 @@ export function proxy(request: NextRequest) {
 
   const response = handleLocaleRouting(new NextRequest(request, { headers: requestHeaders }));
   response.headers.set('content-security-policy', csp);
+  response.headers.set('permissions-policy', permissionsPolicy(tryOn));
   return response;
 }
 
 export const config = {
   matcher: [
     {
-      source: '/((?!_next/static|_next/image|favicon.ico|icon.svg|healthz).*)',
+      source: '/((?!_next/static|_next/image|favicon.ico|icon.svg|healthz|mediapipe/).*)',
       // Prefetches do not render a new document, so they need no nonce.
       missing: [
         { type: 'header', key: 'next-router-prefetch' },

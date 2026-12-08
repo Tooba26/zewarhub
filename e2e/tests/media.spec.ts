@@ -40,7 +40,8 @@ test.describe('product media', () => {
     for (const name of [/^No AI/, /^Edited with AI/, /^Made with AI/]) {
       await expect(page.getByRole('radio', { name })).not.toBeChecked();
     }
-    const files = page.locator('input[type="file"]');
+    // Photos come first on this step; the try-on image has its own picker below.
+    const files = page.locator('input[type="file"]').first();
     await files.setInputFiles(RING);
     await expect(page.getByText('Choose an answer about AI first.')).toBeVisible();
     await expect(page.getByText('No photos yet. Publishing needs at least one.')).toBeVisible();

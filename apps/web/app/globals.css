@@ -816,6 +816,13 @@
     opacity: 0.09;
   }
 
+  /* A checkerboard behind a cut-out, so the seller sees what is transparent. */
+  .checker {
+    background:
+      repeating-conic-gradient(rgb(128 128 128 / 0.28) 0% 25%, transparent 0% 50%) 0 0 / 18px 18px,
+      var(--surface);
+  }
+
   /* The dark velvet a piece sits on, in its case. */
   .velvet {
     background:

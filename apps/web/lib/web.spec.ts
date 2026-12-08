@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { apiTargetFor } from './api-proxy';
 import { fetchApiStatus } from './api-status';
-import { buildCsp } from './csp';
+import { buildCsp, isTryOnPath, permissionsPolicy } from './csp';
 
 const API = 'http://api:4000';
 
@@ -35,6 +35,17 @@ describe('buildCsp', () => {
     expect(csp).not.toContain('unsafe-eval');
     expect(csp).not.toMatch(/script-src[^;]*unsafe-inline/);
     expect(csp).toContain("frame-ancestors 'none'");
+    // WebAssembly and the camera are for the try-on page alone.
+    expect(csp).not.toContain('wasm-unsafe-eval');
+    expect(buildCsp('abc', false, undefined, false, true)).toMatch(
+      /script-src[^;]*'wasm-unsafe-eval'/,
+    );
+    expect(buildCsp('abc', false, undefined, false, true)).not.toMatch(/'unsafe-eval'/);
+    expect(isTryOnPath('/ur/try-on')).toBe(true);
+    expect(isTryOnPath('/en/try-on/x')).toBe(false);
+    expect(isTryOnPath('/en/match')).toBe(false);
+    expect(permissionsPolicy(false)).toBe('camera=(), microphone=(), geolocation=()');
+    expect(permissionsPolicy(true)).toBe('camera=(self), microphone=(), geolocation=()');
   });
 
   it('allows eval only in development', () => {

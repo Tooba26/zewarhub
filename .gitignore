@@ -24,3 +24,6 @@ Thumbs.db
 
 # Local stack without Docker: binaries, data and logs (pnpm local:*)
 .local/
+
+# Copied from the package before each dev run and build (apps/web/scripts/copy-mediapipe.mjs)
+apps/web/public/mediapipe/wasm/

@@ -136,7 +136,9 @@ describe('try-on images', () => {
     });
     const tryOn = await shown();
     expect(tryOn).toMatchObject({ kind: 'EARRING', widthMm: 20, heightMm: 40 });
-    const image = await fetch(tryOn?.url ?? '');
+    const image = await fetch(tryOn?.url ?? '', { headers: { origin: ORIGIN } });
+    // The browser may read the image, so a finished try-on picture can be saved.
+    expect(image.headers.get('access-control-allow-origin')).toBeTruthy();
     expect(image.status).toBe(200);
     expect(image.headers.get('content-type')).toBe('image/webp');
     // The margin is gone: the image is exactly the piece.

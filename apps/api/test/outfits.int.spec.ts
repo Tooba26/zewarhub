@@ -294,6 +294,8 @@ describe('outfit matching', () => {
     const first = look?.pieces[0];
     expect(first?.priceMinor).toBe(8_500_000);
     expect(first?.storeName).toBeTruthy();
+    // No seller has made a try-on image for it, so none is offered.
+    expect(first?.tryOn).toBeNull();
     expect(first?.text).toBe('It goes with the colours of the dress.');
     expect(first?.reasons.map((r) => r.code)).toEqual(
       expect.arrayContaining(['ECHO_ACCENT', 'METAL_GOLD_WORK']),
