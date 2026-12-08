@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { MediaView } from '../media/media-view.js';
 import { ReportsModule } from '../reports/reports.module.js';
 import { ProductCards } from '../storefront/product-cards.js';
+import { TryOnView } from '../try-on/try-on.service.js';
 import { OutfitsController } from './outfits.controller.js';
 import { OutfitsService } from './outfits.service.js';
 
@@ -9,6 +10,6 @@ import { OutfitsService } from './outfits.service.js';
 @Module({
   imports: [ReportsModule],
   controllers: [OutfitsController],
-  providers: [OutfitsService, MediaView, ProductCards],
+  providers: [OutfitsService, MediaView, ProductCards, TryOnView],
 })
 export class OutfitsModule {}

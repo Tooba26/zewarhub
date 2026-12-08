@@ -38,6 +38,7 @@ const CONFIRM = {
   workDensity: 'HEAVY',
   neckline: 'ROUND',
   occasion: 'BARAT',
+  undertone: 'WARM',
   budgetMinor: null,
   slots: ['NECK', 'EARS'],
 };
@@ -273,7 +274,11 @@ describe('outfit matching', () => {
 
   it('matches the confirmed outfit with pieces that are on sale and in stock, and no others', async () => {
     const { view, ticket } = await matched();
-    expect(view.confirmed).toMatchObject({ dressType: 'LEHENGA_CHOLI', neckline: 'ROUND' });
+    expect(view.confirmed).toMatchObject({
+      dressType: 'LEHENGA_CHOLI',
+      neckline: 'ROUND',
+      undertone: 'WARM',
+    });
     expect(view.confirmed?.colours.accent).toMatchObject({ family: 'GREEN', source: 'CUSTOMER' });
     expect(view.match).toMatchObject({ status: 'READY', usedAi: true });
 
@@ -289,6 +294,8 @@ describe('outfit matching', () => {
     const first = look?.pieces[0];
     expect(first?.priceMinor).toBe(8_500_000);
     expect(first?.storeName).toBeTruthy();
+    // No seller has made a try-on image for it, so none is offered.
+    expect(first?.tryOn).toBeNull();
     expect(first?.text).toBe('It goes with the colours of the dress.');
     expect(first?.reasons.map((r) => r.code)).toEqual(
       expect.arrayContaining(['ECHO_ACCENT', 'METAL_GOLD_WORK']),

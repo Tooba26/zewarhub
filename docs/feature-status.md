@@ -306,6 +306,24 @@ What works today, updated at the end of each milestone.
 | Try-on preview, styled board, seller cut-out tool                                                                                               | Not started | M15b                                                                                         |
 | Urdu text for the match page                                                                                                                    | Draft       | Needs the native Urdu review                                                                 |
 
+## Try-on preview (M15b)
+
+| Feature                                                                                                                                        | Status      | Evidence                                                                                                                                                             |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Skin undertone the customer may choose (warm, cool, neutral) steers the metal tone; it is never read from a photo                              | Working     | Unit tests (decides with no metallic work, only nudges with it); integration test keeps it on the confirmed outfit                                                   |
+| Try-on image per piece: a cut-out with its real size, kept in `try_on_assets`, one per piece                                                   | Working     | Integration test `try-on.int.spec.ts`; row-level security per store                                                                                                  |
+| Seller's tool cuts the piece out of a photo in the browser (plain backgrounds), with a slider and a preview before anything is sent            | Working     | Unit tests of the cut-out; browser test `try-on.spec.ts`                                                                                                             |
+| Upload is scanned, must really be a cut-out, is trimmed to the piece and re-encoded; anything else is turned away with a reason                | Working     | Unit and integration tests (uncut photo, empty image, too small, not an image)                                                                                       |
+| "Try it on" appears on product pages and match results only for pieces that have a ready image                                                 | Working     | Integration test (none before, none after rejection or removal); browser test                                                                                        |
+| Photo of the customer: face points found by a model that runs in the browser; earrings, tikka and necklace drawn at real size against the iris | Partial     | Geometry unit-tested with made-up face points. The browser test proves the model loads and runs (a photo with no face). Not yet checked against photos of real faces |
+| Live camera: pieces follow the face                                                                                                            | Partial     | Same code path as the photo; not covered by a browser test (no camera in CI)                                                                                         |
+| Customer can drag, nudge with buttons, resize and reset each piece                                                                             | Working     | Browser test (buttons and size); unit test of picking a piece                                                                                                        |
+| Styled board: dress photo with the pieces beside it at one scale, saved as a picture                                                           | Working     | Unit test of the layout; browser test saves the picture                                                                                                              |
+| Nothing is uploaded for the try-on; the model and its runtime are served from this site                                                        | Working     | Model committed under `apps/web/public/mediapipe`; camera and WebAssembly are allowed on `/try-on` only (unit test of the headers; browser test checks the header)   |
+| Every preview says "Approximate preview: size and colour may differ."                                                                          | Working     | Browser test                                                                                                                                                         |
+| Bangles and rings on hands                                                                                                                     | Not started | Later, with hand landmarks, as the plan says                                                                                                                         |
+| Urdu text for try-on                                                                                                                           | Draft       | Needs the native Urdu review                                                                                                                                         |
+
 ## Later milestones
 
 | Milestone | Feature area                                                        | Status              |
@@ -324,5 +342,5 @@ What works today, updated at the end of each milestone.
 | M12       | Local setup without Docker                                          | Approved 2026-12-02 |
 | M13       | Customer accounts, addresses, saved pieces and looks, export/delete | Approved 2026-12-04 |
 | M14       | Style profiles for jewellery                                        | Approved 2026-12-08 |
-| M15a      | Outfit analysis and matching                                        | Awaiting approval   |
-| M15b      | Try-on preview, styled board, seller cut-out tool                   | Not started         |
+| M15a      | Outfit analysis and matching                                        | Approved 2026-12-08 |
+| M15b      | Try-on preview, styled board, seller cut-out tool                   | Awaiting approval   |

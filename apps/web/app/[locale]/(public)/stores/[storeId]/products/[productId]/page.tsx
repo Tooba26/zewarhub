@@ -1,9 +1,17 @@
 import type { PublicProduct, VerificationLevel } from '@zewarhub/contracts';
-import { BadgeCheck, Flag, ShieldCheck, Store, UserRound, type LucideIcon } from 'lucide-react';
+import {
+  BadgeCheck,
+  Flag,
+  ShieldCheck,
+  Store,
+  UserRound,
+  WandSparkles,
+  type LucideIcon,
+} from 'lucide-react';
 import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { LinkButton } from '@/components/ui/button';
+import { buttonClasses, LinkButton } from '@/components/ui/button';
 import { Breadcrumbs, Case, Figure } from '@/components/ui/content';
 import { BusyNotice } from '@/components/public/busy-notice';
 import { Badge, type Tone } from '@/components/ui/feedback';
@@ -53,6 +61,7 @@ export default async function PublicProductPage({ params }: Props) {
   ]);
   if (!product) return <BusyNotice />;
   const ur = locale === 'ur';
+  const tryOn = await getTranslations('tryOn');
   const title = ur && product.titleUr ? product.titleUr : product.titleEn;
   const description = ur && product.descriptionUr ? product.descriptionUr : product.descriptionEn;
   const money = (minor: number) => formatMoney(rupees(minor), locale);
@@ -159,6 +168,19 @@ export default async function PublicProductPage({ params }: Props) {
           </ul>
 
           <PurchasePanel storeId={storeId} productId={productId} variants={product.variants} />
+
+          {product.tryOn ? (
+            <div>
+              {/* A full page load: the try-on page has its own camera and model permissions. */}
+              <a
+                href={`/${locale}/try-on?items=${storeId}:${productId}`}
+                className={buttonClasses('secondary')}
+              >
+                <WandSparkles aria-hidden className="size-4" />
+                {tryOn('tryThis')}
+              </a>
+            </div>
+          ) : null}
 
           {description ? <p className="whitespace-pre-wrap">{description}</p> : null}
 

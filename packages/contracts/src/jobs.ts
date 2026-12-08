@@ -106,6 +106,13 @@ export const mediaUploadedPayloadSchema = z.object({
 });
 export type MediaUploadedPayload = z.infer<typeof mediaUploadedPayloadSchema>;
 
+/** Checks and prepares a seller's try-on cut-out. */
+export const tryOnUploadedPayloadSchema = z.object({
+  productId: z.uuid(),
+  storeId: z.uuid(),
+});
+export type TryOnUploadedPayload = z.infer<typeof tryOnUploadedPayloadSchema>;
+
 /** Builds one requested report file in the background. */
 export const reportExportPayloadSchema = z.object({
   exportId: z.uuid(),
@@ -191,6 +198,7 @@ export const OUTBOX_EVENTS = {
   'store.staff-invitation': { queue: 'notifications', payload: staffInvitationPayloadSchema },
   'file.uploaded': { queue: 'media', payload: fileUploadedPayloadSchema },
   'media.uploaded': { queue: 'media', payload: mediaUploadedPayloadSchema },
+  'media.try-on': { queue: 'media', payload: tryOnUploadedPayloadSchema },
   'store.status-email': { queue: 'notifications', payload: storeStatusEmailPayloadSchema },
   'store.appeal-email': { queue: 'notifications', payload: appealEmailPayloadSchema },
   'store.screen': { queue: 'screening', payload: storeScreenPayloadSchema },

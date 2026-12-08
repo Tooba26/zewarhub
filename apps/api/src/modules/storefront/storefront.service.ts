@@ -25,6 +25,7 @@ import { AppException } from '../../platform/errors/app.exception.js';
 import { OutboxService } from '../../platform/outbox/outbox.service.js';
 import { TenantDb, type TenantTx } from '../../platform/tenancy/tenant-db.js';
 import { MediaView } from '../media/media-view.js';
+import { TryOnView } from '../try-on/try-on.service.js';
 import { CAPTCHA, type CaptchaVerifier } from '../reports/captcha.js';
 import { refreshTrust } from '../trust/trust-score.js';
 import { DemandCounter } from './demand-counter.js';
@@ -57,6 +58,7 @@ export class StorefrontService {
     private readonly tenantDb: TenantDb,
     private readonly media: MediaView,
     private readonly cards: ProductCards,
+    private readonly tryOn: TryOnView,
     private readonly demand: DemandCounter,
     private readonly outbox: OutboxService,
     private readonly crypto: FieldCrypto,
@@ -327,6 +329,7 @@ export class StorefrontService {
           rateDate: rules.has(v.id) ? (rateDates.get(v.id) ?? null) : null,
         })),
         media: media.filter((m) => m.url),
+        tryOn: (await this.tryOn.ready(tx, storeId, [p.id])).get(p.id) ?? null,
         verifications: verifications.map((v) => ({
           kind: v.kind,
           issuer: v.issuer,

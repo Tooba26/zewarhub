@@ -57,6 +57,7 @@ import { StockPanel } from './stock-panel';
 import { SuggestPanel } from './suggest-panel';
 import { PricingPanel } from './pricing-panel';
 import { StylePanel } from './style-panel';
+import { TryOnPanel } from './try-on-panel';
 import { VerificationsPanel } from './verifications-panel';
 
 const STEP_ICONS: Record<Step, LucideIcon> = {
@@ -475,6 +476,9 @@ export function ProductEditor({
             editable={editable}
             onChange={mediaChanged}
           />
+        ) : null}
+        {step === 'media' && hasStyle ? (
+          <TryOnPanel storeId={storeId} productId={product.id} editable={editable} />
         ) : null}
         {step === 'stock' ? (
           <StockPanel

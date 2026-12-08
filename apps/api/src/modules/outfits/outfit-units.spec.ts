@@ -220,11 +220,13 @@ describe('building the analysis', () => {
         workDensity: null,
         neckline: null,
         occasion: null,
+        undertone: 'WARM',
         budgetMinor: null,
         slots: [],
       },
       profile(),
     );
+    expect(confirmed.undertone).toBe('WARM');
     expect(confirmed.colours.base).toEqual(analysed.base);
     expect(confirmed.colours.accent).toEqual({
       family: 'BLUE',
@@ -297,6 +299,39 @@ describe('scoring', () => {
     const silver = profile({ metallicWork: 'SILVER' });
     expect(metalScore(silver, piece({ metalTone: 'OXIDISED' })).score).toBe(0.9);
     expect(metalScore(profile({ metallicWork: null }), piece()).score).toBe(0.6);
+  });
+
+  it('lets an undertone the customer chose steer the metal tone, and never decides it for them', () => {
+    const plain = profile({ metallicWork: null });
+    const yellow = piece({ metalTone: 'YELLOW' });
+    const white = piece({ metalTone: 'WHITE' });
+    // With no metallic work to go by, the undertone decides.
+    expect(metalScore({ ...plain, undertone: 'WARM' }, yellow)).toEqual({
+      score: 0.9,
+      reason: { code: 'UNDERTONE_WARM' },
+    });
+    expect(metalScore({ ...plain, undertone: 'WARM' }, white)).toEqual({
+      score: 0.4,
+      reason: null,
+    });
+    expect(metalScore({ ...plain, undertone: 'COOL' }, white).reason).toEqual({
+      code: 'UNDERTONE_COOL',
+    });
+    // Neutral, or no choice, changes nothing.
+    expect(metalScore({ ...plain, undertone: 'NEUTRAL' }, white)).toEqual(metalScore(plain, white));
+    // With gold work it only nudges: gold still goes with gold.
+    const cool = profile({ undertone: 'COOL' });
+    expect(metalScore(cool, yellow).score).toBeGreaterThan(metalScore(cool, white).score);
+    expect(metalScore(cool, yellow).score).toBeLessThan(metalScore(profile(), yellow).score);
+    expect(metalScore(cool, yellow).reason).toEqual({ code: 'METAL_GOLD_WORK' });
+    // An analysis never carries an undertone: only a confirmation can.
+    const analysed = buildAnalysis({
+      draft: null,
+      described: describeOutfit('green kurta for a fair girl with warm skin'),
+      measured: null,
+      chosenOccasion: null,
+    });
+    expect(analysed.profile).not.toHaveProperty('undertone');
   });
 
   it('keeps necklaces off a closed neck under heavy work, and favours earrings', () => {

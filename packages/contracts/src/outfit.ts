@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { PublicProductCard } from './public.js';
+import type { PublicTryOn } from './try-on.js';
 import {
   COLOUR_FAMILIES,
   OCCASIONS,
@@ -41,6 +42,13 @@ export type WorkDensity = (typeof WORK_DENSITY)[number];
 /** HIGH covers a ban, collar or closed neck. */
 export const NECKLINES = ['HIGH', 'ROUND', 'V', 'BOAT', 'SQUARE', 'SWEETHEART', 'DEEP'] as const;
 export type Neckline = (typeof NECKLINES)[number];
+
+/**
+ * A customer may say their own skin undertone, to steer the metal tone. It is only ever their
+ * choice: nothing about a person is read from a photo.
+ */
+export const UNDERTONES = ['WARM', 'COOL', 'NEUTRAL'] as const;
+export type Undertone = (typeof UNDERTONES)[number];
 
 export const COLOUR_ROLES = ['base', 'accent', 'embroidery', 'dupatta'] as const;
 export type ColourRole = (typeof COLOUR_ROLES)[number];
@@ -100,6 +108,8 @@ export const outfitProfileSchema = z.object({
   workDensity: z.enum(WORK_DENSITY).nullable(),
   neckline: z.enum(NECKLINES).nullable(),
   occasion: z.enum(OCCASIONS).nullable(),
+  /** Set only by the customer when confirming; an analysis never has one. */
+  undertone: z.enum(UNDERTONES).nullable().optional(),
 });
 /** Null means "not visible" or "not said": nothing is guessed to fill a field. */
 export type OutfitProfile = z.infer<typeof outfitProfileSchema>;
@@ -204,6 +214,7 @@ export const confirmOutfitSchema = z
     workDensity: z.enum(WORK_DENSITY).nullable(),
     neckline: z.enum(NECKLINES).nullable(),
     occasion: z.enum(OCCASIONS).nullable(),
+    undertone: z.enum(UNDERTONES).nullable().default(null),
     budgetMinor: budget.nullable().default(null),
     slots: slots.default([]),
   })
@@ -233,6 +244,8 @@ export const MATCH_REASON_CODES = [
   'METAL_GOLD_WORK',
   'METAL_SILVER_WORK',
   'METAL_COPPER_WORK',
+  'UNDERTONE_WARM',
+  'UNDERTONE_COOL',
   'NECK_HIGH',
   'NECK_V',
   'NECK_BOAT',
@@ -278,6 +291,8 @@ export interface MatchPiece {
   product: PublicProductCard;
   /** Today's lowest price among options that are in stock, in paisa. */
   priceMinor: number;
+  /** Present when the piece can be tried on in the browser. */
+  tryOn: PublicTryOn | null;
 }
 
 export interface MatchLook {

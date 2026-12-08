@@ -16,6 +16,8 @@ export const rtlClassRule = [
 ];
 
 const config = [
+  // The face model's runtime, copied from its package on every build. Not ours to lint.
+  { ignores: ['public/mediapipe/**'] },
   ...baseConfig(import.meta.dirname),
   ...nextVitals,
   {

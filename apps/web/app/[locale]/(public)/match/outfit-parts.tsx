@@ -8,6 +8,7 @@ import {
   NECKLINES,
   OCCASIONS,
   PIECE_SLOTS,
+  UNDERTONES,
   WORK_DENSITY,
   type ColourFamily,
   type ColourRole,
@@ -27,11 +28,12 @@ import {
   PencilLine,
   Sparkles,
   Trash2,
+  WandSparkles,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { ProductCard } from '@/components/public/product-card';
-import { Button, LinkButton } from '@/components/ui/button';
+import { Button, buttonClasses, LinkButton } from '@/components/ui/button';
 import { Case, Figure } from '@/components/ui/content';
 import { Alert, Badge, EmptyState } from '@/components/ui/feedback';
 import { SelectField, TextField } from '@/components/ui/field';
@@ -179,6 +181,7 @@ export function ProfileReview({
       workDensity: profile.workDensity,
       neckline: profile.neckline,
       occasion: profile.occasion,
+      undertone: profile.undertone ?? null,
       budgetMinor: budgetMinor || null,
       slots,
     });
@@ -345,6 +348,16 @@ export function ProfileReview({
             />
           </div>
           <Chips
+            legend={t('undertone')}
+            hint={t('undertoneHint')}
+            options={UNDERTONES}
+            chosen={profile.undertone ? [profile.undertone] : []}
+            label={(value) => t(`undertone_${value}`)}
+            onToggle={(value) => {
+              setProfile({ ...profile, undertone: profile.undertone === value ? null : value });
+            }}
+          />
+          <Chips
             legend={t('slots')}
             hint={t('slotsHint')}
             options={PIECE_SLOTS}
@@ -377,6 +390,7 @@ function Piece({ piece }: { piece: MatchPiece }) {
   const t = useTranslations('match');
   const style = useTranslations('style');
   const front = useTranslations('storefront');
+  const tryOn = useTranslations('tryOn');
   const locale = useLocale();
   return (
     <li className="flex flex-col gap-2">
@@ -395,6 +409,16 @@ function Piece({ piece }: { piece: MatchPiece }) {
           </Badge>
         ))}
       </div>
+      {piece.tryOn ? (
+        // A full page load: the try-on page has its own camera and model permissions.
+        <a
+          href={`/${locale}/try-on?items=${piece.storeId}:${piece.productId}`}
+          className={cn(buttonClasses('ghost', 'sm'), 'self-start')}
+        >
+          <WandSparkles aria-hidden className="size-4" />
+          {tryOn('tryThis')}
+        </a>
+      ) : null}
       {piece.text ? <p className="t-small px-1">{piece.text}</p> : null}
       <ul className="t-small text-muted flex list-disc flex-col gap-0.5 ps-5">
         {piece.reasons.map((reason) => (
@@ -426,6 +450,7 @@ export function Results({
   onRemove: () => void;
 }) {
   const t = useTranslations('match');
+  const tryOn = useTranslations('tryOn');
   const locale = useLocale();
   const [saved, setSaved] = useState<number[]>([]);
   const [saving, setSaving] = useState<number | null>(null);
@@ -494,6 +519,18 @@ export function Results({
               ))}
             </ul>
             <div className="flex flex-wrap items-center gap-3">
+              {look.pieces.some((piece) => piece.tryOn) ? (
+                <a
+                  href={`/${locale}/try-on?items=${look.pieces
+                    .filter((piece) => piece.tryOn)
+                    .map((piece) => `${piece.storeId}:${piece.productId}`)
+                    .join(',')}`}
+                  className={buttonClasses('primary')}
+                >
+                  <WandSparkles aria-hidden className="size-4" />
+                  {tryOn('tryLook')}
+                </a>
+              ) : null}
               {saved.includes(look.index) ? (
                 <>
                   <p role="status" className="flex items-center gap-2 font-medium">
