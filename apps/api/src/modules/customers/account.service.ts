@@ -20,7 +20,9 @@ import {
 import type { Principal } from '../../platform/auth/access.decorators.js';
 import { AuditService } from '../../platform/audit/audit.service.js';
 import { AppException } from '../../platform/errors/app.exception.js';
+import { StorageService } from '../../platform/storage/storage.service.js';
 import { TenantDb, type TenantTx } from '../../platform/tenancy/tenant-db.js';
+import { outfitPhotoKey, outfitQuarantineKey } from '../outfits/outfit-keys.js';
 import { ProductCards, type FoundCard } from '../storefront/product-cards.js';
 
 /** Account deletion needs a sign-in within this many minutes, matching Better Auth's `freshAge`. */
@@ -80,6 +82,7 @@ export class AccountService {
     private readonly tenantDb: TenantDb,
     private readonly productCards: ProductCards,
     private readonly audit: AuditService,
+    private readonly storage: StorageService,
   ) {}
 
   private run<T>(principal: Principal, work: (tx: TenantTx) => Promise<T>): Promise<T> {
@@ -320,10 +323,25 @@ export class AccountService {
   }
 
   async removeLook(principal: Principal, lookId: string): Promise<void> {
-    const removed = await this.run(principal, (tx) =>
-      tx.savedLook.deleteMany({ where: { id: lookId, userId: principal.userId } }),
-    );
-    if (removed.count === 0) throw notFound();
+    await this.run(principal, async (tx) => {
+      const look = await tx.savedLook.findFirst({
+        where: { id: lookId, userId: principal.userId },
+        select: { outfitId: true },
+      });
+      if (!look) throw notFound();
+      await tx.savedLook.delete({ where: { id: lookId } });
+      // An outfit photo is kept only while a saved look uses it. With the last such look gone, it
+      // is deleted at the next clean-up, or 24 hours after upload if that is still to come.
+      if (look.outfitId) {
+        const others = await tx.savedLook.count({ where: { outfitId: look.outfitId } });
+        if (others === 0) {
+          await tx.outfitAnalysis.updateMany({
+            where: { id: look.outfitId },
+            data: { keptAt: null },
+          });
+        }
+      }
+    });
   }
 
   // ---- Data export --------------------------------------------------------------------------------
@@ -351,7 +369,7 @@ export class AccountService {
           },
         },
       });
-      const [addresses, wishlist, looks, cart] = await Promise.all([
+      const [addresses, wishlist, looks, cart, outfits] = await Promise.all([
         tx.customerAddress.findMany({
           where: { userId: principal.userId },
           orderBy: { createdAt: 'asc' },
@@ -369,8 +387,12 @@ export class AccountService {
           where: { userId: principal.userId },
           orderBy: { createdAt: 'asc' },
         }),
+        tx.outfitAnalysis.findMany({
+          where: { userId: principal.userId },
+          orderBy: { createdAt: 'asc' },
+        }),
       ]);
-      return { user, addresses, wishlist, looks, cart };
+      return { user, addresses, wishlist, looks, cart, outfits };
     });
 
     const orders = await this.tenantDb.platform(
@@ -429,6 +451,14 @@ export class AccountService {
         variantId: c.variantId,
         quantity: c.quantity,
       })),
+      outfits: own.outfits.map((o) => ({
+        id: o.id,
+        createdAt: o.createdAt.toISOString(),
+        description: o.description,
+        photoKept: o.photoKey !== null,
+        understood: o.analysis,
+        confirmed: o.confirmed,
+      })),
       orders: orders.map((o) => ({
         id: o.id,
         placedAt: o.placedAt.toISOString(),
@@ -468,12 +498,24 @@ export class AccountService {
       );
     }
 
+    // Outfit photos live in storage, not in the database, so they are removed by name first.
+    const outfits = await this.run(principal, (tx) =>
+      tx.outfitAnalysis.findMany({
+        where: { userId: principal.userId },
+        select: { id: true, photoKey: true },
+      }),
+    );
+    for (const outfit of outfits) {
+      await this.storage.remove('private', outfit.photoKey ?? outfitPhotoKey(outfit.id));
+      await this.storage.remove('quarantine', outfitQuarantineKey(outfit.id));
+    }
+
     await this.tenantDb.system('customer account deletion', async (tx) => {
       await tx.customer.updateMany({
         where: { userId: principal.userId },
         data: { userId: null, displayName: 'Deleted customer' },
       });
-      // Sign-ins, verification codes, addresses, wishlist and looks all go with the user row.
+      // Sign-ins, verification codes, addresses, wishlist, looks and outfits all go with the user row.
       await tx.user.delete({ where: { id: principal.userId } });
       await this.audit.record(
         {

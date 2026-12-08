@@ -9,6 +9,7 @@ import { cn } from '@/lib/cn';
 
 type Key =
   | 'navShop'
+  | 'navMatch'
   | 'navStores'
   | 'navReview'
   | 'navSell'
@@ -29,6 +30,7 @@ const SELLER_PAGES = new Set(['/sell', '/stores', '/how-it-works']);
 const BUYER: { links: Item[]; action: Item } = {
   links: [
     { href: '/', key: 'navShop' },
+    { href: '/match', key: 'navMatch' },
     { href: '/sell', key: 'navSell' },
     { href: '/sign-in', key: 'navSignIn' },
   ],

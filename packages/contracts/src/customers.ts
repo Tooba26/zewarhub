@@ -130,6 +130,15 @@ export interface CustomerDataExport {
     items: { storeId: string; productId: string }[];
   }[];
   cart: { storeId: string; productId: string; variantId: string; quantity: number }[];
+  /** Outfits matched (M15). The photo itself is not in the file; it is deleted after 24 hours. */
+  outfits: {
+    id: string;
+    createdAt: string;
+    description: string | null;
+    photoKept: boolean;
+    understood: unknown;
+    confirmed: unknown;
+  }[];
   orders: {
     id: string;
     placedAt: string;

@@ -137,6 +137,22 @@ export const styleProfilePayloadSchema = z.object({
 });
 export type StyleProfilePayload = z.infer<typeof styleProfilePayloadSchema>;
 
+/** Who an outfit belongs to: a signed-in customer, or a browser holding its key. */
+const outfitOwner = {
+  outfitId: z.uuid(),
+  userId: z.uuid().nullable(),
+  /** The hash of the browser's key, never the key itself. */
+  guestKey: z.string().length(64).nullable(),
+};
+
+/** Checks an outfit photo and reads the dress from it and the description. */
+export const outfitAnalysePayloadSchema = z.object(outfitOwner);
+export type OutfitAnalysePayload = z.infer<typeof outfitAnalysePayloadSchema>;
+
+/** Finds jewellery for a confirmed outfit. */
+export const outfitMatchPayloadSchema = z.object({ ...outfitOwner, matchId: z.uuid() });
+export type OutfitMatchPayload = z.infer<typeof outfitMatchPayloadSchema>;
+
 /** Recalculates rule-priced variants after a new rate for a metal. */
 export const repricePayloadSchema = z.object({
   metal: z.enum(['GOLD', 'SILVER', 'PLATINUM', 'PALLADIUM']),
@@ -183,6 +199,8 @@ export const OUTBOX_EVENTS = {
   'ai.reply': { queue: 'ai', payload: aiReplyPayloadSchema },
   'ai.suggest': { queue: 'ai', payload: aiSuggestPayloadSchema },
   'ai.style-profile': { queue: 'ai', payload: styleProfilePayloadSchema },
+  'ai.outfit-analyse': { queue: 'ai', payload: outfitAnalysePayloadSchema },
+  'ai.outfit-match': { queue: 'ai', payload: outfitMatchPayloadSchema },
   'pricing.reprice': { queue: 'trust', payload: repricePayloadSchema },
   'pricing.rates-stale': { queue: 'notifications', payload: ratesStaleEmailPayloadSchema },
   'store.enquiry': { queue: 'notifications', payload: enquiryEmailPayloadSchema },

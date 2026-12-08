@@ -282,6 +282,30 @@ What works today, updated at the end of each milestone.
 | Evaluation set and scorer                                                                                                        | Partial | 30 labelled text cases in CI. The photo set (about 100 real photos) and a live run need the owner |
 | Urdu text for the style panel                                                                                                    | Draft   | Needs the native Urdu review                                                                      |
 
+## Outfit matching (M15a)
+
+| Feature                                                                                                                                         | Status      | Evidence                                                                                     |
+| ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------- |
+| `/match` page: show a photo or describe the dress, with occasion, budget and where jewellery will be worn                                       | Working     | Browser test `outfits.spec.ts` (description path); axe in English and Urdu                   |
+| Photo check before any model call: blurred, dark, too small or unreadable photos are turned away with a tip                                     | Working     | Unit tests; integration test `outfits.int.spec.ts` with real images                          |
+| Photo is shrunk in the browser, scanned, re-encoded without camera details and kept in private storage                                          | Working     | Integration test (WebP served by a short-lived link; nothing left in quarantine)             |
+| Dress read into fixed vocabularies with a confidence per field; unsure fields are "not visible", never guessed                                  | Working     | Unit tests with the mock; the real model is untested until a key is supplied                 |
+| Colours measured in CIELAB from the parts of the photo the model located (dress, dupatta, border)                                               | Working     | Integration test: maroon dress and green dupatta measured from pixels, not from the words    |
+| Asks the customer when the words or the model's colour name disagree with the measured colour                                                   | Working     | Unit and integration tests                                                                   |
+| Nothing is matched until the customer confirms what was understood; their corrections always win                                                | Working     | Integration test (no match row before confirming)                                            |
+| Candidates from SQL: published, approved store, in stock, within budget; scored by tested rules (colour, metal, neckline and balance, occasion) | Working     | 30 unit tests; integration test leaves out sold-out, unpublished and over-budget pieces      |
+| No more than two pieces from one store in the top ten                                                                                           | Working     | Unit test                                                                                    |
+| The model's final pick may only use candidate IDs; invented pieces, doubled places and sentences with figures not in the data are dropped       | Working     | Unit tests; with AI off the rules' looks and reasons are shown                               |
+| Prices and stock are read fresh every time a match is shown                                                                                     | Working     | Integration test (sold-out piece disappears, new price shows)                                |
+| Works without an account: CAPTCHA, 3 a day per address, 20 a day per customer, a daily cap for the whole site                                   | Working     | Integration test; `OUTFIT_DAILY_LIMIT`                                                       |
+| An outfit belongs to the browser or customer that made it; stores and staff cannot read it                                                      | Working     | Integration test as the application role (row-level security); only the key's hash is stored |
+| Signing in with the browser's key moves the outfit into the account; a look can then be saved                                                   | Working     | Integration test                                                                             |
+| Photos deleted after 24 hours unless a saved look keeps them; outfits made without an account go entirely                                       | Working     | Integration test of the clean-up job                                                         |
+| Delete at once; outfits are in the data export and removed with the account                                                                     | Working     | Integration tests                                                                            |
+| Evaluation on real dress photos against the plan's thresholds                                                                                   | Not started | Needs about 100 photos from the owner and approval of the model cost                         |
+| Try-on preview, styled board, seller cut-out tool                                                                                               | Not started | M15b                                                                                         |
+| Urdu text for the match page                                                                                                                    | Draft       | Needs the native Urdu review                                                                 |
+
 ## Later milestones
 
 | Milestone | Feature area                                                        | Status              |
@@ -299,4 +323,6 @@ What works today, updated at the end of each milestone.
 | M11       | Hardening, restore drill, release rehearsal                         | Approved 2026-11-15 |
 | M12       | Local setup without Docker                                          | Approved 2026-12-02 |
 | M13       | Customer accounts, addresses, saved pieces and looks, export/delete | Approved 2026-12-04 |
-| M14       | Style profiles for jewellery                                        | Awaiting approval   |
+| M14       | Style profiles for jewellery                                        | Approved 2026-12-08 |
+| M15a      | Outfit analysis and matching                                        | Awaiting approval   |
+| M15b      | Try-on preview, styled board, seller cut-out tool                   | Not started         |

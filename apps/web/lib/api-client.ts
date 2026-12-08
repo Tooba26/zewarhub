@@ -45,6 +45,8 @@ export async function apiRequest<T>(
     body?: unknown;
     /** A body sent as is, such as a CSV file, instead of JSON. */
     raw?: { body: string; contentType: string };
+    /** Extra request headers, such as the key that proves an outfit belongs to this browser. */
+    headers?: Record<string, string>;
   } = {},
 ): Promise<T> {
   const url = `/api${path}`;
@@ -54,11 +56,14 @@ export async function apiRequest<T>(
     response = await fetch(url, {
       method: init.method ?? (hasBody ? 'POST' : 'GET'),
       credentials: 'same-origin',
-      headers: init.raw
-        ? { 'content-type': init.raw.contentType }
-        : init.body === undefined
-          ? {}
-          : { 'content-type': 'application/json' },
+      headers: {
+        ...init.headers,
+        ...(init.raw
+          ? { 'content-type': init.raw.contentType }
+          : init.body === undefined
+            ? {}
+            : { 'content-type': 'application/json' }),
+      },
       ...(init.raw
         ? { body: init.raw.body }
         : init.body === undefined

@@ -32,6 +32,14 @@ const EXPECTED_PUBLIC_ROUTES = new Set([
   'StorefrontController.enquire',
   // The buyer home page: IDs from a narrow function, cards read in each store's public scope.
   'MarketplaceController.feed',
+  // Outfit matching works with or without an account. Each route reaches only the caller's own
+  // outfit: by session, or by the key a browser holds (row-level security checks both). Starting
+  // one is limited per day and needs a CAPTCHA without an account.
+  'OutfitsController.create',
+  'OutfitsController.uploaded',
+  'OutfitsController.get',
+  'OutfitsController.confirm',
+  'OutfitsController.remove',
 ]);
 
 describe('route access declarations', () => {

@@ -375,3 +375,66 @@ export function measuredMetalTone(colours: MeasuredColour[]): MetalTone | null {
   if (share('GREY') >= 0.7) return 'OXIDISED';
   return null;
 }
+
+/** A typical colour for each family, for when only a name is known (a description, or a chip). */
+const FAMILY_RGB: Record<ColourFamily, [number, number, number]> = {
+  RED: [200, 30, 45],
+  MAROON: [120, 20, 40],
+  PINK: [230, 120, 165],
+  ORANGE: [235, 130, 40],
+  YELLOW: [240, 210, 50],
+  GREEN: [30, 140, 70],
+  TEAL: [0, 128, 128],
+  BLUE: [40, 90, 200],
+  NAVY: [25, 35, 95],
+  PURPLE: [120, 50, 150],
+  WHITE: [250, 250, 250],
+  BLACK: [20, 20, 20],
+  GREY: [128, 128, 128],
+  BROWN: [115, 70, 40],
+  GOLD: [212, 175, 55],
+  SILVER: [192, 192, 192],
+};
+
+export function familyLab(family: ColourFamily): Lab {
+  const [r, g, b] = FAMILY_RGB[family];
+  return rgbToLab(r, g, b);
+}
+
+export function familyHex(family: ColourFamily): string {
+  return `#${FAMILY_RGB[family].map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+}
+
+/** Hue angle in degrees and chroma, for telling a contrast from an echo. */
+export function hueChroma([, a, b]: Lab): { hue: number; chroma: number } {
+  return { hue: (deg(Math.atan2(b, a)) + 360) % 360, chroma: Math.hypot(a, b) };
+}
+
+/** A part of a photo, as fractions of its width and height from the top-left corner. */
+export interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/**
+ * The pixels inside a box, pulled in a little from its edges so a loosely drawn box does not pick
+ * up what lies beside it.
+ */
+export function regionPixels(grid: PixelGrid, box: Box, inset = 0.1): Lab[] {
+  const clamp = (v: number) => Math.min(1, Math.max(0, v));
+  const x0 = Math.floor(clamp(box.x + box.w * inset) * grid.width);
+  const x1 = Math.ceil(clamp(box.x + box.w * (1 - inset)) * grid.width);
+  const y0 = Math.floor(clamp(box.y + box.h * inset) * grid.height);
+  const y1 = Math.ceil(clamp(box.y + box.h * (1 - inset)) * grid.height);
+  const pixels: Lab[] = [];
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      const i = (y * grid.width + x) * 4;
+      if ((grid.data[i + 3] ?? 0) < 128) continue;
+      pixels.push(rgbToLab(grid.data[i] ?? 0, grid.data[i + 1] ?? 0, grid.data[i + 2] ?? 0));
+    }
+  }
+  return pixels;
+}

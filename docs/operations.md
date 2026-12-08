@@ -57,12 +57,15 @@ Replaying is safe: emails already sent are skipped, and every other job checks t
 
 Scheduled jobs (they re-register on every worker start):
 
-| Job                   | Queue     | Every     | What it does                                               |
-| --------------------- | --------- | --------- | ---------------------------------------------------------- |
-| `report.cleanup`      | `reports` | hour      | Deletes expired report exports                             |
-| `demand.flush`        | `reports` | 5 minutes | Moves counted views and enquiries into analytics           |
-| `pricing.stale-check` | `trust`   | hour      | Freezes formula prices on out-of-date rates, tells sellers |
-| `trust.refresh-all`   | `trust`   | hour      | Refreshes trust scores of approved stores                  |
+| Job                   | Queue     | Every     | What it does                                                              |
+| --------------------- | --------- | --------- | ------------------------------------------------------------------------- |
+| `report.cleanup`      | `reports` | hour      | Deletes expired report exports                                            |
+| `demand.flush`        | `reports` | 5 minutes | Moves counted views and enquiries into analytics                          |
+| `pricing.stale-check` | `trust`   | hour      | Freezes formula prices on out-of-date rates, tells sellers                |
+| `trust.refresh-all`   | `trust`   | hour      | Refreshes trust scores of approved stores                                 |
+| `outfit.sweep`        | `ai`      | 15 min    | Deletes outfit photos older than 24 hours, unless a saved look keeps them |
+
+Outfit matching is limited for the whole site by `OUTFIT_DAILY_LIMIT` (default 500 outfits a day; `0` turns it off). With `AI_PROVIDER=none` it still works from descriptions, by rules alone.
 
 ## Common tasks
 

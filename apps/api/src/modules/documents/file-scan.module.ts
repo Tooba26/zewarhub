@@ -27,5 +27,7 @@ import { FileScanProcessor, MALWARE_SCANNER, MEDIA_PIPELINE } from './file-scan.
         env.AI_MEDIA_DETECTOR === 'mock' ? new MockDetector() : new NoDetector(),
     },
   ],
+  // Outfit photos (M15) go through the same scanner.
+  exports: [MALWARE_SCANNER],
 })
 export class FileScanModule {}

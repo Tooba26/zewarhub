@@ -4481,12 +4481,96 @@
         ]
       }
     },
-    "/v1/stores/{storeId}/domain-verification": {
-      "get": {
-        "operationId": "DomainVerificationController_get_v1",
+    "/v1/outfits": {
+      "post": {
+        "operationId": "OutfitsController_create_v1",
         "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "description": {
+                    "type": "string",
+                    "maxLength": 600
+                  },
+                  "photo": {
+                    "type": "object",
+                    "properties": {
+                      "contentType": {
+                        "type": "string",
+                        "enum": [
+                          "image/jpeg",
+                          "image/png",
+                          "image/webp"
+                        ]
+                      },
+                      "sizeBytes": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 8388608
+                      }
+                    },
+                    "required": [
+                      "contentType",
+                      "sizeBytes"
+                    ]
+                  },
+                  "occasion": {
+                    "type": "string",
+                    "enum": [
+                      "MEHNDI",
+                      "BARAT",
+                      "WALIMA",
+                      "EID",
+                      "PARTY",
+                      "EVERYDAY"
+                    ]
+                  },
+                  "budgetMinor": {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 1000000000000
+                  },
+                  "slots": {
+                    "default": [],
+                    "maxItems": 6,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "NECK",
+                        "EARS",
+                        "HEAD",
+                        "NOSE",
+                        "HANDS",
+                        "FEET"
+                      ]
+                    }
+                  },
+                  "locale": {
+                    "default": "en",
+                    "type": "string",
+                    "enum": [
+                      "en",
+                      "ur"
+                    ]
+                  },
+                  "captcha": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
         "responses": {
-          "200": {
+          "201": {
             "description": ""
           },
           "default": {
@@ -4500,43 +4584,54 @@
             }
           }
         },
-        "summary": "How to prove control of the submitted website. Null without one.",
+        "summary": "Start an outfit match from a photo, a description or both. Without an account it needs a CAPTCHA and returns a key for the `x-outfit-key` header. Limited per day.",
         "tags": [
-          "Application"
+          "Outfits"
         ]
       }
     },
-    "/v1/stores/{storeId}/domain-verification/check": {
+    "/v1/outfits/{outfitId}/photo": {
       "post": {
-        "operationId": "DomainVerificationController_check_v1",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          },
-          "default": {
-            "description": "Error, as an RFC 9457 problem document",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        },
-        "summary": "Look for the DNS record or file now",
-        "tags": [
-          "Application"
-        ]
-      }
-    },
-    "/v1/admin/stores/{storeId}/screening": {
-      "post": {
-        "operationId": "AdminScreeningController_rerun_v1",
+        "operationId": "OutfitsController_uploaded_v1",
         "parameters": [
           {
-            "name": "storeId",
+            "name": "outfitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": ""
+          },
+          "default": {
+            "description": "Error, as an RFC 9457 problem document",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Say the photo has been uploaded, so it can be checked and read",
+        "tags": [
+          "Outfits"
+        ]
+      }
+    },
+    "/v1/outfits/{outfitId}": {
+      "get": {
+        "operationId": "OutfitsController_get_v1",
+        "parameters": [
+          {
+            "name": "outfitId",
             "required": true,
             "in": "path",
             "schema": {
@@ -4561,9 +4656,394 @@
             }
           }
         },
-        "summary": "Run screening again now. Adds a new assessment version.",
+        "summary": "Your outfit: what was understood, what you confirmed, and the match with today’s prices and stock",
         "tags": [
-          "Admin"
+          "Outfits"
+        ]
+      },
+      "delete": {
+        "operationId": "OutfitsController_remove_v1",
+        "parameters": [
+          {
+            "name": "outfitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "default": {
+            "description": "Error, as an RFC 9457 problem document",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Delete your outfit and its photo at once",
+        "tags": [
+          "Outfits"
+        ]
+      }
+    },
+    "/v1/outfits/{outfitId}/profile": {
+      "put": {
+        "operationId": "OutfitsController_confirm_v1",
+        "parameters": [
+          {
+            "name": "outfitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "dressType": {
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "SHALWAR_KAMEEZ",
+                      "KURTA",
+                      "ANARKALI",
+                      "LEHENGA_CHOLI",
+                      "SHARARA",
+                      "GHARARA",
+                      "SAREE",
+                      "MAXI_GOWN",
+                      "ABAYA",
+                      "WESTERN"
+                    ]
+                  },
+                  "colours": {
+                    "type": "object",
+                    "properties": {
+                      "base": {
+                        "nullable": true,
+                        "type": "object",
+                        "properties": {
+                          "family": {
+                            "type": "string",
+                            "enum": [
+                              "RED",
+                              "MAROON",
+                              "PINK",
+                              "ORANGE",
+                              "YELLOW",
+                              "GREEN",
+                              "TEAL",
+                              "BLUE",
+                              "NAVY",
+                              "PURPLE",
+                              "WHITE",
+                              "BLACK",
+                              "GREY",
+                              "BROWN",
+                              "GOLD",
+                              "SILVER"
+                            ]
+                          },
+                          "hex": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-f]{6}$"
+                          }
+                        },
+                        "required": [
+                          "family"
+                        ]
+                      },
+                      "accent": {
+                        "nullable": true,
+                        "type": "object",
+                        "properties": {
+                          "family": {
+                            "type": "string",
+                            "enum": [
+                              "RED",
+                              "MAROON",
+                              "PINK",
+                              "ORANGE",
+                              "YELLOW",
+                              "GREEN",
+                              "TEAL",
+                              "BLUE",
+                              "NAVY",
+                              "PURPLE",
+                              "WHITE",
+                              "BLACK",
+                              "GREY",
+                              "BROWN",
+                              "GOLD",
+                              "SILVER"
+                            ]
+                          },
+                          "hex": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-f]{6}$"
+                          }
+                        },
+                        "required": [
+                          "family"
+                        ]
+                      },
+                      "embroidery": {
+                        "nullable": true,
+                        "type": "object",
+                        "properties": {
+                          "family": {
+                            "type": "string",
+                            "enum": [
+                              "RED",
+                              "MAROON",
+                              "PINK",
+                              "ORANGE",
+                              "YELLOW",
+                              "GREEN",
+                              "TEAL",
+                              "BLUE",
+                              "NAVY",
+                              "PURPLE",
+                              "WHITE",
+                              "BLACK",
+                              "GREY",
+                              "BROWN",
+                              "GOLD",
+                              "SILVER"
+                            ]
+                          },
+                          "hex": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-f]{6}$"
+                          }
+                        },
+                        "required": [
+                          "family"
+                        ]
+                      },
+                      "dupatta": {
+                        "nullable": true,
+                        "type": "object",
+                        "properties": {
+                          "family": {
+                            "type": "string",
+                            "enum": [
+                              "RED",
+                              "MAROON",
+                              "PINK",
+                              "ORANGE",
+                              "YELLOW",
+                              "GREEN",
+                              "TEAL",
+                              "BLUE",
+                              "NAVY",
+                              "PURPLE",
+                              "WHITE",
+                              "BLACK",
+                              "GREY",
+                              "BROWN",
+                              "GOLD",
+                              "SILVER"
+                            ]
+                          },
+                          "hex": {
+                            "type": "string",
+                            "pattern": "^#[0-9a-f]{6}$"
+                          }
+                        },
+                        "required": [
+                          "family"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "base",
+                      "accent",
+                      "embroidery",
+                      "dupatta"
+                    ]
+                  },
+                  "metallicWork": {
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "GOLD",
+                      "SILVER",
+                      "COPPER",
+                      "NONE"
+                    ]
+                  },
+                  "workDensity": {
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "NONE",
+                      "LIGHT",
+                      "MEDIUM",
+                      "HEAVY"
+                    ]
+                  },
+                  "neckline": {
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "HIGH",
+                      "ROUND",
+                      "V",
+                      "BOAT",
+                      "SQUARE",
+                      "SWEETHEART",
+                      "DEEP"
+                    ]
+                  },
+                  "occasion": {
+                    "nullable": true,
+                    "type": "string",
+                    "enum": [
+                      "MEHNDI",
+                      "BARAT",
+                      "WALIMA",
+                      "EID",
+                      "PARTY",
+                      "EVERYDAY"
+                    ]
+                  },
+                  "budgetMinor": {
+                    "default": null,
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 1000000000000
+                  },
+                  "slots": {
+                    "default": [],
+                    "maxItems": 6,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "NECK",
+                        "EARS",
+                        "HEAD",
+                        "NOSE",
+                        "HANDS",
+                        "FEET"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "dressType",
+                  "colours",
+                  "metallicWork",
+                  "workDensity",
+                  "neckline",
+                  "occasion"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": ""
+          },
+          "default": {
+            "description": "Error, as an RFC 9457 problem document",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Confirm or correct what was understood, and match jewellery to it",
+        "tags": [
+          "Outfits"
+        ]
+      }
+    },
+    "/v1/outfits/{outfitId}/looks": {
+      "post": {
+        "operationId": "OutfitsController_saveLook_v1",
+        "parameters": [
+          {
+            "name": "outfitId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "look": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  }
+                },
+                "required": [
+                  "look",
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "default": {
+            "description": "Error, as an RFC 9457 problem document",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Save a look from the match to your account. Its photo is kept while the look is.",
+        "tags": [
+          "Outfits"
         ]
       }
     },
@@ -4784,6 +5264,92 @@
           }
         },
         "summary": "Close a report as actioned or dismissed, with a note",
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/v1/stores/{storeId}/domain-verification": {
+      "get": {
+        "operationId": "DomainVerificationController_get_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "default": {
+            "description": "Error, as an RFC 9457 problem document",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "summary": "How to prove control of the submitted website. Null without one.",
+        "tags": [
+          "Application"
+        ]
+      }
+    },
+    "/v1/stores/{storeId}/domain-verification/check": {
+      "post": {
+        "operationId": "DomainVerificationController_check_v1",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "default": {
+            "description": "Error, as an RFC 9457 problem document",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Look for the DNS record or file now",
+        "tags": [
+          "Application"
+        ]
+      }
+    },
+    "/v1/admin/stores/{storeId}/screening": {
+      "post": {
+        "operationId": "AdminScreeningController_rerun_v1",
+        "parameters": [
+          {
+            "name": "storeId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "default": {
+            "description": "Error, as an RFC 9457 problem document",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Run screening again now. Adds a new assessment version.",
         "tags": [
           "Admin"
         ]
