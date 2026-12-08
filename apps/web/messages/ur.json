@@ -21,7 +21,8 @@
     "close": "بند کریں",
     "sample": "نمونہ",
     "collapseMenu": "فہرست سمیٹیں",
-    "expandMenu": "فہرست پھیلائیں"
+    "expandMenu": "فہرست پھیلائیں",
+    "themeToggle": "روشن اور تاریک انداز بدلیں"
   },
   "public": {
     "navStores": "دکانوں کی اقسام",
@@ -32,7 +33,7 @@
     "navSignIn": "سائن ان",
     "navSellerSignIn": "سیلر سائن اِن",
     "navShop": "دکان",
-    "navSell": "سیلر بننا چاہتی ہیں؟",
+    "navSell": "سیلر بنیں",
     "navCart": "ٹوکری",
     "navMatch": "میرے جوڑے سے ملائیں"
   },

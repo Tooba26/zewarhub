@@ -343,4 +343,4 @@ What works today, updated at the end of each milestone.
 | M13       | Customer accounts, addresses, saved pieces and looks, export/delete | Approved 2026-12-04 |
 | M14       | Style profiles for jewellery                                        | Approved 2026-12-08 |
 | M15a      | Outfit analysis and matching                                        | Approved 2026-12-08 |
-| M15b      | Try-on preview, styled board, seller cut-out tool                   | Awaiting approval   |
+| M15b      | Try-on preview, styled board, seller cut-out tool                   | Approved 2026-12-09 |

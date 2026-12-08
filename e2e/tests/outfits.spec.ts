@@ -14,7 +14,11 @@ test.describe('outfit matching', () => {
     page,
   }) => {
     await page.goto('/en');
-    await page.getByRole('link', { name: 'Match my outfit' }).first().click();
+    await page.getByRole('button', { name: 'Open menu' }).click();
+    await page
+      .getByRole('navigation', { name: 'Primary' })
+      .getByRole('link', { name: 'Match my outfit' })
+      .click();
     await expect(page).toHaveURL(/\/en\/match$/);
     await expect(
       page.getByRole('heading', { level: 1, name: 'Find jewellery that suits your dress' }),

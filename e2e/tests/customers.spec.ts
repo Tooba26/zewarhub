@@ -23,12 +23,22 @@ test.describe('buyer and seller pages', () => {
     await expect(page.getByText('Want to create your own shop?').first()).toBeVisible();
     await expectAccessible(page);
 
-    await page.getByRole('link', { name: 'Want to be a seller?' }).first().click();
+    // The rest of the menu opens beneath the bar.
+    await page.getByRole('button', { name: 'Open menu' }).click();
+    const menu = page.getByRole('navigation', { name: 'Primary' });
+    await expect(menu.getByRole('link', { name: 'Shop' })).toHaveAttribute('aria-current', 'page');
+    await expectAccessible(page);
+    await menu.getByRole('link', { name: 'Become a seller' }).click();
     await expect(page).toHaveURL(/\/en\/sell$/);
     await expect(page.getByRole('heading', { level: 1 })).toContainText(
       'Grow your jewellery business',
     );
     await expect(page.getByRole('heading', { name: 'Verified seller badge' })).toBeVisible();
+    // Following a link closes the menu.
+    await expect(page.getByRole('button', { name: 'Open menu' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
     // The seller page has the seller menu: its own sign-in and the way to open a store.
     await expect(page.getByRole('link', { name: 'Seller sign in' }).first()).toBeVisible();
     await expect(page.getByRole('link', { name: 'Create seller account' }).first()).toBeVisible();

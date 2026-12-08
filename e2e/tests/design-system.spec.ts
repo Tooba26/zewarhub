@@ -275,14 +275,17 @@ test.describe('layout', () => {
 test.describe('theme', () => {
   test('choice applies immediately and survives a reload', async ({ page }) => {
     await page.goto('/en');
-    await page.getByRole('radio', { name: 'Dark' }).check({ force: true });
+    const toggle = page.getByRole('button', { name: 'Switch between light and dark' });
+    await toggle.click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(
       'rgb(7, 22, 15)',
     );
-    await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked();
+    // And back again.
+    await toggle.click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   });
 
   test('follows the device when no choice is made', async ({ browser }) => {
