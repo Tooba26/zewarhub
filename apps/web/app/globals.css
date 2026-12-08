@@ -48,13 +48,14 @@
 :root {
   color-scheme: light;
   /*
-   * Kundan: the colours of a Kundan set. Emerald and rose quartz are complements at opposite
-   * lightness, so they contrast fully yet stay calm. Gold is the metal, used thinly. In light mode
-   * emerald leads and rose highlights; in dark mode rose leads, so the accent always stands out.
+   * Kundan: the colours of a Kundan set on warm ivory. Emerald is the stone and gold is the metal;
+   * nothing else competes. In light mode emerald leads and gold highlights; in dark mode gold
+   * leads, so the accent always stands out. The `--rose` names are kept for the second highlight
+   * tone, which is now a pale gold.
    */
-  --canvas: #f2f6f3;
-  --surface: rgb(255 255 255 / 0.62);
-  --surface-solid: #fffcfb;
+  --canvas: #f9f6f0;
+  --surface: rgb(255 255 255 / 0.72);
+  --surface-solid: #fffdf9;
   --sunken: rgb(15 70 52 / 0.06);
   --ink: #0e1f19;
   --ink-muted: #4a5c55;
@@ -63,9 +64,9 @@
   --glass-edge: rgb(255 255 255 / 0.75);
   --glass-shade: rgb(15 70 52 / 0.12);
   --glass-blur: blur(18px) saturate(1.5);
-  --ambient-1: rgb(15 107 79 / 0.16);
-  --ambient-2: rgb(243 157 190 / 0.32);
-  --ambient-3: rgb(201 162 74 / 0.16);
+  --ambient-1: rgb(15 107 79 / 0.07);
+  --ambient-2: rgb(201 162 74 / 0.14);
+  --ambient-3: rgb(201 162 74 / 0.1);
   --accent: #0f6b4f;
   --accent-hover: #0b5a42;
   --on-accent: #ffffff;
@@ -73,17 +74,17 @@
   --gold-text: #6a4f0c;
   --focus: #0b5a42;
   --chart: #0f6b4f;
-  --rose: #f39dbe;
-  --rose-text: #9b2457;
-  --highlight: rgb(243 157 190 / 0.3);
-  --btn1-bg: linear-gradient(135deg, #157a5c, #0f6b4f 55%, #0a573f);
+  --rose: #e6cb85;
+  --rose-text: #6a4f0c;
+  --highlight: rgb(201 162 74 / 0.2);
+  --btn1-bg: linear-gradient(135deg, #1b5d46, #134b38 55%, #0d3b2c);
   --btn1-ink: #ffffff;
-  --btn1-edge: #0a573f;
+  --btn1-edge: #0d3b2c;
   --btn1-glow: rgb(15 107 79 / 0.35);
   --btn2-bg: rgb(255 255 255 / 0.5);
   --btn2-ink: #0e1f19;
-  --btn2-edge: #c2577f;
-  --glass: rgb(242 246 243 / 0.62);
+  --btn2-edge: #b8923c;
+  --glass: rgb(249 246 240 / 0.7);
   --band: #0a2a20;
   --on-band: #f3f8f5;
   --on-band-muted: #cfe0d8;
@@ -163,22 +164,22 @@
     --glass-shade: rgb(0 0 0 / 0.35);
     --glass-blur: blur(18px) saturate(1.3);
     --ambient-1: rgb(15 107 79 / 0.38);
-    --ambient-2: rgb(243 157 190 / 0.12);
+    --ambient-2: rgb(201 162 74 / 0.1);
     --ambient-3: rgb(201 162 74 / 0.1);
-    --accent: #f39dbe;
-    --accent-hover: #f7b8d0;
-    --on-accent: #2a0a17;
+    --accent: #e3c57a;
+    --accent-hover: #efd899;
+    --on-accent: #241a04;
     --gold: #cda95a;
     --gold-text: #ddbd76;
-    --focus: #f39dbe;
-    --chart: #f39dbe;
-    --rose: #f39dbe;
-    --rose-text: #f7b8d0;
-    --btn1-bg: linear-gradient(135deg, #f9c4d8, #f39dbe 55%, #e27fa6);
-    --btn1-ink: #2a0a17;
-    --btn1-edge: #e27fa6;
-    --btn1-glow: rgb(243 157 190 / 0.35);
-    --highlight: rgb(243 157 190 / 0.16);
+    --focus: #e3c57a;
+    --chart: #e3c57a;
+    --rose: #e3c57a;
+    --rose-text: #efd899;
+    --btn1-bg: linear-gradient(135deg, #f0d58f, #dcbd72 55%, #c9a24a);
+    --btn1-ink: #241a04;
+    --btn1-edge: #b8923c;
+    --btn1-glow: rgb(201 162 74 / 0.35);
+    --highlight: rgb(201 162 74 / 0.16);
     --btn2-bg: rgb(255 255 255 / 0.05);
     --btn2-ink: #eef6f1;
     --btn2-edge: rgb(52 168 128 / 0.7);
@@ -211,22 +212,22 @@
   --glass-shade: rgb(0 0 0 / 0.35);
   --glass-blur: blur(18px) saturate(1.3);
   --ambient-1: rgb(15 107 79 / 0.38);
-  --ambient-2: rgb(243 157 190 / 0.12);
+  --ambient-2: rgb(201 162 74 / 0.1);
   --ambient-3: rgb(201 162 74 / 0.1);
-  --accent: #f39dbe;
-  --accent-hover: #f7b8d0;
-  --on-accent: #2a0a17;
+  --accent: #e3c57a;
+  --accent-hover: #efd899;
+  --on-accent: #241a04;
   --gold: #cda95a;
   --gold-text: #ddbd76;
-  --focus: #f39dbe;
-  --chart: #f39dbe;
-  --rose: #f39dbe;
-  --rose-text: #f7b8d0;
-  --btn1-bg: linear-gradient(135deg, #f9c4d8, #f39dbe 55%, #e27fa6);
-  --btn1-ink: #2a0a17;
-  --btn1-edge: #e27fa6;
-  --btn1-glow: rgb(243 157 190 / 0.35);
-  --highlight: rgb(243 157 190 / 0.16);
+  --focus: #e3c57a;
+  --chart: #e3c57a;
+  --rose: #e3c57a;
+  --rose-text: #efd899;
+  --btn1-bg: linear-gradient(135deg, #f0d58f, #dcbd72 55%, #c9a24a);
+  --btn1-ink: #241a04;
+  --btn1-edge: #b8923c;
+  --btn1-glow: rgb(201 162 74 / 0.35);
+  --highlight: rgb(201 162 74 / 0.16);
   --btn2-bg: rgb(255 255 255 / 0.05);
   --btn2-ink: #eef6f1;
   --btn2-edge: rgb(52 168 128 / 0.7);
@@ -288,7 +289,7 @@
 
   ::selection {
     background: var(--rose);
-    color: #1d0611;
+    color: #241a04;
   }
 }
 
@@ -366,7 +367,7 @@
   }
 
   .gem-ruby {
-    --gem: #c4365f;
+    --gem: #a8323a;
   }
 
   .gem-emerald {
@@ -377,8 +378,9 @@
     --gem: #2a8a80;
   }
 
+  /* Champagne: a paler gold, where a second warm tone sits beside the metal. */
   .gem-rose {
-    --gem: #e0789f;
+    --gem: #dcbd72;
   }
 
   .glass {
@@ -567,7 +569,7 @@
   .aurora::after {
     inset-block-start: 30%;
     inset-inline-start: -16rem;
-    background: radial-gradient(circle, #f39dbe, transparent 65%);
+    background: radial-gradient(circle, #c9a24a, transparent 65%);
     animation-duration: 34s;
     animation-direction: alternate-reverse;
   }
@@ -780,6 +782,34 @@
     opacity: 0;
   }
 
+  /* The public header's theme button: a moon in light, a sun in dark, with no script needed. */
+  .theme-sun {
+    display: none;
+  }
+
+  :root[data-theme='dark'] .theme-moon {
+    display: none;
+  }
+
+  :root[data-theme='dark'] .theme-sun {
+    display: block;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .theme-moon {
+      display: none;
+    }
+
+    :root:not([data-theme='light']) .theme-sun {
+      display: block;
+    }
+  }
+
+  /* The menu that opens beneath the public header. */
+  .menu-panel {
+    animation: fade-in 180ms linear;
+  }
+
   /* The dark velvet panels float on the page as rounded slabs rather than running edge to edge. */
   .hero {
     position: relative;
@@ -801,10 +831,9 @@
       linear-gradient(200deg, #0f4d3a, #05211a);
   }
 
-  /* The rose in the headline: the second stone, on the emerald velvet. Rose stays crisp: blended
-   * into green, complements cancel to grey, so it is never used as a glow on the velvet. */
+  /* The gold in the headline, on the emerald velvet. */
   .foil-text {
-    color: #f7b3cc;
+    color: #f0d58f;
   }
 
   .lattice-gold {

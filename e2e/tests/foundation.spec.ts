@@ -46,7 +46,7 @@ test.describe('foundation', () => {
     for (const script of scripts) expect(script).toContain(`nonce="${String(nonce)}"`);
 
     // Theme switching needs hydrated client code, which proves the scripts really ran.
-    await page.getByRole('radio', { name: 'Dark' }).check({ force: true });
+    await page.getByRole('button', { name: 'Switch between light and dark' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     expect(violations).toEqual([]);
   });

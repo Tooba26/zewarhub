@@ -37,6 +37,35 @@ function applyTheme(theme: Theme) {
   else document.documentElement.dataset['theme'] = theme;
 }
 
+/**
+ * One button that flips between light and dark, for the public header. Which icon shows is decided
+ * in the stylesheet, so it is right before any script runs, also when the device chooses.
+ */
+export function ThemeToggle({ className }: { className?: string }) {
+  const t = useTranslations('common');
+
+  function toggle() {
+    const chosen = document.documentElement.dataset['theme'];
+    const dark = chosen
+      ? chosen === 'dark'
+      : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(dark ? 'light' : 'dark');
+  }
+
+  return (
+    <button
+      type="button"
+      aria-label={t('themeToggle')}
+      title={t('themeToggle')}
+      onClick={toggle}
+      className={className}
+    >
+      <Moon aria-hidden className="theme-moon size-4.5" />
+      <Sun aria-hidden className="theme-sun size-4.5" />
+    </button>
+  );
+}
+
 export function ThemeSwitcher({ initial }: { initial: Theme }) {
   const t = useTranslations('common');
   const [theme, setTheme] = useState(initial);

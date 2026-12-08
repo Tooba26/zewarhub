@@ -21,7 +21,8 @@
     "close": "Close",
     "sample": "Sample",
     "collapseMenu": "Collapse menu",
-    "expandMenu": "Expand menu"
+    "expandMenu": "Expand menu",
+    "themeToggle": "Switch between light and dark"
   },
   "public": {
     "navStores": "Store types",
@@ -32,7 +33,7 @@
     "navSignIn": "Sign in",
     "navSellerSignIn": "Seller sign in",
     "navShop": "Shop",
-    "navSell": "Want to be a seller?",
+    "navSell": "Become a seller",
     "navCart": "Cart",
     "navMatch": "Match my outfit"
   },
